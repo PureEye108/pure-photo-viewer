@@ -11,6 +11,7 @@
 - **Chấm sao**: 0 đến 5 sao, loại ảnh, năm nhãn màu. Lightroom, Bridge và digiKam đọc được: lưu trong tệp JPEG, hoặc trong tệp .xmp nhỏ bên cạnh ảnh RAW. Tệp RAW không bao giờ bị thay đổi.
 - **Toàn màn hình kiểu FastStone**: đưa chuột sát mép để hiện ảnh, công cụ, thông tin hoặc thanh điều khiển. Giữ nút chuột để xem cỡ thật.
 - **So sánh** 2 đến 4 ảnh, cùng mức phóng và cùng vị trí.
+- **Ảnh có nét không?** Cho biết máy ảnh lấy nét ở đâu, nhận ra chim, thú hoặc người và cho biết có nét không. Có bộ lọc chỉ hiện những ảnh nét.
 - **Ảnh RAW của hầu hết máy ảnh**, kể cả Nikon High Efficiency (HE và HE★) mà nhiều phần mềm chưa tráng được.
 - **Nhiều định dạng**: JPEG, PNG, GIF, WebP, TIFF, BMP, HEIC, AVIF, JPEG XL, PSD, SVG, ICO, TGA, EXR, HDR và các loại khác.
 - **Chỉnh sửa**: cắt, đổi cỡ, xoay, ánh sáng, đường cong, làm nét, hiệu ứng, xóa vết, nhân bản, mắt đỏ, vẽ, chữ, che mặt, khung, đóng dấu.

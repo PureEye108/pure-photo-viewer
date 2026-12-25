@@ -13,6 +13,8 @@ Pure Photo Viewer itself is under the MIT licence. It was written new in Rust. N
 | [egui](https://github.com/emilk/egui) | the window | MIT or Apache-2.0 |
 | [SQLite](https://sqlite.org) | saved thumbnails | public domain |
 | [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia) and others | music in the slide show | MIT, Apache-2.0, MPL-2.0 |
+| [YOLOX-s](https://github.com/Megvii-BaseDetection/YOLOX) by Megvii (`assets/subjects.onnx`, stored with 16 bits), trained on the COCO pictures | finding birds, animals and people | Apache-2.0 |
+| [tract](https://github.com/sonos/tract) | runs that network | MIT or Apache-2.0 |
 | [Phosphor Icons](https://phosphoricons.com) | icons | MIT |
 | [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | font | SIL OFL 1.1 |
 

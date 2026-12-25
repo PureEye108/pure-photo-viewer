@@ -59,7 +59,7 @@ impl App {
         if a.hovered() && pinch != 1.0 { to = Some((now * pinch, at)); }
         else if a.hovered() && scroll != 0.0 && !wheel_steps && !ctrl { to = Some((now * (scroll / 200.0).exp(), at)); }
         if self.full.zoom_by != 1.0 { to = Some((now * self.full.zoom_by, v.center())); self.full.zoom_by = 1.0; }
-        if self.full.toggle_zoom || a.middle_clicked() { self.full.toggle_zoom = false; if self.cam.zoom.is_some() { self.cam = Cam::default(); } else { to = Some((if fit > 0.97 && fit < 1.03 { 2.0 } else { 1.0 }, a.hover_pos().unwrap_or(v.center()))); } }
+        if self.full.toggle_zoom || a.middle_clicked() { self.full.toggle_zoom = false; if self.cam.zoom.is_some() { self.cam = Cam::default(); } else if let Some(s) = self.spot_now().filter(|_| fit < 1.0) { self.cam = Cam { zoom: Some(1.0), mid: pos2(s.x, s.y) }; } else { to = Some((if fit > 0.97 && fit < 1.03 { 2.0 } else { 1.0 }, a.hover_pos().unwrap_or(v.center()))); } }
         if let Some((z, p)) = to { let z = z.clamp(fit.min(1.0) * 0.5, 32.0); if z <= fit * 1.005 && z < now { self.cam = Cam::default(); } else { self.cam.zoom_at(v, size, ppp, grow, p, z); } }
         // press and hold: all pixels at this place; let go: back
         if let Some(c) = self.full.hold { if !ui.input(|i| i.pointer.primary_down()) { self.cam = c; self.full.hold = None; } else if let Some(p) = ui.input(|i| i.pointer.interact_pos()) { let mut c = Cam::default(); let r = c.rect(v, size, ppp, grow); self.cam.mid = pos2(((p.x - r.left()) / r.width()).clamp(0.0, 1.0), ((p.y - r.top()) / r.height()).clamp(0.0, 1.0)); let z = self.cam.zoom.unwrap_or(1.0); let q = size * z / ppp; self.cam.mid = pos2(self.cam.mid.x - (p.x - v.center().x) / q.x, self.cam.mid.y - (p.y - v.center().y) / q.y); } }
@@ -83,6 +83,7 @@ impl App {
                 let th = self.thumb(&p).map(|t| t.id()); let mut cam = self.cam; let grow = self.cfg.grow;
                 let l = self.views.draw(ui, ui.painter(), v, &p, dev, &mut cam, grow, true, th, Color32::WHITE); self.cam = cam;
                 if let Some(l) = &l { if self.cam.zoom.is_some() { self.overview(ui, v, l); } }
+                if let Some(l) = &l { self.draw_sharpness(ui, v, &p, l, true); }
                 self.hud(ui, v, &p, l.as_ref());
             }
             // wheel: next and previous picture
@@ -95,6 +96,39 @@ impl App {
         });
         self.flys(ctx, slides);
         self.flash(ctx);
+    }
+    /// Focus point of the picture that is looked at, while the focus check is on.
+    fn spot_now(&self) -> Option<crate::focus::Spot> { if self.sharp_mode == 0 { return None; } let p = if self.mode == Mode::Compare { self.compare.get(self.focus).cloned() } else { self.current() }?; self.sharp.get(&p)?.as_ref()?.af.spots.first().copied() }
+    pub fn sharp_text(r: &crate::focus::Report) -> String {
+        use crate::focus::{verdict, Verdict::*};
+        // the living subject counts more than the camera's frame
+        if let Some(q) = r.subject { let n = match q.kind { crate::subject::Kind::Bird => t("Bird"), crate::subject::Kind::Animal => t("Animal"), crate::subject::Kind::Person => t("Person") }; let mut s = format!("{n}: {}", match verdict(r.on_subject) { Sharp => t("in focus"), Soft => t("a little soft"), Blurred => t("not in focus"), Unknown => t("cannot tell") }); if let Some(b) = r.on_subject { s += &format!("  ·  {} {b:.1} px", t("edge width")); } return s; }
+        let b = if r.af.spots.is_empty() { r.best.map(|b| b.blur) } else { r.at_spot };
+        let mut s = match (verdict(b), r.af.spots.is_empty()) { (Unknown, _) => t("Cannot tell: no clear edges here"), (Sharp, false) => t("Sharp at the focus point"), (Soft, false) => t("A little soft at the focus point"), (Blurred, false) => t("Not sharp at the focus point"), (Sharp, true) => t("Has sharp places"), (Soft, true) => t("A little soft everywhere"), (Blurred, true) => t("Nothing is sharp") }.to_string();
+        if let Some(b) = b { s += &format!("  ·  {} {b:.1} px", t("edge width")); } s
+    }
+    /// Draws the camera's focus area and what was measured there. Marks have a dark and a light line, so they are seen on every picture.
+    fn draw_sharpness(&mut self, ui: &egui::Ui, v: Rect, p: &std::path::Path, l: &Look, big: bool) {
+        if self.sharp_mode == 0 { return; }
+        let r = self.sharpness(p); let pt = ui.painter().with_clip_rect(v); let at = |x: f32, y: f32| pos2(l.rect.left() + x * l.rect.width(), l.rect.top() + y * l.rect.height());
+        let label = |q: Pos2, s: &str| { let g = pt.layout_no_wrap(s.into(), FontId::proportional(if big { 16.0 } else { 13.0 }), Color32::WHITE); let b = Rect::from_center_size(q, g.size() + vec2(20.0, 10.0)); let b = b.translate(vec2((v.left() + 6.0 - b.left()).max(0.0) + (v.right() - 6.0 - b.right()).min(0.0), (v.top() + 6.0 - b.top()).max(0.0) + (v.bottom() - 6.0 - b.bottom()).min(0.0))); pt.rect_filled(b, 7.0, Color32::from_black_alpha(190)); pt.galley(b.min + vec2(10.0, 5.0), g, Color32::WHITE); };
+        let bottom = pos2(v.center().x, v.bottom() - if big { 40.0 } else { 18.0 });
+        let Some(r) = r else { label(bottom, t("Measuring the sharpness")); return };
+        if self.sharp_mode == 2 {
+            let mut m = egui::Mesh::default(); let s = vec2(r.cw * l.rect.width(), r.ch * l.rect.height());
+            for c in r.cells.iter().filter(|c| c.blur <= crate::focus::SHARP) { let q = Rect::from_min_size(at(c.x, c.y), s); if q.intersects(v) { m.add_colored_rect(q, Color32::from_rgba_unmultiplied(255, 225, 0, 70)); } } pt.add(m);
+        }
+        let mut low: Option<Rect> = None;
+        if let Some(q) = r.subject { let q = Rect::from_center_size(at(q.x, q.y), vec2(q.w * l.rect.width(), q.h * l.rect.height())); for (w, c) in [(3.5_f32, Color32::from_black_alpha(150)), (1.5, Color32::from_rgb(90, 220, 210))] { pt.rect_stroke(q, 6.0, Stroke::new(w, c), StrokeKind::Middle); } low = Some(q); }
+        for s in &r.af.spots {
+            let q = Rect::from_center_size(at(s.x, s.y), vec2((s.w * l.rect.width()).max(26.0), (s.h * l.rect.height()).max(26.0))); if low.is_none_or(|o| q.bottom() > o.bottom()) { low = Some(q); }
+            for (w, c) in [(4.5_f32, Color32::from_black_alpha(200)), (2.0, Color32::WHITE)] {
+                let k = (q.width().min(q.height()) * 0.3).max(7.0); let st = Stroke::new(w, c);
+                for (x, y, dx, dy) in [(q.left(), q.top(), 1.0, 1.0), (q.right(), q.top(), -1.0, 1.0), (q.left(), q.bottom(), 1.0, -1.0), (q.right(), q.bottom(), -1.0, -1.0)] { pt.line_segment([pos2(x, y), pos2(x + k * dx, y)], st); pt.line_segment([pos2(x, y), pos2(x, y + k * dy)], st); }
+            }
+        }
+        let mut s = Self::sharp_text(&r); if r.af.spots.is_empty() && r.subject.is_none() { s = format!("{}  ·  {s}", t("The camera saved no focus point")); }
+        match low { Some(q) if v.intersects(q) => label(q.center_bottom() + vec2(0.0, 24.0), &s), _ => label(bottom, &s) }
     }
     /// Small map in the corner while zoomed in.
     fn overview(&mut self, ui: &egui::Ui, v: Rect, l: &Look) {
@@ -173,6 +207,10 @@ impl App {
             let mut row = |a: &str, b: String| if !b.is_empty() { ui.label(RichText::new(a).weak()); ui.add(egui::Label::new(b).wrap()); ui.end_row(); };
             row(if i.taken != 0 { t("Date taken") } else { t("File date") }, meta::date_text(f.when())); row(t("Size"), if i.w > 0 { format!("{} × {}  ({:.1} MP)", i.w, i.h, (i.w * i.h) as f32 / 1e6) } else { String::new() }); row(t("File size"), style::bytes(f.size)); row(t("Camera"), [i.make.clone(), i.model.clone()].join(" ").trim().into()); row(t("Lens"), i.lens.clone()); row(t("Shutter"), meta::shutter_text(i.shutter)); row(t("Aperture"), if i.aperture > 0.0 { format!("f/{}", (i.aperture * 10.0).round() / 10.0) } else { String::new() }); row("ISO", if i.iso > 0 { i.iso.to_string() } else { String::new() }); row(t("Focal length"), if i.focal > 0.0 { format!("{:.0} mm", i.focal) } else { String::new() });
         });
+        ui.add_space(4.0);
+        let r = if self.sharp_mode > 0 { self.sharpness(&f.path) } else { self.sharp.get(&f.path).map(|r| r.clone().unwrap_or_default()) };
+        if let Some(r) = r { ui.add(egui::Label::new(Self::sharp_text(&r)).wrap()); }
+        if style::icon_sized(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), self.sharp_mode > 0, 34.0).clicked() { self.next_sharp_mode(); }
         if let Some((a, b)) = i.gps { if ui.button(format!("{} {a:.5}, {b:.5}", ic::MAP_PIN)).on_hover_text(t("Show on a map in the web browser")).clicked() { let _ = crate::sys::open(format!("https://www.openstreetmap.org/?mlat={a:.6}&mlon={b:.6}#map=15/{a:.6}/{b:.6}").as_ref()); } }
         if ui.button(format!("{} {}", ic::INFO, t("All information"))).clicked() { self.dlg = Some(Dialog::info(f.path)); }
     }
@@ -192,7 +230,7 @@ impl App {
                 ui.separator();
                 if b(ui, ic::ARROW_COUNTER_CLOCKWISE, format!("{} (L)", t("Turn left without loss")), false) { self.turn(8); } if b(ui, ic::ARROW_CLOCKWISE, format!("{} (R)", t("Turn right without loss")), false) { self.turn(6); }
                 if b(ui, ic::SLIDERS, format!("{} (E)", t("Edit")), false) { self.start_edit(); } if b(ui, ic::COLUMNS, format!("{} (C)", t("Compare")), false) { self.start_compare(); } if b(ui, ic::PLAY, format!("{} (S)", t("Slide show")), false) { self.start_slides(); }
-                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
+                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } if b(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)").into(), self.sharp_mode > 0) { self.next_sharp_mode(); } if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
                 if b(ui, ic::TRASH, t("Delete").into(), false) { self.dlg = Some(Dialog::Delete(self.targets())); }
             } else { if b(ui, ic::MUSIC_NOTES, t("Slide show settings").into(), false) { self.dlg = Some(Dialog::Slides); } ui.add(egui::Slider::new(&mut self.cfg.slide_secs, 1.0..=60.0).logarithmic(true).suffix(" s")); }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| if b(ui, ic::X, t("Back to the folder (Esc)").into(), false) { self.set_mode(Mode::Browse); });
@@ -240,7 +278,7 @@ impl App {
     pub fn compare_view(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("cmp").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(12, 6))).show(ctx, |ui| ui.horizontal(|ui| {
             ui.label(style::bold(t("Compare")).size(17.0)); ui.label(RichText::new(t("All pictures zoom and move together. Click one, then rate it with 0 to 5. The arrow keys change the marked picture.")).weak());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::X, t("Back to the folder (Esc)"), false).clicked() { self.set_mode(Mode::Browse); } if style::icon(ui, ic::MAGNIFYING_GLASS_PLUS, t("Larger"), false).clicked() { self.full.zoom_by = 1.25; } if style::icon(ui, ic::MAGNIFYING_GLASS_MINUS, t("Smaller"), false).clicked() { self.full.zoom_by = 0.8; } if style::icon(ui, ic::FRAME_CORNERS, t("All pixels or whole picture (A)"), self.cam.zoom.is_some()).clicked() { self.full.toggle_zoom = true; } if style::icon(ui, ic::CHART_BAR, t("Histogram"), self.cfg.facts).clicked() { self.cfg.facts = !self.cfg.facts; } });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::X, t("Back to the folder (Esc)"), false).clicked() { self.set_mode(Mode::Browse); } if style::icon(ui, ic::MAGNIFYING_GLASS_PLUS, t("Larger"), false).clicked() { self.full.zoom_by = 1.25; } if style::icon(ui, ic::MAGNIFYING_GLASS_MINUS, t("Smaller"), false).clicked() { self.full.zoom_by = 0.8; } if style::icon(ui, ic::FRAME_CORNERS, t("All pixels or whole picture (A)"), self.cam.zoom.is_some()).clicked() { self.full.toggle_zoom = true; } if style::icon(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), self.sharp_mode > 0).clicked() { self.next_sharp_mode(); } if style::icon(ui, ic::CHART_BAR, t("Histogram"), self.cfg.facts).clicked() { self.cfg.facts = !self.cfg.facts; } });
         }));
         egui::CentralPanel::default().frame(egui::Frame::new().fill(ctx.style().visuals.extreme_bg_color)).show(ctx, |ui| {
             let r = ui.max_rect(); let n = self.compare.len(); if n == 0 { self.set_mode(Mode::Browse); return; }
@@ -255,6 +293,7 @@ impl App {
                 if let Some(s) = self.views.get(&p, dev).and_then(|e| e.size()) { let mine = a.hovered() || a.dragged() || (!ui.rect_contains_pointer(r) && i == self.focus) || (i == self.focus && (self.full.toggle_zoom || self.full.zoom_by != 1.0)); if mine { self.pan_zoom(ui, &a, v, s, false); } }
                 let th = self.thumb(&p).map(|t| t.id()); let mut cam = self.cam; let grow = self.cfg.grow;
                 let l = self.views.draw(ui, ui.painter(), v, &p, dev, &mut cam, grow, true, th, Color32::WHITE); if i == self.focus { self.cam = cam; }
+                if let Some(l) = &l { self.draw_sharpness(ui, v, &p, l, false); }
                 if self.cfg.facts { if let Some(h) = self.views.get(&p, dev).and_then(|e| e.hist.as_deref()) { style::draw_histogram(ui.painter(), Rect::from_min_size(v.right_top() + vec2(-166.0, 6.0), vec2(160.0, 80.0)), h); } }
                 if i == self.focus { ui.painter().rect_stroke(q, 8.0, Stroke::new(3.0_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
                 let Some(f) = self.file(&p).cloned() else { continue }; let info = f.info.clone().unwrap_or_default();

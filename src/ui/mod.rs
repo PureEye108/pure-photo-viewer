@@ -22,7 +22,15 @@ pub struct Cfg {
 impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
 
 #[derive(Clone, PartialEq, Default)]
-pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8 }
+pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8, /// 0 off, 1 the subject is in focus, 2 also a little soft, 3 not in focus, 4 no subject found
+    pub sharp: u8, /// 0 any subject, 1 birds, 2 other animals, 3 people
+    pub who: u8 }
+impl Filter { pub fn sharp_ok(&self, s: Option<&crate::focus::Short>) -> bool {
+    use crate::{focus::{verdict, Verdict::*}, subject::Kind}; if self.sharp == 0 { return true; } let Some(s) = s else { return false };
+    if self.sharp == 4 { return s.kind.is_none(); }
+    if !matches!((self.who, s.kind), (0, Some(_)) | (1, Some(Kind::Bird)) | (2, Some(Kind::Animal)) | (3, Some(Kind::Person))) { return false; }
+    match (self.sharp, verdict(s.blur)) { (1, Sharp) | (2, Sharp | Soft) | (3, Soft | Blurred | Unknown) => true, _ => false }
+} }
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum Mode { Browse, Full, Compare, Edit, Slides }
@@ -32,7 +40,7 @@ pub struct App {
     pub dir: Option<PathBuf>, list_id: u64, pub loading: bool, pub dir_error: Option<String>, focus_on: Option<PathBuf>,
     pub files: Vec<File>, index: HashMap<PathBuf, usize>, pub shown: Vec<usize>, pub cur: usize, pub sel: BTreeSet<PathBuf>, anchor: usize, pub filter: Filter, stale: bool, last_sort: Instant,
     pub tags: HashSet<PathBuf>, pub thumbs: HashMap<PathBuf, (Option<TextureHandle>, u64)>, frame: u64, wanted: Vec<PathBuf>,
-    pub tree: HashMap<PathBuf, Option<Vec<PathBuf>>>, pub open: HashSet<PathBuf>, places: Vec<(String, PathBuf)>, editors: Vec<PathBuf>, back: Vec<PathBuf>,
+    pub tree: HashMap<PathBuf, Option<Vec<PathBuf>>>, pub open: HashSet<PathBuf>, places: Vec<(String, PathBuf)>, editors: Vec<PathBuf>, pub sharp_mode: u8, sharp: HashMap<PathBuf, Option<Arc<crate::focus::Report>>>, sharp_busy: Option<PathBuf>, shorts: HashMap<PathBuf, crate::focus::Short>, measuring: HashSet<PathBuf>, shorts_for: Option<(u64, usize)>, back: Vec<PathBuf>,
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
@@ -64,7 +72,7 @@ impl App {
         let work = Work::start(tx, ctx.clone(), store);
         let mut a = App {
             saved: serde_json::to_string(&cfg).unwrap_or_default(), cfg, work, rx, dir: None, list_id: 0, loading: false, dir_error: None, focus_on: None, files: vec![], index: HashMap::new(), shown: vec![], cur: 0, sel: BTreeSet::new(), anchor: 0, filter: Filter::default(), stale: false, last_sort: Instant::now(),
-            tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], back: vec![],
+            tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
         };
@@ -104,7 +112,7 @@ impl App {
         let f = &self.filter; let q = f.text.to_lowercase();
         let ok = |x: &File| (q.is_empty() || q.split_whitespace().all(|w| x.name.to_lowercase().contains(w) || x.info.as_ref().is_some_and(|i| i.model.to_lowercase().contains(w) || i.lens.to_lowercase().contains(w))))
             && (match f.stars { 0 => true, -1 => x.stars() == -1, 9 => x.stars() == 0, n if f.exact => x.stars() == n, n => x.stars() >= n })
-            && (f.labels == 0 || f.labels >> x.label() & 1 == 1) && (!f.tagged || self.tags.contains(&x.path))
+            && (f.labels == 0 || f.labels >> x.label() & 1 == 1) && (!f.tagged || self.tags.contains(&x.path)) && f.sharp_ok(self.shorts.get(&x.path))
             && (match f.kind { 1 => decode::RAW.contains(&x.ext.as_str()), 2 => matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), 3 => decode::PLAIN.contains(&x.ext.as_str()) && !matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), _ => true });
         let mut v: Vec<usize> = (0..self.files.len()).filter(|i| ok(&self.files[*i])).collect();
         let (s, d, x) = (self.cfg.sort, self.cfg.desc, &self.files);
@@ -214,7 +222,7 @@ impl App {
     }
     /// A file has new contents: read everything again.
     pub fn touched(&mut self, p: &Path) {
-        self.thumbs.remove(p); self.views.forget(p); self.wanted.clear();
+        self.thumbs.remove(p); self.views.forget(p); self.sharp.remove(p); self.shorts.remove(p); self.wanted.clear();
         if let Some(f) = File::read(p) { match self.index.get(p).copied() { Some(i) => self.files[i] = f, None => if Some(p.parent().unwrap_or(p)) == self.dir.as_deref() { self.files.push(f); self.reindex(); self.stale = true; } } }
         self.want_info();
     }
@@ -231,7 +239,7 @@ impl App {
                             let looking = if self.mode == Mode::Browse { None } else { self.current() };
                             // keep what is already known about files that did not change
                             let mut old: HashMap<PathBuf, File> = std::mem::take(&mut self.files).into_iter().map(|f| (f.path.clone(), f)).collect();
-                            self.files = v.into_iter().map(|mut f| { if let Some(o) = old.remove(&f.path) { if o.size == f.size && o.date == f.date { f.info = o.info; } else { self.thumbs.remove(&f.path); self.views.forget(&f.path); } } f }).collect();
+                            self.files = v.into_iter().map(|mut f| { if let Some(o) = old.remove(&f.path) { if o.size == f.size && o.date == f.date { f.info = o.info; } else { self.thumbs.remove(&f.path); self.views.forget(&f.path); self.sharp.remove(&f.path); self.shorts.remove(&f.path); } } f }).collect();
                             self.reindex(); let had = self.focus_on.is_some(); self.shown.clear(); let c = looking.or_else(|| self.sel.iter().next().cloned()); if !had { self.focus_on = c; } self.refilter(); self.focus_on = None; self.scroll_to = true; self.wanted.clear();
                             if self.sel.is_empty() { if let Some(p) = self.current() { self.sel.insert(p); } } self.anchor = self.cur;
                             self.want_info();
@@ -295,7 +303,7 @@ impl App {
                 if let Some(d) = mv { let a = self.cfg.around; self.cfg.around = false; self.step(d); self.cfg.around = a; self.toasts.retain(|x| x.1 || (x.0 != t("This is the last picture.") && x.0 != t("This is the first picture."))); }
             }
             Mode::Full | Mode::Slides => {
-                if k(Key::ArrowRight) || k(Key::PageDown) || k(Key::ArrowDown) || k(Key::Space) { self.step(1); self.full.next_at = None; } if k(Key::ArrowLeft) || k(Key::PageUp) || k(Key::ArrowUp) || k(Key::Backspace) { self.step(-1); self.full.next_at = None; }
+                let many = |l: [Key; 4]| -> isize { ctx.input_mut(|i| l.iter().map(|x| i.count_and_consume_key(Modifiers::NONE, *x)).sum::<usize>()) as isize }; let d = many([Key::ArrowRight, Key::PageDown, Key::ArrowDown, Key::Space]) - many([Key::ArrowLeft, Key::PageUp, Key::ArrowUp, Key::Backspace]); if d != 0 { self.step(d); self.full.next_at = None; }
                 if k(Key::Home) { self.step(-(self.shown.len() as isize)); } if k(Key::End) { self.step(self.shown.len() as isize); }
                 if k(Key::Enter) || k(Key::Escape) || (big && k(Key::F)) { let slides = self.mode == Mode::Slides; self.set_mode(if slides && self.came_from == Mode::Full { Mode::Full } else { Mode::Browse }); }
                 if k(Key::P) { self.full.pause = !self.full.pause; self.full.next_at = None; }
@@ -315,6 +323,7 @@ impl App {
     }
     fn zoom_keys(&mut self, k: &impl Fn(Key) -> bool) {
         if k(Key::Plus) || k(Key::Equals) { self.full.zoom_by = 1.25; } if k(Key::Minus) { self.full.zoom_by = 0.8; }
+        if k(Key::O) { self.next_sharp_mode(); }
         if k(Key::A) || k(Key::Z) { self.full.toggle_zoom = true; } if k(Key::B) { self.cam = Default::default(); }
     }
     pub fn pick_folder(&mut self) { let d = self.dir.clone(); self.work.later(move || { let mut f = rfd::FileDialog::new(); if let Some(d) = d { f = f.set_directory(d); } f.pick_folder() }, |a, r| if let Some(d) = r { a.go(d) }); }
@@ -333,6 +342,37 @@ impl App {
         let n = self.shown.len() as isize; let Some(p) = self.compare.get(self.focus) else { return };
         let Some(mut i) = self.shown.iter().position(|i| self.files[*i].path == *p).map(|i| i as isize) else { return };
         for _ in 0..n { i = (i + d).rem_euclid(n); let q = self.files[self.shown[i as usize]].path.clone(); if !self.compare.contains(&q) { self.compare[self.focus] = q; break; } }
+    }
+    pub fn next_sharp_mode(&mut self) { self.sharp_mode = (self.sharp_mode + 1) % 3; self.say(match self.sharp_mode { 1 => t("Focus check: where the camera focused"), 2 => t("Focus check: all sharp places are marked"), _ => t("Focus check is off") }); }
+    /// The focus check of a picture, or nothing while it is being measured. One picture at a time, the wanted one first.
+    pub fn sharpness(&mut self, p: &Path) -> Option<Arc<crate::focus::Report>> {
+        if let Some(r) = self.sharp.get(p) { return Some(r.clone().unwrap_or_default()); }
+        if self.sharp_busy.is_none() {
+            if self.sharp.len() > 400 { self.sharp.clear(); }
+            self.sharp_busy = Some(p.into()); let (a, b) = (p.to_path_buf(), p.to_path_buf());
+            self.work.later(move || std::panic::catch_unwind(|| crate::focus::check(&a).ok()).ok().flatten(), move |s, r| { s.sharp_busy = None; if let (Some(r), Some(f)) = (&r, s.file(&b)) { let k = store::key(&b, f.size, f.date); let q = r.short(); s.work.store.put_sharp(&k, &q); s.shorts.insert(b.clone(), q); } s.sharp.insert(b, r.map(Arc::new)); });
+        }
+        None
+    }
+    /// Files the focus filter still has to look at.
+    pub fn unmeasured(&self) -> usize { if self.filter.sharp == 0 { 0 } else { self.files.iter().filter(|f| !self.shorts.contains_key(&f.path)).count() } }
+    /// Measures the pictures of this folder for the focus filter, a few at a time.
+    pub fn measure_folder(&mut self) {
+        if self.filter.sharp == 0 || self.loading || self.files.is_empty() { return; }
+        let me = (self.list_id, self.files.len());
+        if self.shorts_for != Some(me) {
+            // first everything that is known from before
+            if !self.measuring.is_empty() { return; } self.shorts_for = Some(me); self.measuring.insert(PathBuf::new());
+            let v: Vec<(PathBuf, String)> = self.files.iter().filter(|f| !self.shorts.contains_key(&f.path)).map(|f| (f.path.clone(), store::key(&f.path, f.size, f.date))).collect(); let w = self.work.clone();
+            self.work.later(move || v.into_iter().filter_map(|(p, k)| w.store.sharp(&k).map(|s| (p, s))).collect::<Vec<_>>(), |a, v| { a.measuring.clear(); a.shorts.extend(v); a.stale = true; });
+            return;
+        }
+        let many = (std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2) / 4).clamp(1, 3);
+        while self.measuring.len() < many {
+            let Some(f) = self.files.iter().find(|f| !self.shorts.contains_key(&f.path) && !self.measuring.contains(&f.path)) else { break };
+            let (p, q, k) = (f.path.clone(), f.path.clone(), store::key(&f.path, f.size, f.date)); let w = self.work.clone(); self.measuring.insert(p.clone());
+            self.work.later(move || { let r = std::panic::catch_unwind(|| crate::focus::check(&p)); let s = match r { Ok(Ok(r)) => r.short(), Ok(Err(e)) => { store::log(&format!("{}: {e}", p.display())); Default::default() } Err(_) => Default::default() }; w.store.put_sharp(&k, &s); s }, move |a, s| { a.measuring.remove(&q); a.shorts.insert(q, s); a.stale = true; });
+        }
     }
     /// Programs for "Open with": the user's own first, then those found on the computer.
     pub fn programs(&self) -> Vec<PathBuf> { let mut v = self.cfg.programs.clone(); for e in &self.editors { if !v.contains(e) { v.push(e.clone()); } } v }
@@ -382,6 +422,7 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.frame += 1;
         self.receive(ctx);
+        self.measure_folder();
         if self.stale && self.last_sort.elapsed().as_millis() > 350 { self.refilter(); } else if self.stale { ctx.request_repaint_after(std::time::Duration::from_millis(200)); }
         // screen size decides how large pictures are prepared
         let m = ctx.input(|i| i.viewport().monitor_size).map(|m| m.x.max(m.y) * ctx.pixels_per_point()).unwrap_or(1920.0) as usize;

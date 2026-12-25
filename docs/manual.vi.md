@@ -49,6 +49,14 @@ Chọn hai đến bốn ảnh rồi nhấn **C**. Các ảnh phóng to và di ch
 
 ![So sánh](img/vi-compare.jpg)
 
+## Ảnh có nét không? Kiểm tra nét
+
+Nhấn **O** khi xem toàn màn hình hoặc khi so sánh. Bốn góc trắng cho biết máy ảnh đã lấy nét ở đâu. Khung mảnh cho biết con chim, con thú hoặc người mà phần mềm nhận ra. Bên dưới là kết quả: *nét*, *hơi mềm* hoặc *không nét*. Nhấn **A** để tới ngay chỗ đó ở cỡ thật. Nhấn **O** lần nữa để tô vàng mọi vùng nét, và lần nữa để tắt.
+
+**Chỉ hiện chim, thú hoặc người nét**: trong màn hình thư mục, mở *Độ nét* trên thanh phía trên ảnh và chọn *Nét*. Bên dưới có thể chọn chim, thú hoặc người. Lần đầu phần mềm phải đo từng ảnh; thanh dưới cùng cho biết đã đo được bao nhiêu. Kết quả được nhớ lại cho lần sau.
+
+Mọi việc được tính ngay trên máy của bạn. Điểm lấy nét được đọc từ ảnh Nikon (không gương lật và live view), Canon, Sony, Fujifilm, Panasonic và nhiều điện thoại. Ảnh khác vẫn được đo độ nét. Phần mềm đo độ rộng của đường nét, nên có thể sai khi ảnh nhiều hạt, có sương mù hoặc chủ thể quá mịn. Hãy tự xem lại trước khi xóa ảnh.
+
 ## 5. Ảnh RAW
 
 Lúc đầu bạn thấy ảnh do máy ảnh tạo sẵn, vì như vậy nhanh nhất. Nhấn **D** để tráng từ dữ liệu cảm biến. Nhấn **D** lần nữa để quay lại. Ảnh Nikon High Efficiency dùng được cả hai cách.

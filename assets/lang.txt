@@ -376,3 +376,38 @@ with|bằng|par|por|durch
 Open in another program (Photoshop)|Mở bằng phần mềm khác (Photoshop)|Ouvrir dans un autre programme (Photoshop)|Abrir en otro programa (Photoshop)|In anderem Programm öffnen (Photoshop)
 Opening in|Đang mở bằng|Ouverture dans|Abriendo en|Wird geöffnet in
 Please choose at most 30 pictures.|Hãy chọn nhiều nhất 30 ảnh.|Choisissez au maximum 30 photos.|Elija como máximo 30 fotos.|Bitte höchstens 30 Bilder wählen.
+Focus check: where the camera focused|Kiểm tra nét: điểm máy ảnh đã lấy nét|Mise au point : où l'appareil a fait le point|Enfoque: dónde enfocó la cámara|Schärfeprüfung: wo die Kamera scharf gestellt hat
+Focus check: all sharp places are marked|Kiểm tra nét: đánh dấu mọi vùng nét|Mise au point : toutes les zones nettes sont marquées|Enfoque: todas las zonas nítidas están marcadas|Schärfeprüfung: alle scharfen Stellen sind markiert
+Focus check is off|Đã tắt kiểm tra nét|Contrôle de la mise au point désactivé|Control de enfoque desactivado|Schärfeprüfung ist aus
+Focus check: is it sharp, and where? (O)|Kiểm tra nét: ảnh có nét không, nét ở đâu? (O)|Mise au point : est-ce net, et où ? (O)|Enfoque: ¿está nítida y dónde? (O)|Schärfeprüfung: ist es scharf, und wo? (O)
+Cannot tell: no clear edges here|Không xác định được: chỗ này không có đường nét rõ|Impossible à dire : pas de contours nets ici|No se puede saber: aquí no hay bordes claros|Nicht feststellbar: hier sind keine klaren Kanten
+Sharp at the focus point|Nét tại điểm lấy nét|Net au point de mise au point|Nítida en el punto de enfoque|Scharf am Fokuspunkt
+A little soft at the focus point|Hơi mềm tại điểm lấy nét|Un peu flou au point de mise au point|Algo suave en el punto de enfoque|Etwas weich am Fokuspunkt
+Not sharp at the focus point|Không nét tại điểm lấy nét|Pas net au point de mise au point|No está nítida en el punto de enfoque|Nicht scharf am Fokuspunkt
+Has sharp places|Có vùng nét|A des zones nettes|Tiene zonas nítidas|Hat scharfe Stellen
+A little soft everywhere|Hơi mềm ở mọi chỗ|Un peu flou partout|Algo suave en todas partes|Überall etwas weich
+Nothing is sharp|Không có chỗ nào nét|Rien n'est net|Nada está nítido|Nichts ist scharf
+edge width|độ rộng đường nét|largeur des contours|anchura del borde|Kantenbreite
+Measuring the sharpness|Đang đo độ nét|Mesure de la netteté|Midiendo la nitidez|Schärfe wird gemessen
+The camera saved no focus point|Máy ảnh không lưu điểm lấy nét|L'appareil n'a pas enregistré de point de mise au point|La cámara no guardó el punto de enfoque|Die Kamera hat keinen Fokuspunkt gespeichert
+Focus|Độ nét|Netteté|Enfoque|Schärfe
+Off|Tắt|Désactivé|Desactivado|Aus
+In focus|Nét|Nets|Enfocadas|Scharf
+In focus or a little soft|Nét hoặc hơi mềm|Nets ou un peu flous|Enfocadas o algo suaves|Scharf oder etwas weich
+Not in focus|Không nét|Pas nets|Desenfocadas|Nicht scharf
+Nothing recognized|Không nhận ra chủ thể|Rien de reconnu|Nada reconocido|Nichts erkannt
+Bird, animal or person|Chim, thú hoặc người|Oiseau, animal ou personne|Ave, animal o persona|Vogel, Tier oder Mensch
+Birds|Chim|Oiseaux|Aves|Vögel
+Animals|Thú|Animaux|Animales|Tiere
+People|Người|Personnes|Personas|Menschen
+Bird|Chim|Oiseau|Ave|Vogel
+Animal|Thú|Animal|Animal|Tier
+Person|Người|Personne|Persona|Mensch
+Subject|Chủ thể|Sujet|Sujeto|Motiv
+Only pictures where the subject is|Chỉ hiện ảnh có chủ thể|Seulement les photos dont le sujet est|Solo fotos cuyo sujeto está|Nur Bilder, deren Motiv so ist
+Recognizes birds, animals and people on this computer and shows those that are sharp|Nhận ra chim, thú và người ngay trên máy này và hiện những ảnh nét|Reconnaît les oiseaux, animaux et personnes sur cet ordinateur et montre ceux qui sont nets|Reconoce aves, animales y personas en este equipo y muestra las fotos nítidas|Erkennt Vögel, Tiere und Menschen auf diesem Computer und zeigt die scharfen
+Checking the focus|Đang kiểm tra nét|Contrôle de la netteté|Comprobando el enfoque|Schärfe wird geprüft
+in focus|nét|net|enfocado|scharf
+a little soft|hơi mềm|un peu flou|algo suave|etwas weich
+not in focus|không nét|pas net|desenfocado|nicht scharf
+cannot tell|không xác định được|impossible à dire|no se puede saber|nicht feststellbar

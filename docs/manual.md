@@ -47,6 +47,14 @@ Choose two to four pictures and press **C**. They zoom and move together. Click 
 
 ![Compare](img/en-compare.jpg)
 
+## Is it sharp? The focus check
+
+Press **O** in full screen or while comparing. White corners show where the camera focused. A thin frame shows the bird, animal or person that was recognized. Below it you read the result: *in focus*, *a little soft* or *not in focus*. Press **A** to jump to that place in real size. Press **O** again to mark all sharp places in yellow, and once more to switch it off.
+
+**Show only sharp birds, animals or people**: in the folder view, open *Focus* in the bar above the pictures and choose *In focus*. Below it you can choose birds, animals or people. The first time, every picture has to be measured; the bar at the bottom shows how far it is. The results are remembered.
+
+Everything is worked out on your computer. The camera's focus point is read from Nikon (mirrorless and live view), Canon, Sony, Fujifilm and Panasonic files and from many phones. Other pictures are still measured. The check looks at how wide the edges are, so it can be wrong with strong grain, fog or very smooth subjects. Look yourself before you delete anything.
+
 ## 5. RAW files
 
 At first you see the picture the camera made, because that is fastest. Press **D** to develop the sensor data. Press **D** again to go back. Nikon High Efficiency files work both ways.

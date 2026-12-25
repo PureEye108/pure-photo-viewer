@@ -11,6 +11,7 @@
 - **Stars**: 0 to 5, reject, five colour labels. Saved the way Lightroom, Bridge and digiKam read them: inside JPEG files, or in a small .xmp file beside RAW files. RAW files are never changed.
 - **Full screen like FastStone**: move the mouse to an edge for pictures, tools, information or controls. Hold the mouse button to see real size.
 - **Compare** 2 to 4 photos with the same zoom and place.
+- **Is it sharp?** Shows where the camera focused, recognizes the bird, animal or person, and tells if it is in focus. A filter shows only those that are.
 - **RAW from most cameras**, also Nikon High Efficiency (HE and HE★), which many viewers cannot develop yet.
 - **Many formats**: JPEG, PNG, GIF, WebP, TIFF, BMP, HEIC, AVIF, JPEG XL, PSD, SVG, ICO, TGA, EXR, HDR and others.
 - **Edit**: crop, size, turn, light, curves, sharpen, effects, heal, clone, red eyes, draw, text, hide faces, frame, watermark.

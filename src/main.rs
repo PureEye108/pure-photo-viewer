@@ -1,6 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Pure Photo Viewer: looks at photos quickly, rates, compares, edits and converts them.
-mod batch; mod decode; mod edit; mod lang; mod meta; mod raw; mod save; mod store; mod sys; mod ui;
+mod batch; mod decode; mod edit; mod focus; mod lang; mod meta; mod raw; mod save; mod store; mod subject; mod sys; mod ui;
 use std::path::{Path, PathBuf};
 
 /// Commands without a window, also used by the tests:
@@ -20,6 +20,7 @@ fn cli(a: &[String]) -> Result<(), String> {
         }
         println!("{ok} opened, {bad} not"); return Ok(());
     }
+    if a.iter().any(|x| x == "--focus") { for f in &files { let t = std::time::Instant::now(); match focus::check(f) { Ok(r) => println!("{}: {:?} {:?} of {:?}; {:?} at {:?} blur {:?} best {:?} squares {} camera {:?} {} ms", f.display(), focus::verdict(r.on_subject), r.on_subject, r.subject, focus::verdict(r.at_spot), r.af.spots.first(), r.at_spot, r.best.map(|b| b.blur), r.cells.len(), r.af.camera, t.elapsed().as_millis()), Err(e) => println!("{}: {e}", f.display()) } } return Ok(()); }
     if let Some(o) = opt("--convert") {
         let j = batch::Job { folder: Some(o.into()), size: if opt("--size").is_some() { batch::Size::LongSide } else { batch::Size::Keep }, amount: opt("--size").and_then(|s| s.parse().ok()).unwrap_or(2048), develop: a.iter().any(|x| x == "--develop"), save: save::SaveOpt { format: opt("--format").unwrap_or("jpg".into()), ..Default::default() }, ..Default::default() };
         let p = batch::Progress::default(); let t = std::time::Instant::now(); let v = batch::convert(&files, &j, &p); println!("{} converted in {:.1} s", v.len(), t.elapsed().as_secs_f32());

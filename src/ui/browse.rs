@@ -41,6 +41,7 @@ impl App {
                 if item(ui, ic::COLUMNS, t("Compare"), "C") { self.start_compare(); }
                 if item(ui, ic::PLAY, t("Slide show"), "S") { self.start_slides(); }
                 if item(ui, ic::MUSIC_NOTES, t("Slide show settings"), "") { self.dlg = Some(Dialog::Slides); }
+                if item(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), "O") { self.sharp_mode = 1; self.set_mode(Mode::Full); }
                 ui.separator();
                 if ui.checkbox(&mut self.cfg.deep, t("Show pictures from subfolders too")).changed() { self.refresh(); }
                 ui.checkbox(&mut self.cfg.names, t("Names under thumbnails"));
@@ -171,6 +172,12 @@ impl App {
             ui.add_space(4.0);
             if style::icon_sized(ui, ic::TAG, t("Only tagged pictures"), f.tagged, 28.0).clicked() { f.tagged = !f.tagged; }
             egui::ComboBox::from_id_salt("kind").width(70.0).selected_text([t("All files"), "RAW", "JPEG", t("Others")][f.kind as usize]).show_ui(ui, |ui| for (i, n) in [t("All files"), "RAW", "JPEG", t("Others")].into_iter().enumerate() { ui.selectable_value(&mut f.kind, i as u8, n); });
+            let f = &mut self.filter; let who = [t("Bird, animal or person"), t("Birds"), t("Animals"), t("People")]; let how = [t("Off"), t("In focus"), t("In focus or a little soft"), t("Not in focus"), t("Nothing recognized")];
+            let show = match f.sharp { 0 => format!("{} {}", ic::CROSSHAIR, t("Focus")), 4 => format!("{} {}", ic::CROSSHAIR, how[4]), n if f.who == 0 => format!("{} {}", ic::CROSSHAIR, how[n as usize]), n => format!("{} {}: {}", ic::CROSSHAIR, who[f.who as usize], how[n as usize]) };
+            egui::ComboBox::from_id_salt("sharp").width(70.0).height(460.0).selected_text(show).show_ui(ui, |ui| {
+                ui.label(style::bold(t("Only pictures where the subject is")).small()); for n in [0u8, 1, 2, 3, 4] { ui.selectable_value(&mut f.sharp, n, how[n as usize]); }
+                ui.separator(); ui.label(style::bold(t("Subject")).small()); for (i, n) in who.iter().enumerate() { if ui.selectable_label(f.who == i as u8, *n).clicked() { f.who = i as u8; if f.sharp == 0 || f.sharp == 4 { f.sharp = 1; } } }
+            }).response.on_hover_text(t("Recognizes birds, animals and people on this computer and shows those that are sharp"));
             if self.filter != Filter::default() && ui.button(format!("{} {}", ic::X, t("Show all"))).clicked() { self.filter = Filter::default(); }
             ui.separator();
             let name = |s: Sort| match s { Sort::Name => t("Name"), Sort::Taken => t("Date taken"), Sort::Changed => t("File date"), Sort::Size => t("File size"), Sort::Kind => t("Kind"), Sort::Stars => t("Stars") };
@@ -196,6 +203,7 @@ impl App {
                 let mut v = vec![f.name.clone()]; if i.w > 0 { v.push(format!("{} × {}", i.w, i.h)); } v.push(style::bytes(f.size)); v.push(meta::date_text(f.when())); let l = style::shot_line(&i); if !l.is_empty() { v.push(l); }
                 ui.add(egui::Label::new(v.join("   |   ")).truncate());
             }
+            let n = self.unmeasured(); if n > 0 { ui.separator(); ui.spinner(); ui.label(format!("{} {} / {}", t("Checking the focus"), self.files.len() - n, self.files.len())); }
             if self.loading { ui.spinner(); }
         });
     }
@@ -222,7 +230,7 @@ impl App {
             ui.painter().text(c + vec2(19.0, 0.0), Align2::CENTER_CENTER, if icon == ic::FOLDER && here { ic::FOLDER_OPEN } else { icon }, FontId::proportional(17.0), if here { col } else { v.hyperlink_color });
             ui.painter().galley(pos2(c.x + 33.0, r.center().y - g.size().y / 2.0), g, col);
         }
-        if here && self.tree_to { self.tree_to = false; if !ui.clip_rect().contains_rect(r) { a.scroll_to_me(Some(egui::Align::Center)); } }
+        if here && self.tree_to { self.tree_to = false; if !ui.clip_rect().contains_rect(r) { ui.scroll_to_rect(Rect::from_min_size(r.min, vec2(30.0, r.height())), Some(egui::Align::Center)); } }
         let on_arrow = a.interact_pointer_pos().is_some_and(|q| q.x < r.left() + x + 20.0);
         if a.clicked() && on_arrow { if open { self.open.remove(p); } else { self.open.insert(p.into()); } }
         else if a.clicked() { self.go(p.into()); self.open.insert(p.into()); self.tree_to = false; }
@@ -250,7 +258,7 @@ impl App {
         if self.shown.is_empty() {
             let r = ui.available_rect_before_wrap();
             ui.painter().text(r.center() - vec2(0.0, 34.0), Align2::CENTER_CENTER, if self.dir_error.is_some() { ic::WARNING } else { ic::IMAGES }, FontId::proportional(56.0), style::soft(ui));
-            let s = if self.loading { t("Reading the folder ...").into() } else if let Some(e) = &self.dir_error { format!("{}\n{e}", t("This folder cannot be opened.")) } else if self.files.is_empty() { t("No pictures in this folder.").to_string() } else { t("No picture fits the filter.").to_string() };
+            let s = if self.loading { t("Reading the folder ...").into() } else if let Some(e) = &self.dir_error { format!("{}\n{e}", t("This folder cannot be opened.")) } else if self.files.is_empty() { t("No pictures in this folder.").to_string() } else { if self.unmeasured() > 0 { t("Checking the focus") } else { t("No picture fits the filter.") }.to_string() };
             ui.painter().text(r.center() + vec2(0.0, 22.0), Align2::CENTER_CENTER, s, FontId::proportional(16.0), style::soft(ui)); return;
         }
         let pad = 10.0; let foot = if self.cfg.names { 46.0 } else { 26.0 };

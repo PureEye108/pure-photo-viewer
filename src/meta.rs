@@ -107,6 +107,8 @@ fn tag(e: &[u8], id: u16) -> Option<(usize, bool)> {
     let n = u16_at(e, a, le)? as usize;
     (0..n).map(|i| a + 2 + i * 12).find(|i| u16_at(e, *i, le) == Some(id)).map(|i| (i, le))
 }
+/// The EXIF block of a JPEG.
+pub fn exif_of(d: &[u8]) -> Option<Vec<u8>> { JpegParts::read(d).exif }
 pub fn orientation(e: &[u8]) -> u8 { tag(e, 0x112).and_then(|(i, le)| u16_at(e, i + 8, le)).filter(|o| (1..=8).contains(o)).unwrap_or(1) as u8 }
 /// Changes the orientation inside an EXIF block. False if the block has none.
 pub fn set_orientation(e: &mut [u8], o: u8) -> bool {

@@ -15,6 +15,7 @@ THE MOST IMPORTANT KEYS
   Arrows, wheel  next picture                  X           reject
   Hold mouse     100 % at this place           6 7 8 9     colour label
   C              compare 2 to 4 pictures       E           edit
+  O              is it sharp, and where        Ctrl+E      open in Photoshop
   S              slide show                    F1          all keys
 
   In full screen, move the mouse to an edge:

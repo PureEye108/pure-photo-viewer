@@ -29,6 +29,7 @@ trash = "5"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
 rodio = { version = "0.20", default-features = false, features = ["mp3", "flac", "wav", "vorbis"] }
+tract-onnx = "0.23"
 
 [target.'cfg(unix)'.dependencies]
 eframe = { version = "0.32", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
