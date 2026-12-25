@@ -1,0 +1,53 @@
+[package]
+name = "pure-photo-viewer"
+version = "1.0.0"
+edition = "2021"
+description = "A fast, clean photo viewer with ratings, compare, editing and batch tools"
+license = "MIT"
+repository = "https://github.com/PureEye108/pure-photo-viewer"
+
+[dependencies]
+eframe = { version = "0.32", default-features = false, features = ["glow", "default_fonts"] }
+egui-phosphor = { version = "0.10", default-features = false, features = ["regular", "fill"] }
+image = { version = "0.25", default-features = false, features = ["png", "gif", "webp", "tiff", "bmp", "ico", "tga", "pnm", "hdr", "exr", "qoi", "dds"] }
+turbojpeg = "1.4"
+heifer = { version = "1.10", default-features = false, features = ["heic", "avif"] }
+jxl-oxide = "0.12"
+resvg = { version = "0.45", default-features = false, features = ["text", "system-fonts"] }
+psd = "0.3"
+webp = "0.3"
+kamadak-exif = "0.6"
+fast_image_resize = "5"
+moxcms = "0.7"
+rusqlite = { version = "0.37", features = ["bundled"] }
+rayon = "1"
+memmap2 = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ab_glyph = "0.2"
+trash = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+rodio = { version = "0.20", default-features = false, features = ["mp3", "flac", "wav", "vorbis"] }
+
+[target.'cfg(unix)'.dependencies]
+eframe = { version = "0.32", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.32", default-features = false, features = ["glow", "wgpu", "default_fonts"] }
+# the Direct3D part, used when a PC has no OpenGL
+wgpu = { version = "25", default-features = false, features = ["dx12", "wgsl"] }
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+opt-level = 2
+debug = false

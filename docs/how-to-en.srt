@@ -1,0 +1,51 @@
+1
+00:00:00,200 --> 00:00:09,837
+Pure Photo Viewer. Look at your photos quickly, give stars, compare and edit. It is free, and it works without the internet.
+
+2
+00:00:10,039 --> 00:00:17,873
+Your folders are on the left, the pictures are on the right. The slider makes the pictures larger or smaller.
+
+3
+00:00:18,079 --> 00:00:27,368
+Click a picture and press one to five to give stars. The keys six to nine give a colour label. X rejects a picture.
+
+4
+00:00:27,567 --> 00:00:32,967
+Click the stars at the top to see only your best pictures. Click again to see all of them.
+
+5
+00:00:33,167 --> 00:00:44,987
+Press Enter for full screen. The arrow keys or the mouse wheel show the next picture. Hold the left mouse button to see the real size.
+
+6
+00:00:45,207 --> 00:00:56,686
+Move the mouse to an edge of the screen. Top, all pictures. Left, the tools. Right, the information. Bottom, the control bar.
+
+7
+00:00:56,887 --> 00:01:08,406
+Choose two to four pictures and press C. They zoom and move together, so you can find the sharpest one.
+
+8
+00:01:08,608 --> 00:01:28,382
+Press E to edit. You can crop, change light and colour, add text, a frame, and more. Save as keeps your original picture.
+
+9
+00:01:28,583 --> 00:01:41,776
+RAW files open too, also Nikon High Efficiency files. Press D to develop the sensor data. Your stars go into a small file beside the picture. The RAW file itself is never changed.
+
+10
+00:01:41,983 --> 00:01:52,490
+Change the size or the format of many pictures at once, or give them all new names.
+
+11
+00:01:52,703 --> 00:02:02,622
+Press S for a slide show, with your own music if you like.
+
+12
+00:02:02,823 --> 00:02:11,262
+Choose your language with the wheel at the top right. The F1 key shows all shortcuts.
+
+13
+00:02:11,463 --> 00:02:17,594
+Download it for Windows, Mac and Linux from GitHub. Enjoy your photos.

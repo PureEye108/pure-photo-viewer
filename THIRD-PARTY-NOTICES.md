@@ -1,0 +1,23 @@
+# Other people's work in Pure Photo Viewer
+
+Pure Photo Viewer itself is under the MIT licence. It was written new in Rust. No code was taken from FastStone Image Viewer (closed source), nor from Diffractor, nomacs, digiKam, ImageGlass or PicView; they were looked at for ideas on what a good viewer should do.
+
+| Part | What for | Licence |
+|---|---|---|
+| [LibRaw](https://www.libraw.org) (in `vendor/LibRaw`, commit in `COMMIT.txt`, unchanged) | camera RAW files, also Nikon High Efficiency | LGPL 2.1 or CDDL 1.0 |
+| [libjpeg-turbo](https://libjpeg-turbo.org) | JPEG | BSD and IJG |
+| [heifer](https://crates.io/crates/heifer) | HEIC and AVIF | MIT or Apache-2.0 |
+| [jxl-oxide](https://github.com/tirr-c/jxl-oxide) | JPEG XL | MIT or Apache-2.0 |
+| [image](https://github.com/image-rs/image), [psd](https://crates.io/crates/psd), [resvg](https://github.com/linebender/resvg), [libwebp](https://chromium.googlesource.com/webm/libwebp) | other formats | MIT, Apache-2.0, BSD |
+| [moxcms](https://crates.io/crates/moxcms) | colour profiles | BSD-3-Clause or Apache-2.0 |
+| [egui](https://github.com/emilk/egui) | the window | MIT or Apache-2.0 |
+| [SQLite](https://sqlite.org) | saved thumbnails | public domain |
+| [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia) and others | music in the slide show | MIT, Apache-2.0, MPL-2.0 |
+| [Phosphor Icons](https://phosphoricons.com) | icons | MIT |
+| [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | font | SIL OFL 1.1 |
+
+The complete list with exact versions is in `Cargo.lock`. You can rebuild the app with another version of LibRaw: replace `vendor/LibRaw` and run `cargo build --release`.
+
+Photos in the manual and videos: Peter Thomas, David Emrich, Ashim D'Silva, Benjamin Voros, Martin Adams, Nick Cooper, Nattu Adnan, Aniket Deole, Ian Beckley, Paul Carmona and Tj Holowaychuk (Unsplash and Pexels, by way of the elementary OS wallpapers); the RAW photos were taken by NASA astronauts on the International Space Station.
+
+Voices in the videos are computer voices made with [Piper](https://github.com/OHF-Voice/piper1-gpl): English "cori" (trained on public domain LibriVox recordings), Vietnamese "vais1000" (trained on the VAIS-1000 corpus, CC BY 4.0).

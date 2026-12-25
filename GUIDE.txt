@@ -1,0 +1,51 @@
+PURE PHOTO VIEWER
+
+Look at photos quickly, give stars, compare, edit and convert them.
+Free and open source. Works without the internet and sends nothing.
+
+START
+  Windows:  unpack the zip and double-click "Pure Photo Viewer".
+            If Windows shows a blue warning: More info > Run anyway.
+  Mac:      drag the app to Applications. The first time: right-click > Open.
+            If macOS refuses: System Settings > Privacy & Security > Open Anyway.
+  Linux:    make the AppImage file executable and start it.
+
+THE MOST IMPORTANT KEYS
+  Enter          full screen and back          1 to 5, 0   stars
+  Arrows, wheel  next picture                  X           reject
+  Hold mouse     100 % at this place           6 7 8 9     colour label
+  C              compare 2 to 4 pictures       E           edit
+  S              slide show                    F1          all keys
+
+  In full screen, move the mouse to an edge:
+  top = pictures, left = tools, right = information, bottom = control bar.
+
+STARS
+  JPEG: saved inside the file. RAW: in a small .xmp file beside it.
+  Lightroom, Bridge and digiKam read the same stars.
+
+Manual, videos, source code:
+  https://github.com/PureEye108/pure-photo-viewer
+
+---------------------------------------------------------------
+
+XEM ẢNH, CHẤM SAO, SO SÁNH, CHỈNH SỬA VÀ CHUYỂN ĐỔI ẢNH
+
+Miễn phí, mã nguồn mở. Chạy không cần mạng, không gửi gì đi.
+
+BẮT ĐẦU
+  Windows:  giải nén rồi bấm đúp "Pure Photo Viewer".
+            Nếu Windows báo màn hình xanh: More info > Run anyway.
+  Mac:      kéo phần mềm vào Applications. Lần đầu: chuột phải > Open.
+  Linux:    cho phép chạy tệp AppImage rồi mở.
+  Tiếng Việt: bấm bánh răng ở góc trên bên phải > Tiếng Việt.
+
+PHÍM QUAN TRỌNG NHẤT
+  Enter            toàn màn hình và quay lại   1 đến 5, 0  chấm sao
+  Mũi tên, con lăn ảnh tiếp                    X           loại
+  Giữ nút chuột    xem cỡ thật 100 %           6 7 8 9     nhãn màu
+  C                so sánh 2 đến 4 ảnh         E           chỉnh sửa
+  S                trình chiếu                 F1          mọi phím
+
+  Khi xem toàn màn hình, đưa chuột sát mép:
+  trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.

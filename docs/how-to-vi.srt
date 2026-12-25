@@ -1,0 +1,51 @@
+1
+00:00:00,200 --> 00:00:06,528
+Pure Photo Viewer. Xem ảnh nhanh, chấm sao, so sánh và chỉnh sửa. Miễn phí, và chạy không cần mạng.
+
+2
+00:00:06,729 --> 00:00:14,560
+Bên trái là các thư mục, bên phải là ảnh. Kéo thanh trượt để ảnh to hơn hoặc nhỏ hơn.
+
+3
+00:00:14,768 --> 00:00:23,974
+Bấm vào ảnh, rồi nhấn phím từ một đến năm để chấm sao. Phím sáu đến chín gắn nhãn màu. Phím X để loại ảnh.
+
+4
+00:00:24,173 --> 00:00:29,225
+Bấm vào các ngôi sao ở phía trên để chỉ xem những ảnh đẹp nhất. Bấm lần nữa để xem lại tất cả.
+
+5
+00:00:29,424 --> 00:00:41,211
+Nhấn Enter để xem toàn màn hình. Phím mũi tên hoặc con lăn chuột để sang ảnh khác. Giữ nút trái chuột để xem cỡ thật.
+
+6
+00:00:41,424 --> 00:00:52,800
+Đưa chuột sát mép màn hình. Phía trên là các ảnh, bên trái là công cụ, bên phải là thông tin, phía dưới là thanh điều khiển.
+
+7
+00:00:53,000 --> 00:01:04,321
+Chọn từ hai đến bốn ảnh rồi nhấn phím C. Các ảnh phóng to và di chuyển cùng nhau, nên dễ tìm ra ảnh nét nhất.
+
+8
+00:01:04,521 --> 00:01:24,179
+Nhấn phím E để chỉnh sửa. Bạn có thể cắt ảnh, chỉnh sáng và màu, thêm chữ, thêm khung, và nhiều việc khác. Chọn lưu thành để giữ nguyên ảnh gốc.
+
+9
+00:01:24,380 --> 00:01:34,493
+Ảnh RAW cũng mở được, kể cả loại nén High Efficiency của Nikon. Nhấn phím D để tráng từ dữ liệu cảm biến. Số sao được lưu trong một tệp nhỏ bên cạnh. Tệp RAW không bao giờ bị thay đổi.
+
+10
+00:01:34,700 --> 00:01:45,330
+Đổi cỡ, đổi định dạng nhiều ảnh cùng lúc, hoặc đặt tên mới cho tất cả.
+
+11
+00:01:45,540 --> 00:01:55,404
+Nhấn phím S để trình chiếu, có thể kèm nhạc của bạn.
+
+12
+00:01:55,620 --> 00:02:04,026
+Chọn ngôn ngữ bằng nút bánh răng ở góc trên bên phải. Phím F1 cho xem mọi phím tắt.
+
+13
+00:02:04,225 --> 00:02:08,720
+Tải về cho Windows, Mac và Linux trên GitHub. Chúc bạn xem ảnh vui.

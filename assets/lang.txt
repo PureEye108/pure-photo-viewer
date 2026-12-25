@@ -1,0 +1,375 @@
+# English | Tiếng Việt | Français | Español | Deutsch
+A4 lying|A4 ngang|A4 paysage|A4 horizontal|A4 quer
+About|Giới thiệu|À propos|Acerca de|Über
+Add a program|Thêm chương trình|Ajouter un programme|Añadir un programa|Programm hinzufügen
+Add music (MP3, FLAC, WAV, OGG)|Thêm nhạc (MP3, FLAC, WAV, OGG)|Ajouter de la musique (MP3, FLAC, WAV, OGG)|Añadir música (MP3, FLAC, WAV, OGG)|Musik hinzufügen (MP3, FLAC, WAV, OGG)
+Add this folder to the favorites|Thêm thư mục này vào mục yêu thích|Ajouter ce dossier aux favoris|Añadir esta carpeta a favoritos|Diesen Ordner zu den Favoriten hinzufügen
+Add:|Thêm:|Ajouter :|Añadir:|Einfügen:
+After the last picture comes the first|Sau ảnh cuối quay lại ảnh đầu|Après la dernière photo, revenir à la première|Tras la última foto vuelve la primera|Nach dem letzten Bild kommt das erste
+All|Tất cả|Tout|Todo|Alle
+All files|Mọi tệp|Tous les fichiers|Todos los archivos|Alle Dateien
+All information|Toàn bộ thông tin|Toutes les informations|Toda la información|Alle Informationen
+All pictures zoom and move together. Click one, then rate it with 0 to 5. The arrow keys change the marked picture.|Mọi ảnh phóng to và di chuyển cùng nhau. Bấm vào một ảnh rồi chấm sao bằng phím 0 đến 5. Phím mũi tên đổi ảnh đang chọn.|Toutes les photos zooment et bougent ensemble. Cliquez sur l'une d'elles, puis notez-la de 0 à 5. Les flèches changent la photo marquée.|Todas las fotos se amplían y mueven juntas. Haga clic en una y puntúela de 0 a 5. Las flechas cambian la foto marcada.|Alle Bilder zoomen und bewegen sich zusammen. Eins anklicken, dann mit 0 bis 5 bewerten. Die Pfeiltasten wechseln das markierte Bild.
+All pixels or whole picture (A)|Cỡ thật 100 % hoặc cả ảnh (A)|Tous les pixels ou photo entière (A)|Todos los píxeles o foto entera (A)|Alle Pixel oder ganzes Bild (A)
+Alt+click the place to copy from, then paint.|Alt+bấm vào chỗ muốn sao chép, rồi tô.|Alt+clic sur l'endroit à copier, puis peignez.|Alt+clic en el lugar de origen y luego pinte.|Alt+Klick auf die Stelle zum Kopieren, dann malen.
+Angle|Góc|Angle|Ángulo|Winkel
+Another change each time|Mỗi lần một hiệu ứng khác|Une transition différente à chaque fois|Una transición distinta cada vez|Jedes Mal ein anderer Übergang
+Another folder|Thư mục khác|Un autre dossier|Otra carpeta|Anderer Ordner
+Aperture|Khẩu độ|Ouverture|Apertura|Blende
+Apply|Áp dụng|Appliquer|Aplicar|Anwenden
+Arrow|Mũi tên|Flèche|Flecha|Pfeil
+Ask before deleting|Hỏi trước khi xóa|Demander avant de supprimer|Preguntar antes de eliminar|Vor dem Löschen fragen
+Back|Quay lại|Retour|Atrás|Zurück
+Back to the folder (Esc)|Về thư mục (Esc)|Retour au dossier (Échap)|Volver a la carpeta (Esc)|Zurück zum Ordner (Esc)
+Background|Nền|Fond|Fondo|Hintergrund
+Better colors|Màu đẹp hơn|Meilleures couleurs|Mejores colores|Bessere Farben
+Better contrast|Tương phản tốt hơn|Meilleur contraste|Mejor contraste|Besserer Kontrast
+Black and white|Đen trắng|Noir et blanc|Blanco y negro|Schwarzweiß
+Black point|Điểm đen|Point noir|Punto negro|Schwarzpunkt
+Blinds across|Rèm ngang|Stores horizontaux|Persianas horizontales|Jalousie waagerecht
+Blinds down|Rèm dọc|Stores verticaux|Persianas verticales|Jalousie senkrecht
+Blue|Xanh dương|Bleu|Azul|Blau
+Blur|Làm mờ|Flou|Desenfoque|Weichzeichnen
+Bold|Đậm|Gras|Negrita|Fett
+Box from the middle|Khung mở từ giữa|Cadre depuis le centre|Cuadro desde el centro|Rahmen aus der Mitte
+Box to the middle|Khung khép vào giữa|Cadre vers le centre|Cuadro hacia el centro|Rahmen zur Mitte
+Brightness|Độ sáng|Luminosité|Brillo|Helligkeit
+Brush size|Cỡ cọ|Taille du pinceau|Tamaño del pincel|Pinselgröße
+Camera|Máy ảnh|Appareil photo|Cámara|Kamera
+Camera data, place, stars and comments are removed from the files. This cannot be undone. The picture itself stays exactly the same.|Dữ liệu máy ảnh, địa điểm, sao và ghi chú sẽ bị xóa khỏi tệp. Không thể hoàn tác. Bản thân ảnh giữ nguyên hoàn toàn.|Les données de l'appareil, le lieu, les étoiles et les commentaires sont retirés des fichiers. C'est irréversible. L'image elle-même reste identique.|Se quitan de los archivos los datos de la cámara, el lugar, las estrellas y los comentarios. No se puede deshacer. La imagen queda exactamente igual.|Kameradaten, Ort, Sterne und Kommentare werden aus den Dateien entfernt. Das lässt sich nicht rückgängig machen. Das Bild selbst bleibt genau gleich.
+Camera information|Thông tin máy ảnh|Informations de l'appareil|Información de la cámara|Kameradaten
+Cancel|Hủy|Annuler|Cancelar|Abbrechen
+Change|Chuyển ảnh|Transition|Transición|Übergang
+Change size|Đổi cỡ|Changer la taille|Cambiar tamaño|Größe ändern
+Change the file date|Đổi ngày của tệp|Changer la date du fichier|Cambiar la fecha del archivo|Dateidatum ändern
+Changed|Đã đổi|Modifié|Cambiado|Geändert
+Choose a picture (PNG)|Chọn ảnh (PNG)|Choisir une image (PNG)|Elegir una imagen (PNG)|Bild wählen (PNG)
+Choose folder|Chọn thư mục|Choisir un dossier|Elegir carpeta|Ordner wählen
+Click on every red eye.|Bấm vào từng mắt đỏ.|Cliquez sur chaque œil rouge.|Haga clic en cada ojo rojo.|Jedes rote Auge anklicken.
+Click or drag on the picture to place the text.|Bấm hoặc kéo trên ảnh để đặt chữ.|Cliquez ou glissez sur la photo pour placer le texte.|Haga clic o arrastre en la foto para colocar el texto.|Klicken oder ziehen, um den Text zu setzen.
+Click the pictures you do not want. They go to the recycle bin only when you press Delete.|Bấm vào ảnh không muốn giữ. Ảnh chỉ vào thùng rác khi bạn bấm Xóa.|Cliquez sur les photos à écarter. Elles vont à la corbeille seulement quand vous appuyez sur Supprimer.|Haga clic en las fotos que no quiere. Solo van a la papelera al pulsar Eliminar.|Unerwünschte Bilder anklicken. Erst mit Löschen kommen sie in den Papierkorb.
+Click to add a point, drag it, double-click to remove it.|Bấm để thêm điểm, kéo để chỉnh, bấm đúp để bỏ.|Cliquez pour ajouter un point, glissez-le, double-cliquez pour l'enlever.|Clic para añadir un punto, arrástrelo, doble clic para quitarlo.|Klicken setzt einen Punkt, ziehen bewegt ihn, Doppelklick entfernt ihn.
+Click to see it on the full screen|Bấm để xem toàn màn hình|Cliquez pour voir en plein écran|Clic para ver a pantalla completa|Klicken zeigt es auf dem ganzen Bildschirm
+Clone|Nhân bản|Cloner|Clonar|Klonen
+Close|Đóng|Fermer|Cerrar|Schließen
+Columns and rows|Cột và hàng|Colonnes et lignes|Columnas y filas|Spalten und Zeilen
+Comment in the JPEG file|Ghi chú trong tệp JPEG|Commentaire dans le fichier JPEG|Comentario en el archivo JPEG|Kommentar in der JPEG-Datei
+Compare|So sánh|Comparer|Comparar|Vergleichen
+Contact sheet|Bảng ảnh nhỏ|Planche contact|Hoja de contactos|Kontaktabzug
+Contrast|Tương phản|Contraste|Contraste|Kontrast
+Convert|Chuyển đổi|Convertir|Convertir|Umwandeln
+Convert many pictures|Chuyển đổi nhiều ảnh|Convertir plusieurs photos|Convertir muchas fotos|Viele Bilder umwandeln
+Convert pictures|Chuyển đổi ảnh|Convertir des photos|Convertir fotos|Bilder umwandeln
+Converted|Đã chuyển đổi|Converties|Convertidas|Umgewandelt
+Converting|Đang chuyển đổi|Conversion|Convirtiendo|Umwandeln läuft
+Copied|Đã chép|Copié|Copiado|Kopiert
+Copy|Chép|Copier|Copiar|Kopieren
+Copy as text|Chép dạng chữ|Copier en texte|Copiar como texto|Als Text kopieren
+Copy or move to a folder|Chép hoặc chuyển vào thư mục|Copier ou déplacer vers un dossier|Copiar o mover a una carpeta|In einen Ordner kopieren oder verschieben
+Copy the picture|Chép ảnh|Copier la photo|Copiar la foto|Bild kopieren
+Copy to a folder|Chép vào thư mục|Copier vers un dossier|Copiar a una carpeta|In einen Ordner kopieren
+Copying|Đang chép|Copie|Copiando|Kopieren läuft
+Could not delete.|Không xóa được.|Suppression impossible.|No se pudo eliminar.|Löschen nicht möglich.
+Could not save.|Không lưu được.|Enregistrement impossible.|No se pudo guardar.|Speichern nicht möglich.
+Create|Tạo|Créer|Crear|Erstellen
+Crop|Cắt ảnh|Recadrer|Recortar|Zuschneiden
+Curves|Đường cong|Courbes|Curvas|Kurven
+Cut|Cắt|Couper|Cortar|Schneiden
+Cut off the empty corners|Cắt bỏ góc trống|Couper les coins vides|Quitar las esquinas vacías|Leere Ecken abschneiden
+Cut to shape|Cắt theo tỉ lệ|Couper au format|Recortar a proporción|Auf Format schneiden
+Dark|Tối|Sombre|Oscuro|Dunkel
+Dark corners|Tối bốn góc|Coins sombres|Esquinas oscuras|Dunkle Ecken
+Date|Ngày|Date|Fecha|Datum
+Date taken|Ngày chụp|Date de prise de vue|Fecha de la foto|Aufnahmedatum
+Delete|Xóa|Supprimer|Eliminar|Löschen
+Delete?|Xóa?|Supprimer ?|¿Eliminar?|Löschen?
+Desktop|Màn hình nền|Bureau|Escritorio|Desktop
+Develop RAW from the sensor data (D)|Tráng RAW từ dữ liệu cảm biến (D)|Développer le RAW depuis le capteur (D)|Revelar RAW desde los datos del sensor (D)|RAW aus den Sensordaten entwickeln (D)
+Do not ask again|Không hỏi lại|Ne plus demander|No volver a preguntar|Nicht mehr fragen
+Do not save|Không lưu|Ne pas enregistrer|No guardar|Nicht speichern
+Double-click sets it back|Bấm đúp để về ban đầu|Double-clic pour réinitialiser|Doble clic para restablecer|Doppelklick setzt zurück
+Downloads|Tải xuống|Téléchargements|Descargas|Downloads
+Drag on the picture.|Kéo trên ảnh.|Glissez sur la photo.|Arrastre sobre la foto.|Auf dem Bild ziehen.
+Drag over a face or a number plate. It becomes large squares.|Kéo trên khuôn mặt hoặc biển số. Chỗ đó thành các ô vuông lớn.|Glissez sur un visage ou une plaque. La zone devient de gros carrés.|Arrastre sobre una cara o una matrícula. Se convierte en cuadros grandes.|Über ein Gesicht oder Kennzeichen ziehen. Es wird zu großen Quadraten.
+Drag the corners or the picture. Enter cuts.|Kéo góc hoặc khung. Enter để cắt.|Glissez les coins ou le cadre. Entrée coupe.|Arrastre las esquinas o el marco. Intro corta.|Ecken oder Rahmen ziehen. Enter schneidet.
+Draw|Vẽ|Dessiner|Dibujar|Zeichnen
+Edit|Chỉnh sửa|Modifier|Editar|Bearbeiten
+Effects|Hiệu ứng|Effets|Efectos|Effekte
+Empty|Xóa hết|Vider|Vaciar|Leeren
+Enlarge small pictures to the screen|Phóng ảnh nhỏ đầy màn hình|Agrandir les petites photos à l'écran|Ampliar las fotos pequeñas a la pantalla|Kleine Bilder auf Bildschirmgröße vergrößern
+Enlarge too|Cho phép phóng to|Agrandir aussi|Ampliar también|Auch vergrößern
+Every picture starts fitted to the screen|Mỗi ảnh mở vừa màn hình|Chaque photo s'ouvre adaptée à l'écran|Cada foto se abre ajustada a la pantalla|Jedes Bild beginnt passend zum Bildschirm
+Everywhere|Mọi nơi|Partout|En todas partes|Überall
+Exactly this many stars|Đúng số sao này|Exactement ce nombre d'étoiles|Exactamente estas estrellas|Genau so viele Sterne
+Exposure|Phơi sáng|Exposition|Exposición|Belichtung
+Fade|Mờ dần|Fondu|Fundido|Überblenden
+Favorites|Yêu thích|Favoris|Favoritos|Favoriten
+Few colors|Ít màu|Peu de couleurs|Pocos colores|Wenige Farben
+File|Tệp|Fichier|Archivo|Datei
+File date|Ngày của tệp|Date du fichier|Fecha del archivo|Dateidatum
+File names|Tên tệp|Noms de fichiers|Nombres de archivo|Dateinamen
+File size|Dung lượng|Taille du fichier|Tamaño del archivo|Dateigröße
+Filled|Tô đầy|Rempli|Relleno|Gefüllt
+Find similar pictures|Tìm ảnh giống nhau|Trouver les photos similaires|Buscar fotos parecidas|Ähnliche Bilder finden
+Focal length|Tiêu cự|Focale|Distancia focal|Brennweite
+Folder above (Backspace)|Thư mục trên (Backspace)|Dossier parent (Retour arrière)|Carpeta superior (Retroceso)|Ordner darüber (Rücktaste)
+Folder view|Màn hình thư mục|Vue du dossier|Vista de carpeta|Ordneransicht
+Folders|Thư mục|Dossiers|Carpetas|Ordner
+Format|Định dạng|Format|Formato|Format
+Frame|Khung|Cadre|Marco|Rahmen
+Free|Tự do|Libre|Libre|Frei
+Free and open source (MIT). It works without the internet and sends nothing.|Miễn phí, mã nguồn mở (MIT). Chạy không cần mạng và không gửi gì đi.|Gratuit et open source (MIT). Fonctionne sans internet et n'envoie rien.|Gratis y de código abierto (MIT). Funciona sin internet y no envía nada.|Kostenlos und quelloffen (MIT). Arbeitet ohne Internet und sendet nichts.
+Free line|Vẽ tay|Trait libre|Línea libre|Freie Linie
+Full screen|Toàn màn hình|Plein écran|Pantalla completa|Vollbild
+Full view stays inside the window (F11)|Xem lớn trong cửa sổ (F11)|La vue reste dans la fenêtre (F11)|La vista queda dentro de la ventana (F11)|Große Ansicht bleibt im Fenster (F11)
+Gamma|Gamma|Gamma|Gamma|Gamma
+Gap|Khoảng cách|Espace|Separación|Abstand
+Give stars, remove stars|Chấm sao, bỏ sao|Donner ou retirer des étoiles|Dar o quitar estrellas|Sterne geben, Sterne entfernen
+Go to the next picture after giving stars|Chấm sao xong chuyển sang ảnh tiếp|Passer à la photo suivante après la note|Pasar a la siguiente foto tras puntuar|Nach dem Bewerten zum nächsten Bild
+Gray|Xám|Gris|Gris|Grau
+Green|Xanh lá|Vert|Verde|Grün
+Heal|Xóa vết|Retoucher|Corregir|Reparieren
+Height|Cao|Hauteur|Alto|Höhe
+Help|Trợ giúp|Aide|Ayuda|Hilfe
+Hide|Che|Masquer|Ocultar|Verdecken
+Highlights|Vùng sáng|Hautes lumières|Luces|Lichter
+Histogram|Biểu đồ sáng|Histogramme|Histograma|Histogramm
+Hold the mouse button|Giữ nút chuột|Maintenir le bouton|Mantener el botón|Maustaste halten
+Hold to see it without the open tool (Space)|Giữ để xem khi chưa chỉnh (phím cách)|Maintenir pour voir sans l'outil (Espace)|Mantener para ver sin la herramienta (Espacio)|Halten zeigt es ohne das Werkzeug (Leertaste)
+Hue|Sắc màu|Teinte|Tono|Farbton
+Information on the picture (I)|Thông tin trên ảnh (I)|Informations sur la photo (I)|Información sobre la foto (I)|Informationen auf dem Bild (I)
+Inside the window or whole screen|Trong cửa sổ hoặc toàn màn hình|Dans la fenêtre ou plein écran|En la ventana o pantalla completa|Im Fenster oder ganzer Bildschirm
+Judge sharpness at 100 % (key A).|Xem độ nét ở mức 100 % (phím A).|Jugez la netteté à 100 % (touche A).|Juzgue la nitidez al 100 % (tecla A).|Schärfe bei 100 % beurteilen (Taste A).
+Keep|Giữ nguyên|Garder|Mantener|Behalten
+Keep camera information and stars|Giữ thông tin máy ảnh và sao|Garder les informations et les étoiles|Conservar información y estrellas|Kameradaten und Sterne behalten
+Keep the shape|Giữ tỉ lệ|Garder les proportions|Mantener la proporción|Seitenverhältnis behalten
+Keep the zoom for the next pictures|Giữ mức phóng cho ảnh tiếp|Garder le zoom pour les suivantes|Mantener el zoom en las siguientes|Zoom für die nächsten Bilder behalten
+Keep these settings under this name|Lưu thiết lập này với tên này|Garder ces réglages sous ce nom|Guardar estos ajustes con este nombre|Einstellungen unter diesem Namen behalten
+Keys and help|Phím tắt và trợ giúp|Touches et aide|Teclas y ayuda|Tasten und Hilfe
+Kind|Loại|Type|Tipo|Art
+Language|Ngôn ngữ|Langue|Idioma|Sprache
+Larger|Lớn hơn|Plus grand|Más grande|Größer
+Left|Trái|Gauche|Izquierda|Links
+Lens|Ống kính|Objectif|Objetivo|Objektiv
+Light|Ánh sáng|Lumière|Luz|Licht
+Light and color|Ánh sáng và màu|Lumière et couleur|Luz y color|Licht und Farbe
+Light theme|Sáng|Clair|Claro|Hell
+Line|Đường thẳng|Ligne|Línea|Linie
+Line width|Độ dày nét|Épaisseur du trait|Grosor de línea|Linienstärke
+Long side|Cạnh dài|Grand côté|Lado largo|Lange Seite
+Look|Giao diện|Apparence|Aspecto|Aussehen
+Looking|Xem ảnh|Affichage|Visualización|Ansehen
+Makes a new JPEG file beside the original. The edges move to the next block of 8 or 16 pixels.|Tạo tệp JPEG mới cạnh tệp gốc. Mép ảnh dời tới khối 8 hoặc 16 điểm ảnh gần nhất.|Crée un nouveau JPEG à côté de l'original. Les bords vont au bloc de 8 ou 16 pixels voisin.|Crea un JPEG nuevo junto al original. Los bordes pasan al bloque de 8 o 16 píxeles más cercano.|Erzeugt ein neues JPEG neben dem Original. Die Ränder rücken zum nächsten Block von 8 oder 16 Pixeln.
+Manual on the web|Hướng dẫn trên mạng|Manuel en ligne|Manual en la web|Handbuch im Internet
+Marked names are used twice or exist already.|Tên được đánh dấu bị trùng hoặc đã có.|Les noms marqués sont en double ou existent déjà.|Los nombres marcados se repiten o ya existen.|Markierte Namen sind doppelt oder schon vorhanden.
+Marker|Bút dạ|Surligneur|Marcador|Textmarker
+Mirror|Lật gương|Miroir|Espejo|Spiegeln
+Mirror without loss|Lật gương không giảm chất lượng|Miroir sans perte|Espejo sin pérdida|Verlustfrei spiegeln
+Mixed order|Thứ tự ngẫu nhiên|Ordre aléatoire|Orden aleatorio|Zufällige Reihenfolge
+Mosaic|Ô vuông|Mosaïque|Mosaico|Mosaik
+Mouse at an edge|Chuột sát mép|Souris au bord|Ratón en un borde|Maus am Rand
+Move|Chuyển|Déplacer|Mover|Verschieben
+Move by|Dời|Décaler de|Desplazar|Verschieben um
+Move to a folder|Chuyển vào thư mục|Déplacer vers un dossier|Mover a una carpeta|In einen Ordner verschieben
+Moved|Đã chuyển|Déplacé|Movido|Verschoben
+Moved to the recycle bin|Đã vào thùng rác|Mis à la corbeille|Movido a la papelera|In den Papierkorb verschoben
+Moving|Đang chuyển|Déplacement|Moviendo|Verschieben läuft
+Music|Nhạc|Musique|Música|Musik
+My settings|Thiết lập của tôi|Mes réglages|Mis ajustes|Meine Einstellungen
+Name|Tên|Nom|Nombre|Name
+Names under thumbnails|Tên dưới ảnh nhỏ|Noms sous les vignettes|Nombres bajo las miniaturas|Namen unter den Vorschaubildern
+Negative|Âm bản|Négatif|Negativo|Negativ
+New folder|Thư mục mới|Nouveau dossier|Carpeta nueva|Neuer Ordner
+New name|Tên mới|Nouveau nom|Nombre nuevo|Neuer Name
+Next picture|Ảnh tiếp|Photo suivante|Foto siguiente|Nächstes Bild
+No change|Không hiệu ứng|Aucune transition|Sin transición|Kein Übergang
+No label|Không nhãn|Aucun label|Sin etiqueta|Keine Markierung
+No picture fits the filter.|Không có ảnh nào hợp bộ lọc.|Aucune photo ne correspond au filtre.|Ninguna foto cumple el filtro.|Kein Bild passt zum Filter.
+No pictures in this folder.|Thư mục này không có ảnh.|Aucune photo dans ce dossier.|No hay fotos en esta carpeta.|Keine Bilder in diesem Ordner.
+No similar pictures were found.|Không tìm thấy ảnh giống nhau.|Aucune photo similaire trouvée.|No se encontraron fotos parecidas.|Keine ähnlichen Bilder gefunden.
+No stars|Không sao|Sans étoile|Sin estrellas|Keine Sterne
+Number|Số|Numéro|Número|Nummer
+Number from|Số bắt đầu|Numéro à partir de|Número desde|Nummer ab
+OK|OK|OK|OK|OK
+Oil painting|Tranh sơn dầu|Peinture à l'huile|Pintura al óleo|Ölgemälde
+Old photo|Ảnh cũ|Photo ancienne|Foto antigua|Altes Foto
+One below the other|Xếp dọc|L'une sous l'autre|Una debajo de otra|Untereinander
+One moment: files are still being written.|Chờ chút: tệp vẫn đang được ghi.|Un instant : des fichiers sont en cours d'écriture.|Un momento: aún se escriben archivos.|Einen Moment: Dateien werden noch geschrieben.
+Only JPEG files can be turned without loss. Open other files in the editor.|Chỉ tệp JPEG xoay được mà không giảm chất lượng. Tệp khác hãy mở trong phần chỉnh sửa.|Seuls les JPEG tournent sans perte. Ouvrez les autres dans l'éditeur.|Solo los JPEG se giran sin pérdida. Abra los demás en el editor.|Nur JPEG-Dateien lassen sich verlustfrei drehen. Andere im Editor öffnen.
+Only JPEG files can hold a comment.|Chỉ tệp JPEG có ghi chú.|Seuls les JPEG peuvent contenir un commentaire.|Solo los JPEG admiten comentario.|Nur JPEG-Dateien können einen Kommentar enthalten.
+Only tagged pictures|Chỉ ảnh đã đánh dấu|Seulement les photos marquées|Solo fotos marcadas|Nur markierte Bilder
+Only the date of the file changes, not the date inside the picture.|Chỉ ngày của tệp thay đổi, không phải ngày trong ảnh.|Seule la date du fichier change, pas celle dans la photo.|Solo cambia la fecha del archivo, no la de la foto.|Nur das Dateidatum ändert sich, nicht das Datum im Bild.
+Opacity|Độ đậm|Opacité|Opacidad|Deckkraft
+Open|Mở|Ouvrir|Abrir|Öffnen
+Open a folder|Mở thư mục|Ouvrir un dossier|Abrir una carpeta|Ordner öffnen
+Open and close|Mở và đóng|Ouvrir et fermer|Abrir y cerrar|Öffnen und schließen
+Open with|Mở bằng|Ouvrir avec|Abrir con|Öffnen mit
+Opening ...|Đang mở ...|Ouverture ...|Abriendo ...|Wird geöffnet ...
+Original|Gốc|Original|Original|Original
+Originals with the same name and format are replaced for good.|Tệp gốc cùng tên và định dạng sẽ bị thay thế vĩnh viễn.|Les originaux de même nom et format sont remplacés définitivement.|Los originales con igual nombre y formato se reemplazan para siempre.|Originale mit gleichem Namen und Format werden endgültig ersetzt.
+Others|Khác|Autres|Otros|Andere
+Oval|Hình bầu dục|Ovale|Óvalo|Oval
+PDF from pictures|PDF từ ảnh|PDF à partir de photos|PDF con fotos|PDF aus Bildern
+Page|Trang|Page|Página|Seite
+Pages|Số trang|Pages|Páginas|Seiten
+Pages as large as the pictures|Trang vừa bằng ảnh|Pages à la taille des photos|Páginas del tamaño de las fotos|Seiten so groß wie die Bilder
+Paint over dust, spots or wires. The place beside it is used; Alt+click chooses another place.|Tô lên bụi, vết hoặc dây điện. Phần mềm lấy chỗ bên cạnh; Alt+bấm để chọn chỗ khác.|Peignez sur poussières, taches ou fils. La zone voisine est utilisée ; Alt+clic en choisit une autre.|Pinte sobre polvo, manchas o cables. Se usa la zona vecina; Alt+clic elige otra.|Staub, Flecken oder Drähte übermalen. Die Stelle daneben wird benutzt; Alt+Klick wählt eine andere.
+Pause (P)|Tạm dừng (P)|Pause (P)|Pausa (P)|Pause (P)
+Pencil drawing|Vẽ bút chì|Dessin au crayon|Dibujo a lápiz|Bleistiftzeichnung
+Percent|Phần trăm|Pourcentage|Porcentaje|Prozent
+Picture strip|Dải ảnh|Bande de photos|Tira de fotos|Bildstreifen
+Pictures|Ảnh|Images|Imágenes|Bilder
+Pictures above, tools left, information right, control bar below|Trên: ảnh; trái: công cụ; phải: thông tin; dưới: thanh điều khiển|En haut les photos, à gauche les outils, à droite les informations, en bas la barre|Arriba fotos, izquierda herramientas, derecha información, abajo la barra|Oben Bilder, links Werkzeuge, rechts Informationen, unten die Leiste
+Please wait until the other work is done.|Hãy đợi việc kia xong.|Attendez la fin de l'autre travail.|Espere a que termine el otro trabajo.|Bitte warten, bis die andere Arbeit fertig ist.
+Previous and next picture|Ảnh trước và ảnh tiếp|Photo précédente et suivante|Foto anterior y siguiente|Voriges und nächstes Bild
+Previous picture|Ảnh trước|Photo précédente|Foto anterior|Voriges Bild
+Print|In|Imprimer|Imprimir|Drucken
+Purple|Tím|Violet|Morado|Lila
+Push down|Đẩy xuống|Pousser vers le bas|Empujar abajo|Nach unten schieben
+Push to the left|Đẩy sang trái|Pousser à gauche|Empujar a la izquierda|Nach links schieben
+Push to the right|Đẩy sang phải|Pousser à droite|Empujar a la derecha|Nach rechts schieben
+Push up|Đẩy lên|Pousser vers le haut|Empujar arriba|Nach oben schieben
+Quality|Chất lượng|Qualité|Calidad|Qualität
+Quick help|Chỉnh nhanh|Aide rapide|Ayuda rápida|Schnelle Hilfe
+RAW files: developed from the sensor data|Tệp RAW: tráng từ dữ liệu cảm biến|Fichiers RAW : développés depuis le capteur|Archivos RAW: revelados desde el sensor|RAW-Dateien: aus den Sensordaten entwickelt
+RAW files: the camera's own picture|Tệp RAW: ảnh do máy tạo sẵn|Fichiers RAW : l'image de l'appareil|Archivos RAW: la imagen de la cámara|RAW-Dateien: das Bild der Kamera
+RAW: sensor data or camera picture|RAW: dữ liệu cảm biến hoặc ảnh của máy|RAW : capteur ou image de l'appareil|RAW: sensor o imagen de la cámara|RAW: Sensordaten oder Kamerabild
+Radius|Bán kính|Rayon|Radio|Radius
+Rating|Chấm sao|Note|Puntuación|Bewertung
+Reading the folder ...|Đang đọc thư mục ...|Lecture du dossier ...|Leyendo la carpeta ...|Ordner wird gelesen ...
+Rectangle|Hình chữ nhật|Rectangle|Rectángulo|Rechteck
+Red|Đỏ|Rouge|Rojo|Rot
+Red eyes|Mắt đỏ|Yeux rouges|Ojos rojos|Rote Augen
+Red, green, blue|Đỏ, xanh lá, xanh dương|Rouge, vert, bleu|Rojo, verde, azul|Rot, Grün, Blau
+Red, yellow, green, blue label|Nhãn đỏ, vàng, xanh lá, xanh dương|Label rouge, jaune, vert, bleu|Etiqueta roja, amarilla, verde, azul|Rote, gelbe, grüne, blaue Markierung
+Redo (Ctrl+Y)|Làm lại (Ctrl+Y)|Rétablir (Ctrl+Y)|Rehacer (Ctrl+Y)|Wiederholen (Strg+Y)
+Refresh|Làm mới|Actualiser|Actualizar|Aktualisieren
+Rejected|Loại|Rejetée|Rechazada|Abgelehnt
+Relief|Chạm nổi|Relief|Relieve|Relief
+Remove|Xóa bỏ|Retirer|Quitar|Entfernen
+Remove all information|Xóa mọi thông tin|Retirer toutes les informations|Quitar toda la información|Alle Informationen entfernen
+Remove this folder from the favorites|Bỏ thư mục này khỏi mục yêu thích|Retirer ce dossier des favoris|Quitar esta carpeta de favoritos|Diesen Ordner aus den Favoriten entfernen
+Rename|Đổi tên|Renommer|Renombrar|Umbenennen
+Rename many files|Đổi tên nhiều tệp|Renommer plusieurs fichiers|Renombrar muchos archivos|Viele Dateien umbenennen
+Renamed|Đã đổi tên|Renommés|Renombrados|Umbenannt
+Replace|Thay|Remplacer|Reemplazar|Ersetzen
+Replace files that exist already|Thay tệp đã có|Remplacer les fichiers existants|Reemplazar archivos existentes|Vorhandene Dateien ersetzen
+Replace the original?|Thay tệp gốc?|Remplacer l'original ?|¿Reemplazar el original?|Original ersetzen?
+Reset|Đặt lại|Réinitialiser|Restablecer|Zurücksetzen
+Right|Phải|Droite|Derecha|Rechts
+Same folder as the picture|Cùng thư mục với ảnh|Même dossier que la photo|Misma carpeta que la foto|Gleicher Ordner wie das Bild
+Saturation|Độ bão hòa|Saturation|Saturación|Sättigung
+Save|Lưu|Enregistrer|Guardar|Speichern
+Save as ...|Lưu thành ...|Enregistrer sous ...|Guardar como ...|Speichern unter ...
+Save as another format|Lưu sang định dạng khác|Enregistrer dans un autre format|Guardar en otro formato|In anderem Format speichern
+Save cut-out without loss|Lưu phần cắt không giảm chất lượng|Enregistrer le recadrage sans perte|Guardar el recorte sin pérdida|Ausschnitt verlustfrei speichern
+Save stars inside JPEG files (otherwise in a small file beside them)|Lưu sao vào trong tệp JPEG (nếu không: vào tệp nhỏ bên cạnh)|Enregistrer les étoiles dans les JPEG (sinon dans un petit fichier à côté)|Guardar estrellas dentro del JPEG (si no, en un archivo pequeño al lado)|Sterne in JPEG-Dateien speichern (sonst in einer kleinen Datei daneben)
+Save your changes?|Lưu thay đổi?|Enregistrer vos modifications ?|¿Guardar los cambios?|Änderungen speichern?
+Saved|Đã lưu|Enregistré|Guardado|Gespeichert
+Saved thumbnails|Ảnh nhỏ đã lưu|Vignettes enregistrées|Miniaturas guardadas|Gespeicherte Vorschaubilder
+Screen|Màn hình|Écran|Pantalla|Bildschirm
+Search|Tìm|Rechercher|Buscar|Suchen
+Seconds for each picture|Số giây mỗi ảnh|Secondes par photo|Segundos por foto|Sekunden pro Bild
+See all pixels at this place|Xem cỡ thật tại chỗ này|Voir tous les pixels à cet endroit|Ver todos los píxeles en ese punto|Alle Pixel an dieser Stelle sehen
+Select all|Chọn tất cả|Tout sélectionner|Seleccionar todo|Alles auswählen
+Select more than one picture first.|Hãy chọn nhiều hơn một ảnh.|Sélectionnez d'abord plusieurs photos.|Seleccione antes más de una foto.|Zuerst mehr als ein Bild auswählen.
+Select two to four pictures to compare.|Chọn hai đến bốn ảnh để so sánh.|Sélectionnez deux à quatre photos à comparer.|Seleccione de dos a cuatro fotos para comparar.|Zwei bis vier Bilder zum Vergleichen auswählen.
+Selected|Đã chọn|Sélection|Seleccionado|Ausgewählt
+Sepia|Nâu cổ điển|Sépia|Sepia|Sepia
+Settings|Cài đặt|Réglages|Ajustes|Einstellungen
+Shadow|Bóng đổ|Ombre|Sombra|Schatten
+Shadows|Vùng tối|Ombres|Sombras|Schatten (Tiefen)
+Shape|Tỉ lệ|Format|Proporción|Seitenverhältnis
+Sharpen|Làm nét|Netteté|Enfocar|Schärfen
+Sheet|Bảng ảnh|Planche|Hoja|Abzug
+Show all|Hiện tất cả|Tout afficher|Mostrar todo|Alle zeigen
+Show in the file manager|Mở trong trình quản lý tệp|Montrer dans le gestionnaire de fichiers|Mostrar en el gestor de archivos|Im Dateimanager zeigen
+Show names|Hiện tên|Afficher les noms|Mostrar nombres|Namen zeigen
+Show on a map in the web browser|Xem trên bản đồ trong trình duyệt|Voir sur une carte dans le navigateur|Ver en un mapa en el navegador|Auf einer Karte im Browser zeigen
+Show only pictures with at least this many stars|Chỉ hiện ảnh có ít nhất số sao này|N'afficher que les photos avec au moins ce nombre d'étoiles|Mostrar solo fotos con al menos estas estrellas|Nur Bilder mit mindestens so vielen Sternen zeigen
+Show pictures from subfolders too|Hiện cả ảnh trong thư mục con|Afficher aussi les sous-dossiers|Mostrar también las subcarpetas|Auch Bilder aus Unterordnern zeigen
+Shutter|Tốc độ|Vitesse|Obturación|Belichtungszeit
+Side by side|Xếp ngang|Côte à côte|Una al lado de otra|Nebeneinander
+Similar pictures|Ảnh giống nhau|Photos similaires|Fotos parecidas|Ähnliche Bilder
+Size|Kích thước|Taille|Tamaño|Größe
+Size of text and buttons|Cỡ chữ và nút|Taille du texte et des boutons|Tamaño de texto y botones|Größe von Text und Knöpfen
+Size of the thumbnails|Cỡ ảnh nhỏ|Taille des vignettes|Tamaño de las miniaturas|Größe der Vorschaubilder
+Slide from above|Trượt từ trên|Glisser depuis le haut|Deslizar desde arriba|Von oben hereinschieben
+Slide from below|Trượt từ dưới|Glisser depuis le bas|Deslizar desde abajo|Von unten hereinschieben
+Slide from the left|Trượt từ trái|Glisser depuis la gauche|Deslizar desde la izquierda|Von links hereinschieben
+Slide from the right|Trượt từ phải|Glisser depuis la droite|Deslizar desde la derecha|Von rechts hereinschieben
+Slide show|Trình chiếu|Diaporama|Presentación|Diaschau
+Slide show settings|Cài đặt trình chiếu|Réglages du diaporama|Ajustes de la presentación|Diaschau-Einstellungen
+Slow walk through the picture|Di chuyển chậm trong ảnh|Lente promenade dans la photo|Paseo lento por la foto|Langsame Fahrt durch das Bild
+Smaller|Nhỏ hơn|Plus petit|Más pequeño|Kleiner
+Soft glow|Sáng dịu|Douce lueur|Brillo suave|Sanftes Leuchten
+Squares|Ô vuông lần lượt|Carrés|Cuadrados|Quadrate
+Stars|Sao|Étoiles|Estrellas|Sterne
+Stars of RAW files are always kept in a small .xmp file beside them. Lightroom, Bridge and digiKam read the same stars.|Sao của tệp RAW luôn nằm trong tệp nhỏ .xmp bên cạnh. Lightroom, Bridge và digiKam đọc cùng số sao đó.|Les étoiles des RAW sont toujours dans un petit fichier .xmp à côté. Lightroom, Bridge et digiKam lisent les mêmes étoiles.|Las estrellas de los RAW se guardan siempre en un archivo .xmp al lado. Lightroom, Bridge y digiKam leen las mismas.|Sterne von RAW-Dateien stehen immer in einer kleinen .xmp-Datei daneben. Lightroom, Bridge und digiKam lesen dieselben Sterne.
+Stars: keys 1 to 5, 0 removes them|Sao: phím 1 đến 5, phím 0 để bỏ|Étoiles : touches 1 à 5, 0 les retire|Estrellas: teclas 1 a 5, 0 las quita|Sterne: Tasten 1 bis 5, 0 entfernt sie
+Start|Bắt đầu|Démarrer|Empezar|Start
+Stop|Dừng|Arrêter|Parar|Stopp
+Stopped|Đã dừng|Arrêté|Detenido|Angehalten
+Strength|Độ mạnh|Force|Intensidad|Stärke
+Tag or untag|Đánh dấu hoặc bỏ dấu|Marquer ou démarquer|Marcar o desmarcar|Markieren oder Markierung entfernen
+Take out of the comparison|Bỏ khỏi so sánh|Retirer de la comparaison|Quitar de la comparación|Aus dem Vergleich nehmen
+Text|Chữ|Texte|Texto|Text
+The app makes a PDF with one picture on each A4 page and opens it. Print it from there.|Phần mềm tạo tệp PDF, mỗi trang A4 một ảnh, rồi mở ra. Hãy in từ đó.|L'application crée un PDF avec une photo par page A4 et l'ouvre. Imprimez-le de là.|La aplicación crea un PDF con una foto por página A4 y lo abre. Imprima desde ahí.|Die App macht ein PDF mit einem Bild je A4-Seite und öffnet es. Von dort drucken.
+The file names are on the clipboard.|Tên tệp đã vào bộ nhớ tạm.|Les noms de fichiers sont dans le presse-papiers.|Los nombres están en el portapapeles.|Die Dateinamen sind in der Zwischenablage.
+The files go to the recycle bin, so you can get them back.|Tệp vào thùng rác nên có thể lấy lại.|Les fichiers vont à la corbeille ; vous pouvez les récupérer.|Los archivos van a la papelera; puede recuperarlos.|Die Dateien kommen in den Papierkorb und lassen sich zurückholen.
+The mouse wheel zooms (otherwise it changes the picture)|Con lăn chuột để phóng to (nếu không: để chuyển ảnh)|La molette zoome (sinon elle change de photo)|La rueda amplía (si no, cambia de foto)|Das Mausrad zoomt (sonst wechselt es das Bild)
+The old names are back.|Đã trả lại tên cũ.|Les anciens noms sont rétablis.|Los nombres antiguos han vuelto.|Die alten Namen sind wieder da.
+The old picture is replaced for good. Save as keeps both.|Ảnh cũ bị thay thế vĩnh viễn. Chọn Lưu thành để giữ cả hai.|L'ancienne photo est remplacée définitivement. Enregistrer sous garde les deux.|La foto antigua se reemplaza para siempre. Guardar como conserva ambas.|Das alte Bild wird endgültig ersetzt. Speichern unter behält beide.
+The picture is on the clipboard.|Ảnh đã vào bộ nhớ tạm.|La photo est dans le presse-papiers.|La foto está en el portapapeles.|Das Bild ist in der Zwischenablage.
+The stars could not be saved.|Không lưu được sao.|Les étoiles n'ont pas pu être enregistrées.|No se pudieron guardar las estrellas.|Die Sterne konnten nicht gespeichert werden.
+These signs cannot be used in a name:|Không dùng được các ký tự này trong tên:|Signes interdits dans un nom :|Signos no permitidos en un nombre:|Diese Zeichen gehen nicht in einem Namen:
+Thin line|Đường viền mảnh|Filet fin|Línea fina|Dünne Linie
+This did not work (perhaps not enough memory).|Không làm được (có thể thiếu bộ nhớ).|Cela n'a pas marché (mémoire insuffisante ?).|No funcionó (quizá falta memoria).|Das hat nicht geklappt (vielleicht zu wenig Speicher).
+This file cannot be opened.|Không mở được tệp này.|Ce fichier ne peut pas être ouvert.|Este archivo no se puede abrir.|Diese Datei lässt sich nicht öffnen.
+This file exists and will be replaced.|Tệp này đã có và sẽ bị thay.|Ce fichier existe et sera remplacé.|Este archivo existe y se reemplazará.|Diese Datei gibt es schon, sie wird ersetzt.
+This file has no camera information.|Tệp này không có thông tin máy ảnh.|Ce fichier n'a pas d'informations d'appareil.|Este archivo no tiene información de cámara.|Diese Datei hat keine Kameradaten.
+This folder cannot be opened.|Không mở được thư mục này.|Ce dossier ne peut pas être ouvert.|Esta carpeta no se puede abrir.|Dieser Ordner lässt sich nicht öffnen.
+This is the first picture.|Đây là ảnh đầu tiên.|C'est la première photo.|Esta es la primera foto.|Das ist das erste Bild.
+This is the last picture.|Đây là ảnh cuối cùng.|C'est la dernière photo.|Esta es la última foto.|Das ist das letzte Bild.
+This is the new desktop background.|Đã đặt làm hình nền.|C'est le nouveau fond d'écran.|Este es el nuevo fondo de escritorio.|Das ist der neue Desktop-Hintergrund.
+Through black|Qua nền đen|Par le noir|A través de negro|Über Schwarz
+Time|Giờ|Heure|Hora|Uhrzeit
+Tint|Ám màu|Nuance|Matiz|Tönung
+Title|Tiêu đề|Titre|Título|Titel
+Tools|Công cụ|Outils|Herramientas|Werkzeuge
+Turn|Xoay|Tourner|Girar|Drehen
+Turn left|Xoay trái|Tourner à gauche|Girar a la izquierda|Nach links drehen
+Turn left or right without loss|Xoay trái hoặc phải không giảm chất lượng|Tourner à gauche ou à droite sans perte|Girar sin pérdida|Verlustfrei nach links oder rechts drehen
+Turn left without loss|Xoay trái không giảm chất lượng|Tourner à gauche sans perte|Girar a la izquierda sin pérdida|Verlustfrei nach links drehen
+Turn right|Xoay phải|Tourner à droite|Girar a la derecha|Nach rechts drehen
+Turn right without loss|Xoay phải không giảm chất lượng|Tourner à droite sans perte|Girar a la derecha sin pérdida|Verlustfrei nach rechts drehen
+Turn the order around|Đảo thứ tự|Inverser l'ordre|Invertir el orden|Reihenfolge umkehren
+Turn upside down without loss|Xoay ngược không giảm chất lượng|Retourner sans perte|Poner boca abajo sin pérdida|Verlustfrei auf den Kopf stellen
+Undo (Ctrl+Z)|Hoàn tác (Ctrl+Z)|Annuler (Ctrl+Z)|Deshacer (Ctrl+Z)|Rückgängig (Strg+Z)
+Undo the last renaming|Hoàn tác lần đổi tên cuối|Annuler le dernier renommage|Deshacer el último cambio de nombre|Letztes Umbenennen rückgängig machen
+Upside down|Lật dọc|Retourner|Voltear|Auf den Kopf
+Use as desktop background|Đặt làm hình nền|Utiliser comme fond d'écran|Usar como fondo de escritorio|Als Desktop-Hintergrund verwenden
+Use the date when the picture was taken|Dùng ngày chụp ảnh|Utiliser la date de prise de vue|Usar la fecha en que se tomó la foto|Aufnahmedatum verwenden
+Version|Phiên bản|Version|Versión|Version
+Vibrance|Độ rực|Vibrance|Vibración|Dynamik
+View|Xem|Affichage|Ver|Ansicht
+Warmth|Độ ấm|Chaleur|Calidez|Wärme
+Watermark|Đóng dấu|Filigrane|Marca de agua|Wasserzeichen
+Watermark and frame|Đóng dấu và khung|Filigrane et cadre|Marca de agua y marco|Wasserzeichen und Rahmen
+White point|Điểm trắng|Point blanc|Punto blanco|Weißpunkt
+Width|Rộng|Largeur|Ancho|Breite
+Wipe down|Quét xuống|Balayer vers le bas|Barrer hacia abajo|Nach unten wischen
+Wipe to the left|Quét sang trái|Balayer à gauche|Barrer a la izquierda|Nach links wischen
+Wipe to the right|Quét sang phải|Balayer à droite|Barrer a la derecha|Nach rechts wischen
+Wipe up|Quét lên|Balayer vers le haut|Barrer hacia arriba|Nach oben wischen
+Write here|Viết vào đây|Écrivez ici|Escriba aquí|Hier schreiben
+Yellow|Vàng|Jaune|Amarillo|Gelb
+Zoom|Phóng to thu nhỏ|Zoom|Zoom|Zoom
+Zoom in|Phóng vào|Zoom avant|Acercar|Hineinzoomen
+Zoom out|Thu ra|Zoom arrière|Alejar|Herauszoomen
+Zoom stays the same for the next pictures|Giữ nguyên mức phóng cho ảnh tiếp|Le zoom reste le même pour les suivantes|El zoom se mantiene en las siguientes fotos|Der Zoom bleibt für die nächsten Bilder gleich
+files had a problem|tệp gặp lỗi|fichiers ont eu un problème|archivos con problemas|Dateien hatten ein Problem
+in the folder|trong thư mục|dans le dossier|en la carpeta|im Ordner
+pictures|ảnh|photos|fotos|Bilder
+selected|đã chọn|sélectionnées|seleccionadas|ausgewählt
+with|bằng|par|por|durch

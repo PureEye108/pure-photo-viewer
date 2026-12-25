@@ -1,0 +1,66 @@
+name: build
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md', '.github/**']
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64,   os: windows-latest,    target: x86_64-pc-windows-msvc }
+          - { name: windows-arm64, os: windows-11-arm,    target: aarch64-pc-windows-msvc }
+          - { name: macos-apple,   os: macos-latest,      target: aarch64-apple-darwin }
+          - { name: macos-intel,   os: macos-15-intel,    target: x86_64-apple-darwin }
+          - { name: linux-x64,     os: ubuntu-22.04,      target: x86_64-unknown-linux-gnu }
+          - { name: linux-arm64,   os: ubuntu-22.04-arm,  target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults: { run: { shell: bash } }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '12.0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          if ! command -v rustup > /dev/null; then
+            if [[ "$RUNNER_OS" == Windows ]]; then curl -fsSLo rustup-init.exe https://win.rustup.rs/aarch64; ./rustup-init.exe -y --profile minimal; else curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal; fi
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal; rustup default stable; rustup target add ${{ matrix.target }}; rustc -V
+      - name: Linux tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb imagemagick libgl1-mesa-dri libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev libasound2-dev nasm xdotool openbox file desktop-file-utils
+      - name: Windows and Mac tools (fast JPEG code)
+        if: runner.os != 'Linux'
+        run: if [[ "$RUNNER_OS" == Windows ]]; then choco install nasm -y --no-progress > /dev/null || true; echo "C:\\Program Files\\NASM" >> "$GITHUB_PATH"; else brew install nasm || true; fi
+      - name: No Visual C++ runtime needed on Windows
+        if: runner.os == 'Windows'
+        run: echo "RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
+      - run: cargo test --release --locked --target ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - run: scripts/package.sh ${{ matrix.name }} ${{ matrix.target }}
+      - name: Try the packed app
+        run: scripts/smoke.sh ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.name }}", path: "shots/*", if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: "app-${{ matrix.name }}", path: "dist/*", compression-level: 0 }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'app-*', path: dist, merge-multiple: true }
+      - run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "Pure Photo Viewer ${GITHUB_REF_NAME#v}" --notes-file RELEASE_NOTES.md
+        env: { GH_TOKEN: '${{ github.token }}' }
