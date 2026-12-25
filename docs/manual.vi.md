@@ -63,6 +63,8 @@ Nhấn **E**. Chọn công cụ bên trái, rồi bấm *Áp dụng*. **Ctrl+Z**
 
 ![Hiệu ứng](img/vi-effects.jpg)
 
+**Mở bằng Photoshop**: nhấn **Ctrl+E**, hoặc bấm *Photoshop* trên thanh công cụ. Phần mềm tự tìm Photoshop, Lightroom và vài phần mềm khác; nếu dùng phần mềm khác nữa, chọn *Tệp, Mở bằng, Thêm chương trình*. Tệp RAW được chuyển nguyên bản. Khi bạn lưu xong và quay lại, ảnh được đọc lại.
+
 ## 7. Nhiều ảnh cùng lúc
 
 Chọn các ảnh rồi bấm **Chuyển đổi** để đổi định dạng, kích thước hoặc ánh sáng. Có thể lưu thiết lập của bạn với một cái tên. Tệp mới nằm cạnh tệp cũ, trừ khi bạn chọn thư mục khác.

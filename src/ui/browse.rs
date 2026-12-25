@@ -71,7 +71,7 @@ impl App {
         ui.add_enabled_ui(one, |ui| {
             if item(ui, ic::SLIDERS, t("Edit"), "E") { self.start_edit(); }
             if item(ui, ic::FLOPPY_DISK, t("Save as another format"), "") { self.dlg = Some(Dialog::convert(self.targets())); }
-            ui.menu_button(format!("{}   {}", ic::ARROW_SQUARE_OUT, t("Open with")), |ui| { for p in self.cfg.programs.clone() { if ui.button(p.file_stem().unwrap_or_default().to_string_lossy()).clicked() { if let Err(e) = sys::open_with(&p, &self.targets()) { self.fail(e); } ui.close(); } } if item(ui, ic::PLUS, t("Add a program"), "") { self.work.later(|| rfd::FileDialog::new().pick_file(), |a, r| if let Some(p) = r { a.cfg.programs.retain(|x| *x != p); a.cfg.programs.push(p); }); } });
+            ui.menu_button(format!("{}   {}", ic::ARROW_SQUARE_OUT, t("Open with")), |ui| { for (i, p) in self.programs().into_iter().enumerate() { if item(ui, ic::ARROW_SQUARE_OUT, &sys::program_name(&p), if i == 0 { "Ctrl+E" } else { "" }) { self.open_in(&p); } } if item(ui, ic::PLUS, t("Add a program"), "") { self.add_program(); } });
             if item(ui, ic::FOLDER_SIMPLE, t("Show in the file manager"), "") { if let Some(p) = self.targets().first() { if let Err(e) = sys::reveal(p) { self.fail(e); } } }
             ui.separator();
             if item(ui, ic::CLIPBOARD_TEXT, t("Copy the picture"), "Ctrl+C") { let c = ui.ctx().clone(); self.copy_files(&c); }
@@ -123,6 +123,8 @@ impl App {
                 if tool(ui, ic::PLAY, t("Slide show"), "S", false) { self.start_slides(); }
                 ui.separator();
                 if tool(ui, ic::SLIDERS, t("Edit"), "E", false) { self.start_edit(); }
+                let (n, h) = match self.programs().first() { Some(p) => (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), format!("{} (Ctrl+E)", sys::program_name(p))), None => (t("Open with").to_string(), "Ctrl+E".to_string()) };
+                if tool(ui, ic::ARROW_SQUARE_OUT, &n, &h, false) { self.open_outside(); }
                 if tool(ui, ic::ARROW_COUNTER_CLOCKWISE, t("Left"), "L", false) { self.turn(8); }
                 if tool(ui, ic::ARROW_CLOCKWISE, t("Right"), "R", false) { self.turn(6); }
                 ui.separator();
@@ -222,7 +224,7 @@ impl App {
         }
         if here && self.tree_to { self.tree_to = false; if !ui.clip_rect().contains_rect(r) { a.scroll_to_me(Some(egui::Align::Center)); } }
         let on_arrow = a.interact_pointer_pos().is_some_and(|q| q.x < r.left() + x + 20.0);
-        if a.clicked() && on_arrow || a.double_clicked() { if open { self.open.remove(p); } else { self.open.insert(p.into()); } }
+        if a.clicked() && on_arrow { if open { self.open.remove(p); } else { self.open.insert(p.into()); } }
         else if a.clicked() { self.go(p.into()); self.open.insert(p.into()); self.tree_to = false; }
         let q = p.to_path_buf();
         a.context_menu(|ui| {

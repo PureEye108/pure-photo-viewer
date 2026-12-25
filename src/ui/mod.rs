@@ -32,7 +32,7 @@ pub struct App {
     pub dir: Option<PathBuf>, list_id: u64, pub loading: bool, pub dir_error: Option<String>, focus_on: Option<PathBuf>,
     pub files: Vec<File>, index: HashMap<PathBuf, usize>, pub shown: Vec<usize>, pub cur: usize, pub sel: BTreeSet<PathBuf>, anchor: usize, pub filter: Filter, stale: bool, last_sort: Instant,
     pub tags: HashSet<PathBuf>, pub thumbs: HashMap<PathBuf, (Option<TextureHandle>, u64)>, frame: u64, wanted: Vec<PathBuf>,
-    pub tree: HashMap<PathBuf, Option<Vec<PathBuf>>>, pub open: HashSet<PathBuf>, places: Vec<(String, PathBuf)>, back: Vec<PathBuf>,
+    pub tree: HashMap<PathBuf, Option<Vec<PathBuf>>>, pub open: HashSet<PathBuf>, places: Vec<(String, PathBuf)>, editors: Vec<PathBuf>, back: Vec<PathBuf>,
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
@@ -64,10 +64,12 @@ impl App {
         let work = Work::start(tx, ctx.clone(), store);
         let mut a = App {
             saved: serde_json::to_string(&cfg).unwrap_or_default(), cfg, work, rx, dir: None, list_id: 0, loading: false, dir_error: None, focus_on: None, files: vec![], index: HashMap::new(), shown: vec![], cur: 0, sel: BTreeSet::new(), anchor: 0, filter: Filter::default(), stale: false, last_sort: Instant::now(),
-            tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), back: vec![],
+            tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
         };
+        for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
+        a.work.later(sys::editors, |a, v| a.editors = v);
         match start {
             Some(p) if p.is_dir() => a.go(p),
             Some(p) if p.is_file() => { let p = std::path::absolute(&p).unwrap_or(p); a.open_file(p); }
@@ -226,10 +228,11 @@ impl App {
                     self.loading = false;
                     match r {
                         Ok(v) => {
+                            let looking = if self.mode == Mode::Browse { None } else { self.current() };
                             // keep what is already known about files that did not change
                             let mut old: HashMap<PathBuf, File> = std::mem::take(&mut self.files).into_iter().map(|f| (f.path.clone(), f)).collect();
                             self.files = v.into_iter().map(|mut f| { if let Some(o) = old.remove(&f.path) { if o.size == f.size && o.date == f.date { f.info = o.info; } else { self.thumbs.remove(&f.path); self.views.forget(&f.path); } } f }).collect();
-                            self.reindex(); let had = self.focus_on.is_some(); self.shown.clear(); let c = self.sel.iter().next().cloned(); if !had { self.focus_on = c; } self.refilter(); self.focus_on = None; self.scroll_to = true; self.wanted.clear();
+                            self.reindex(); let had = self.focus_on.is_some(); self.shown.clear(); let c = looking.or_else(|| self.sel.iter().next().cloned()); if !had { self.focus_on = c; } self.refilter(); self.focus_on = None; self.scroll_to = true; self.wanted.clear();
                             if self.sel.is_empty() { if let Some(p) = self.current() { self.sel.insert(p); } } self.anchor = self.cur;
                             self.want_info();
                             if self.shown.is_empty() && self.mode == Mode::Full { self.set_mode(Mode::Browse); }
@@ -272,6 +275,7 @@ impl App {
             if k(Key::S) { self.start_slides(); }
             if k(Key::I) { self.cfg.facts = !self.cfg.facts; }
             if k(Key::D) { self.cfg.develop = !self.cfg.develop; self.say(if self.cfg.develop { t("RAW files: developed from the sensor data") } else { t("RAW files: the camera's own picture") }); }
+            if c(Key::E) { self.open_outside(); }
             if c(Key::C) { self.copy_files(ctx); } if c(Key::M) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), true)); } if c(Key::K) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), false)); }
             if c(Key::Z) { self.undo_rename(); }
         }
@@ -330,6 +334,15 @@ impl App {
         let Some(mut i) = self.shown.iter().position(|i| self.files[*i].path == *p).map(|i| i as isize) else { return };
         for _ in 0..n { i = (i + d).rem_euclid(n); let q = self.files[self.shown[i as usize]].path.clone(); if !self.compare.contains(&q) { self.compare[self.focus] = q; break; } }
     }
+    /// Programs for "Open with": the user's own first, then those found on the computer.
+    pub fn programs(&self) -> Vec<PathBuf> { let mut v = self.cfg.programs.clone(); for e in &self.editors { if !v.contains(e) { v.push(e.clone()); } } v }
+    pub fn open_in(&mut self, p: &Path) {
+        let f = self.targets(); if f.is_empty() { return; }
+        if f.len() > 30 { self.fail(t("Please choose at most 30 pictures.")); return; }
+        match sys::open_with(p, &f) { Ok(()) => self.say(format!("{}: {}", t("Opening in"), sys::program_name(p))), Err(e) => self.fail(e) }
+    }
+    pub fn open_outside(&mut self) { match self.programs().first().cloned() { Some(p) => self.open_in(&p), None => self.add_program() } }
+    pub fn add_program(&mut self) { self.work.later(|| rfd::FileDialog::new().pick_file(), |a, r| if let Some(p) = r { a.cfg.programs.retain(|x| *x != p); a.cfg.programs.insert(0, p); }); }
     pub fn start_rename(&mut self) { let v = self.targets(); if v.len() == 1 { let n = v[0].file_name().unwrap_or_default().to_string_lossy().into_owned(); self.dlg = Some(dialogs::Dialog::Name(v[0].clone(), n, true)); } else if v.len() > 1 { self.dlg = Some(dialogs::Dialog::rename(v)); } }
     pub fn do_rename(&mut self, plan: Vec<(PathBuf, PathBuf)>) {
         match batch::rename(&plan) {
@@ -374,7 +387,7 @@ impl eframe::App for App {
         let m = ctx.input(|i| i.viewport().monitor_size).map(|m| m.x.max(m.y) * ctx.pixels_per_point()).unwrap_or(1920.0) as usize;
         self.views.want = m.clamp(1280, 4096);
         // look for new files when the window is used again
-        let f = ctx.input(|i| i.focused); if f && !self.had_focus && self.mode == Mode::Browse && self.writing == 0 && self.busy.is_none() && !self.loading { self.refresh(); } self.had_focus = f;
+        let f = ctx.input(|i| i.focused); if f && !self.had_focus && matches!(self.mode, Mode::Browse | Mode::Full) && self.writing == 0 && self.busy.is_none() && !self.loading { self.refresh(); } self.had_focus = f;
         let drop = ctx.input(|i| i.raw.dropped_files.clone()); if let Some(p) = drop.first().and_then(|f| f.path.clone()) { if p.is_dir() { self.set_mode(Mode::Browse); self.go(p); } else { self.open_file(p); } }
         self.keys(ctx);
         let want = matches!(self.mode, Mode::Slides) || (self.mode == Mode::Full && !self.cfg.windowed);

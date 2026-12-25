@@ -373,3 +373,6 @@ in the folder|trong thư mục|dans le dossier|en la carpeta|im Ordner
 pictures|ảnh|photos|fotos|Bilder
 selected|đã chọn|sélectionnées|seleccionadas|ausgewählt
 with|bằng|par|por|durch
+Open in another program (Photoshop)|Mở bằng phần mềm khác (Photoshop)|Ouvrir dans un autre programme (Photoshop)|Abrir en otro programa (Photoshop)|In anderem Programm öffnen (Photoshop)
+Opening in|Đang mở bằng|Ouverture dans|Abriendo en|Wird geöffnet in
+Please choose at most 30 pictures.|Hãy chọn nhiều nhất 30 ảnh.|Choisissez au maximum 30 photos.|Elija como máximo 30 fotos.|Bitte höchstens 30 Bilder wählen.

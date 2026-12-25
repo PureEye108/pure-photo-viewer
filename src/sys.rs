@@ -20,6 +20,53 @@ fn drives() -> Vec<PathBuf> {
     let m = unsafe { GetLogicalDrives() };
     (0..26).filter(|i| m >> i & 1 == 1).map(|i| PathBuf::from(format!("{}:\\", (b'A' + i) as char))).collect()
 }
+/// The name Explorer shows for a drive, like "Data 1 (Z:)". A sleeping or network drive can take long: call it in a thread.
+#[cfg(windows)]
+pub fn drive_name(p: &Path) -> Option<String> {
+    use std::os::windows::ffi::OsStrExt;
+    #[repr(C)] struct Info { icon: *mut std::ffi::c_void, index: i32, attributes: u32, name: [u16; 260], kind: [u16; 80] }
+    #[link(name = "shell32")] extern "system" { fn SHGetFileInfoW(p: *const u16, a: u32, i: *mut Info, n: u32, f: u32) -> usize; }
+    #[link(name = "ole32")] extern "system" { fn CoInitializeEx(r: *mut std::ffi::c_void, m: u32) -> i32; fn CoUninitialize(); }
+    let w: Vec<u16> = p.as_os_str().encode_wide().chain([0]).collect();
+    let mut i = Info { icon: std::ptr::null_mut(), index: 0, attributes: 0, name: [0; 260], kind: [0; 80] };
+    // SAFETY: w is null-terminated, i has the layout of SHFILEINFOW and its true size is passed; 0x200 asks for the name only, so no icon has to be freed.
+    let ok = unsafe { let c = CoInitializeEx(std::ptr::null_mut(), 2); let r = SHGetFileInfoW(w.as_ptr(), 0, &mut i, std::mem::size_of::<Info>() as u32, 0x200); if c >= 0 { CoUninitialize(); } r };
+    let n = String::from_utf16_lossy(&i.name[..i.name.iter().position(|c| *c == 0).unwrap_or(0)]);
+    (ok != 0 && !n.trim().is_empty()).then_some(n)
+}
+#[cfg(not(windows))]
+pub fn drive_name(p: &Path) -> Option<String> { p.file_name().map(|n| n.to_string_lossy().into_owned()) }
+/// Photo programs on this computer that a picture can be handed to, Photoshop first.
+pub fn editors() -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = vec![];
+    #[cfg(windows)] {
+        use std::os::windows::ffi::OsStrExt;
+        #[link(name = "advapi32")] extern "system" { fn RegGetValueW(k: isize, s: *const u16, v: *const u16, f: u32, t: *mut u32, d: *mut u16, n: *mut u32) -> i32; }
+        let wide = |s: &str| -> Vec<u16> { std::ffi::OsStr::new(s).encode_wide().chain([0]).collect() };
+        let mut folders = vec![];
+        for e in ["ProgramFiles", "ProgramFiles(x86)"] { if let Some(d) = std::env::var_os(e).map(PathBuf::from) { for d in [d.join("Adobe"), d.clone(), d.join("Affinity")] { if let Ok(r) = std::fs::read_dir(d) { let mut l: Vec<PathBuf> = r.flatten().map(|e| e.path()).collect(); l.sort(); l.reverse(); folders.extend(l); } } } }
+        for x in ["Photoshop.exe", "Lightroom.exe", "Affinity.exe", "Photo.exe", "CaptureOne.exe", "NXStudio.exe", "gimp-3.exe", "gimp-2.10.exe", "darktable.exe", "rawtherapee.exe", "PaintDotNet.exe"] {
+            for root in [0x8000_0001u32 as i32 as isize, 0x8000_0002u32 as i32 as isize] {
+                let (k, mut b, mut n) = (wide(&format!("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\{x}")), [0u16; 1024], 2048u32);
+                // SAFETY: both texts are null-terminated and n is the size of b in bytes; 0x2 accepts text only.
+                if unsafe { RegGetValueW(root, k.as_ptr(), std::ptr::null(), 2, std::ptr::null_mut(), b.as_mut_ptr(), &mut n) } == 0 { let s = String::from_utf16_lossy(&b[..b.iter().position(|c| *c == 0).unwrap_or(0)]); v.push(PathBuf::from(s.trim_matches('"'))); }
+            }
+            for d in &folders { v.push(d.join(x)); v.push(d.join("bin").join(x)); }
+        }
+    }
+    #[cfg(target_os = "macos")] {
+        let mut l: Vec<PathBuf> = ["/Applications"].iter().filter_map(|d| std::fs::read_dir(d).ok()).flat_map(|r| r.flatten().map(|e| e.path())).collect(); l.sort(); l.reverse();
+        for n in ["Adobe Photoshop", "Adobe Lightroom", "Affinity", "Capture One", "Pixelmator", "NX Studio", "GIMP", "darktable"] { for d in l.iter().filter(|d| d.file_name().is_some_and(|f| f.to_string_lossy().starts_with(n))) { if d.extension().is_some_and(|e| e == "app") { v.push(d.clone()); } else if let Ok(r) = std::fs::read_dir(d) { v.extend(r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "app") && p.file_name().is_some_and(|f| f.to_string_lossy().starts_with(n)))); } } }
+    }
+    #[cfg(not(any(windows, target_os = "macos")))] { for n in ["gimp", "krita", "darktable", "rawtherapee"] { for d in std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()) { v.push(d.join(n)); } } }
+    let mut o: Vec<PathBuf> = vec![]; for p in v { if p.exists() && !o.iter().any(|q| q.to_string_lossy().eq_ignore_ascii_case(&p.to_string_lossy())) { o.push(p); } }
+    o
+}
+/// "Adobe Photoshop 2026" from its folder, or the name of the program file.
+pub fn program_name(p: &Path) -> String {
+    let s = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    match p.parent().and_then(|d| d.file_name()).map(|d| d.to_string_lossy().into_owned()) { Some(d) if d.to_lowercase().contains(&s.to_lowercase()) => d, _ => s }
+}
 #[cfg(target_os = "macos")]
 fn drives() -> Vec<PathBuf> { std::fs::read_dir("/Volumes").map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default() }
 #[cfg(not(any(windows, target_os = "macos")))]
