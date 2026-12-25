@@ -69,7 +69,7 @@ Press **E**. Choose a tool on the left, then *Apply*. **Ctrl+Z** goes one step b
 
 ![Effects](img/en-effects.jpg)
 
-**Open in Photoshop**: press **Ctrl+E**, or click *Photoshop* in the bar above. The program finds Photoshop, Lightroom and some others by itself; for any other, use *File, Open with, Add a program*. RAW files are handed over as they are. When you come back after saving, the picture is read again.
+**Open in Photoshop**: press **Ctrl+E**, or click *Photoshop* in the bar above the pictures. Full screen (at the bottom edge) and the compare view have the same button. The program finds Photoshop, Lightroom and some others by itself; for any other, use *File, Open with, Add a program*. RAW files are handed over as they are. When you come back after saving, the picture is read again.
 
 ## 7. Many pictures at once
 

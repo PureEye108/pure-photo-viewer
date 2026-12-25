@@ -381,6 +381,8 @@ impl App {
         if f.len() > 30 { self.fail(t("Please choose at most 30 pictures.")); return; }
         match sys::open_with(p, &f) { Ok(()) => self.say(format!("{}: {}", t("Opening in"), sys::program_name(p))), Err(e) => self.fail(e) }
     }
+    /// Text for the button that hands the picture to Photoshop or another program.
+    pub fn outside_hint(&self) -> String { format!("{} (Ctrl+E)", self.programs().first().map(|p| format!("{}: {}", t("Open with"), sys::program_name(p))).unwrap_or_else(|| t("Open with").into())) }
     pub fn open_outside(&mut self) { match self.programs().first().cloned() { Some(p) => self.open_in(&p), None => self.add_program() } }
     pub fn add_program(&mut self) { self.work.later(|| rfd::FileDialog::new().pick_file(), |a, r| if let Some(p) = r { a.cfg.programs.retain(|x| *x != p); a.cfg.programs.insert(0, p); }); }
     pub fn start_rename(&mut self) { let v = self.targets(); if v.len() == 1 { let n = v[0].file_name().unwrap_or_default().to_string_lossy().into_owned(); self.dlg = Some(dialogs::Dialog::Name(v[0].clone(), n, true)); } else if v.len() > 1 { self.dlg = Some(dialogs::Dialog::rename(v)); } }
