@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon-1024.png" width="150" alt="Pure Photo Viewer logo"></p>
 <h1 align="center">Pure Photo Viewer</h1>
 <p align="center">Look at photos quickly, give stars, compare, edit and convert.<br>Free, open source, works without the internet. Windows, Mac and Linux.</p>
-<p align="center"><a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest"><b>Download</b></a> · <a href="docs/manual.md">Manual</a> · <a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-en.mp4">Video</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+<p align="center"><a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest"><b>Download</b></a> · <a href="https://pureeye108.github.io/pure-photo-viewer/">Web page</a> · <a href="docs/manual.md">Manual</a> · <a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-en.mp4">Video</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 ![The folder view](docs/img/en-browse.jpg)
 

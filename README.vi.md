@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon-1024.png" width="150" alt="Logo Pure Photo Viewer"></p>
 <h1 align="center">Pure Photo Viewer</h1>
 <p align="center">Xem ảnh nhanh, chấm sao, so sánh, chỉnh sửa và chuyển đổi ảnh.<br>Miễn phí, mã nguồn mở, chạy không cần mạng. Windows, Mac và Linux.</p>
-<p align="center"><a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest"><b>Tải về</b></a> · <a href="docs/manual.vi.md">Hướng dẫn</a> · <a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-vi.mp4">Video</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest"><b>Tải về</b></a> · <a href="https://pureeye108.github.io/pure-photo-viewer/vi.html">Trang web</a> · <a href="docs/manual.vi.md">Hướng dẫn</a> · <a href="https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-vi.mp4">Video</a> · <a href="README.md">English</a></p>
 
 ![Màn hình thư mục](docs/img/vi-browse.jpg)
 
