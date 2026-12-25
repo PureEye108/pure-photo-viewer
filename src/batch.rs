@@ -182,11 +182,14 @@ pub fn strip(files: &[PathBuf], down: bool, side: usize, gap: usize, back: [u8; 
     Ok(o)
 }
 /// One PDF with a picture on every page (A4 with a margin, or pages as large as the pictures).
-pub fn book(files: &[PathBuf], a4: bool, side: usize, quality: u8, pr: &Progress) -> Result<Vec<u8>, String> {
+pub fn book(files: &[PathBuf], a4: bool, side: usize, quality: u8, pr: &Progress) -> Result<Vec<u8>, String> { made_book(files, a4.then_some((595.3, 841.9, 24.0)), side, quality, pr) }
+/// The same on other paper: width, height and margin in points.
+pub fn book_on(files: &[PathBuf], paper: (f32, f32, f32), side: usize, quality: u8, pr: &Progress) -> Result<Vec<u8>, String> { made_book(files, Some(paper), side, quality, pr) }
+fn made_book(files: &[PathBuf], paper: Option<(f32, f32, f32)>, side: usize, quality: u8, pr: &Progress) -> Result<Vec<u8>, String> {
     pr.all.store(files.len(), SeqCst);
     let v: Vec<_> = files.par_iter().filter_map(|f| { if pr.stop.load(SeqCst) { return None; } let r = decode::open(f, side, false).and_then(|s| { let (w, h) = s.pic.fit(side, side); Ok((save::jpeg(&s.pic.resized(w, h), quality)?, w, h)) }); pr.done.fetch_add(1, SeqCst); r.map_err(|e| pr.errors.lock().unwrap().push(format!("{}: {e}", f.display()))).ok() }).collect();
     if v.is_empty() { return Err("no picture could be opened".into()); }
-    save::pdf(&v, a4.then_some((595.3, 841.9, 24.0)))
+    save::pdf(&v, paper)
 }
 /// Number that describes how a picture looks; similar pictures have similar numbers.
 pub fn look(p: &Pic) -> u64 { let q = p.resized_with(9, 8, fast_image_resize::FilterType::Box); let mut h = 0; for y in 0..8 { for x in 0..8 { h = h << 1 | (luma16(&q, x, y) > luma16(&q, x + 1, y)) as u64; } } h }

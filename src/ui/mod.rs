@@ -1,13 +1,15 @@
 //! The window: browser, full view, comparing, slide show. Editing is in `edit.rs`, other windows in `dialogs.rs`.
-mod browse; mod dialogs; mod edit; mod full; pub mod style; mod view; mod work;
-use crate::{batch, decode, lang, lang::t, meta, save, store::{self, Store}, sys};
+mod browse; mod dialogs; mod edit; mod full; mod layout; mod more; pub mod style; mod view; mod work;
+pub use work::local as local_time;
+use crate::{batch, decode, extra, lang, lang::t, meta, save, store::{self, Store}, sys};
 use eframe::egui::{self, Color32, Key, Modifiers, TextureHandle};
 use std::{collections::{BTreeSet, HashMap, HashSet}, path::{Path, PathBuf}, sync::{mpsc, Arc}, time::Instant};
 use style::{ic, Theme};
 use work::{natural, File, Msg, Work};
 
 #[derive(Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
-pub enum Sort { Name, Taken, Changed, Size, Kind, Stars }
+pub enum Sort { Name, Taken, Changed, Size, Kind, Stars, Pixels, /// the user's own order of a folder
+    Own, Mixed }
 
 /// Everything that is remembered for the next start.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -17,9 +19,15 @@ pub struct Cfg {
     pub develop: bool, pub grow: bool, pub around: bool, pub wheel_zoom: bool, pub jpeg_inside: bool, pub ask_delete: bool, pub go_on: bool, pub facts: bool, pub windowed: bool,
     pub slide_secs: f32, pub slide_fx: usize, pub slide_mixed: bool, pub slide_names: bool, pub music: Vec<PathBuf>,
     pub programs: Vec<PathBuf>, pub favs: Vec<PathBuf>, pub last: Option<PathBuf>, pub targets: Vec<PathBuf>,
+    /// the language was chosen
+    pub asked: bool, pub layout: u8, pub layout_before: u8, pub style: u8, pub left: f32, pub split: f32, pub split2: f32, pub folders: bool, pub pixels: bool, pub hist: bool, pub history: Vec<PathBuf>, pub start: Option<PathBuf>,
+    /// focus marks. 0 area, 1 point, 2 both
+    pub mark_spot: u8, pub mark_subject: bool, pub mark_text: bool, /// magnifier: 0 whole screen, 1 round, 2 square
+    pub lens: u8, pub lens_power: f32, pub lens_size: f32, pub slide_info: bool, pub wall_how: u8,
+    pub import: extra::Import, pub show: extra::Show, pub paper: more::Paper,
     pub job: batch::Job, pub presets: std::collections::BTreeMap<String, batch::Job>, pub sheet: batch::Sheet, pub save: save::SaveOpt,
 }
-impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
+impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 0, layout_before: 0, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8, /// 0 off, 1 the subject is in focus, 2 also a little soft, 3 not in focus, 4 no subject found
@@ -44,6 +52,9 @@ pub struct App {
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
+    fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
+    /// comparing: one picture zoomed (times) and moved by itself
+    alone: HashMap<PathBuf, (f32, egui::Vec2)>, solo: bool,
 }
 
 pub fn run(start: Option<PathBuf>) -> Result<(), String> {
@@ -58,6 +69,8 @@ pub fn run(start: Option<PathBuf>) -> Result<(), String> {
     eframe::run_native("Pure Photo Viewer", o, Box::new(move |c| Ok(Box::new(App::new(&c.egui_ctx, start))))).map_err(|e| e.to_string())
 }
 
+/// A number for the mixed order that looks random but stays the same for a name.
+fn mixed(n: &str, seed: u64) -> u64 { n.bytes().fold(seed ^ 0xcbf29ce484222325, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3)).wrapping_mul(0x9e3779b97f4a7c15) }
 fn cfg_file() -> PathBuf { store::data_dir().join("settings.json") }
 
 impl App {
@@ -75,13 +88,15 @@ impl App {
             tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
+            fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false,
         };
+        if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); }
         for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
         a.work.later(sys::editors, |a, v| a.editors = v);
         match start {
             Some(p) if p.is_dir() => { let p = std::path::absolute(&p).unwrap_or(p); a.go(p); }
             Some(p) if p.is_file() => { let p = std::path::absolute(&p).unwrap_or(p); a.open_file(p); }
-            _ => { let d = a.cfg.last.clone().filter(|d| d.is_dir()).or_else(|| a.places.first().map(|p| p.1.clone())); if let Some(d) = d { a.go(d); } }
+            _ => { let d = a.cfg.start.clone().filter(|d| d.is_dir()).or_else(|| a.cfg.last.clone().filter(|d| d.is_dir())).or_else(|| a.places.first().map(|p| p.1.clone())); if let Some(d) = d { a.go(d); } }
         }
         a
     }
@@ -92,14 +107,16 @@ impl App {
     // ---------- folders and lists ----------
     pub fn go(&mut self, d: PathBuf) { self.go_to(d, None); }
     pub fn go_to(&mut self, d: PathBuf, focus: Option<PathBuf>) {
-        if let Some(o) = &self.dir { if *o != d { self.back.push(o.clone()); if self.back.len() > 50 { self.back.remove(0); } } }
+        if let Some(o) = &self.dir { if *o != d { self.back.push(o.clone()); if self.back.len() > 50 { self.back.remove(0); } self.fwd.clear(); } }
+        self.cfg.history.retain(|x| *x != d); self.cfg.history.insert(0, d.clone()); self.cfg.history.truncate(25); self.own = self.work.store.own(&d).unwrap_or_default().into_iter().enumerate().map(|(i, n)| (n, i)).collect(); if self.covers.len() > 600 { self.covers.clear(); }
         let mut p = d.parent(); while let Some(q) = p { self.open.insert(q.to_path_buf()); p = q.parent(); }
         self.dir = Some(d.clone()); self.cfg.last = Some(d.clone()); self.files.clear(); self.index.clear(); self.shown.clear(); self.sel.clear(); self.cur = 0; self.anchor = 0; self.thumbs.clear(); self.focus_on = focus; self.dir_error = None; self.wanted.clear(); self.tree_to = true;
         self.refresh();
         self.need_tree(&d);
     }
-    pub fn go_back(&mut self) { if let Some(d) = self.back.pop() { self.go(d); self.back.pop(); } }
-    pub fn refresh(&mut self) { if let Some(d) = self.dir.clone() { self.list_id += 1; self.loading = true; self.work.list(self.list_id, d, self.cfg.deep); } }
+    pub fn go_back(&mut self) { if let Some(d) = self.back.pop() { let f = std::mem::take(&mut self.fwd); let old = self.dir.clone(); self.go(d); self.back.pop(); self.fwd = f; self.fwd.extend(old); } }
+    pub fn go_forward(&mut self) { if let Some(d) = self.fwd.pop() { let f = std::mem::take(&mut self.fwd); self.go(d); self.fwd = f; } }
+    pub fn refresh(&mut self) { if let Some(d) = self.dir.clone() { self.list_id += 1; self.loading = true; self.work.list(self.list_id, d.clone(), self.cfg.deep); if self.tree.get(&d).is_some_and(|x| x.is_some()) { self.work.tree(d); } } }
     pub fn need_tree(&mut self, d: &Path) { if !self.tree.contains_key(d) { self.tree.insert(d.into(), None); self.work.tree(d.into()); } }
     fn reindex(&mut self) { self.index = self.files.iter().enumerate().map(|(i, f)| (f.path.clone(), i)).collect(); }
     pub fn file(&self, p: &Path) -> Option<&File> { self.index.get(p).map(|i| &self.files[*i]) }
@@ -116,7 +133,7 @@ impl App {
             && (match f.kind { 1 => decode::RAW.contains(&x.ext.as_str()), 2 => matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), 3 => decode::PLAIN.contains(&x.ext.as_str()) && !matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), _ => true });
         let mut v: Vec<usize> = (0..self.files.len()).filter(|i| ok(&self.files[*i])).collect();
         let (s, d, x) = (self.cfg.sort, self.cfg.desc, &self.files);
-        v.sort_by(|a, b| { let (a, b) = (&x[*a], &x[*b]); let n = natural(&a.name, &b.name); let o = match s { Sort::Name => n, Sort::Taken => a.when().cmp(&b.when()).then(n), Sort::Changed => a.date.cmp(&b.date).then(n), Sort::Size => a.size.cmp(&b.size).then(n), Sort::Kind => a.ext.cmp(&b.ext).then(n), Sort::Stars => a.stars().cmp(&b.stars()).then(n) }; if d { o.reverse() } else { o } });
+        v.sort_by(|a, b| { let (a, b) = (&x[*a], &x[*b]); let n = natural(&a.name, &b.name); let o = match s { Sort::Name => n, Sort::Taken => a.when().cmp(&b.when()).then(n), Sort::Changed => a.date.cmp(&b.date).then(n), Sort::Size => a.size.cmp(&b.size).then(n), Sort::Kind => a.ext.cmp(&b.ext).then(n), Sort::Stars => a.stars().cmp(&b.stars()).then(n), Sort::Pixels => { let q = |f: &File| f.info.as_ref().map(|i| i.w * i.h).unwrap_or(0); q(a).cmp(&q(b)).then(n) } Sort::Own => { let q = |f: &File| self.own.get(&f.name).copied().unwrap_or(usize::MAX); q(a).cmp(&q(b)).then(n) } Sort::Mixed => mixed(&a.name, self.seed).cmp(&mixed(&b.name, self.seed)) }; if d { o.reverse() } else { o } });
         self.shown = v; self.stale = false; self.last_sort = Instant::now();
         self.cur = keep.and_then(|p| self.shown.iter().position(|i| self.files[*i].path == p)).unwrap_or(old).min(self.shown.len().saturating_sub(1));
         if self.shown.is_empty() { self.cur = 0; }
@@ -128,6 +145,7 @@ impl App {
         if m.shift { let (a, b) = (self.anchor.min(i), self.anchor.max(i)); if !m.command { self.sel.clear(); } for k in a..=b { if let Some(f) = self.at(k) { let p = f.path.clone(); self.sel.insert(p); } } }
         else if m.command { if self.sel.is_empty() { if let Some(c) = self.current() { self.sel.insert(c); } } if !self.sel.remove(&p) { self.sel.insert(p); } self.anchor = i; }
         else { self.sel.clear(); self.sel.insert(p); self.anchor = i; }
+        if i != self.cur && !self.full.keep_zoom && self.mode == Mode::Browse { self.cam = Default::default(); }
         self.cur = i;
     }
     /// Files a command works on: the selected ones, or the one being looked at.
@@ -208,8 +226,8 @@ impl App {
                 match one(&p, &to) { Ok(()) => { for (s, q) in meta::sidecars(&p).into_iter().zip(meta::sidecars(&to)) { if s.exists() && !q.exists() && (decode::is_raw(&p) || s != meta::sidecars(&p)[0]) { let _ = one(&s, &q); } } ok.push(p) } Err(e) => bad.push(format!("{}: {e}", p.display())) }
                 pr.done.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             }
-            (ok, bad)
-        }, move |a, (ok, bad)| { a.busy = None; if mv { a.gone(&ok); } a.say(format!("{}: {}", if mv { t("Moved") } else { t("Copied") }, ok.len())); if let Some(b) = bad.first() { let b = b.clone(); a.fail(b); } });
+            (ok, bad, d)
+        }, move |a, (ok, bad, d)| { a.busy = None; a.covers.remove(&d); if mv { a.gone(&ok); } if a.dir.as_ref() == Some(&d) { a.refresh(); } a.say(format!("{}: {}", if mv { t("Moved") } else { t("Copied") }, ok.len())); if let Some(b) = bad.first() { let b = b.clone(); a.fail(b); } });
     }
     pub fn turn(&mut self, o: u8) {
         let v = self.targets(); if v.is_empty() { return; }
@@ -250,7 +268,7 @@ impl App {
                 },
                 Msg::Tree(p, v) => { self.tree.insert(p, Some(v)); }
                 Msg::Thumb(p, r) => { let x = r.ok().map(|p| ctx.load_texture("th", egui::ColorImage::from_rgba_unmultiplied([p.w, p.h], &p.px), view::smooth())); self.thumbs.insert(p, (x, self.frame)); }
-                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() { self.stale = true; } } },
+                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars | Sort::Pixels) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() { self.stale = true; } } },
                 Msg::Call(f) => f(self),
                 m => view::on_view(self, m),
             }
@@ -271,6 +289,8 @@ impl App {
         let k = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k));
         let c = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, k));
         let big = matches!(self.mode, Mode::Full | Mode::Slides);
+        self.clip_keys(ctx);
+        self.filter_keys(ctx);
         // stars and labels
         for (i, x) in [Key::Num0, Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5].into_iter().enumerate() { if k(x) { self.rate(Some(i as i8), None); } }
         for (i, x) in [Key::Num6, Key::Num7, Key::Num8, Key::Num9].into_iter().enumerate() { if k(x) { self.rate(None, Some(i as u8 + 1)); } }
@@ -281,29 +301,39 @@ impl App {
             if k(Key::L) { self.turn(8); } if k(Key::R) { self.turn(6); }
             if k(Key::E) { self.start_edit(); }
             if k(Key::S) { self.start_slides(); }
-            if k(Key::I) { self.cfg.facts = !self.cfg.facts; }
+            if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::I)) || ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Enter)) { self.file_properties(); }
+            if k(Key::I) { self.cfg.facts = !self.cfg.facts; } if c(Key::H) { self.cfg.hist = !self.cfg.hist; }
+            if k(Key::W) { self.reveal(); } if k(Key::F7) { self.shuffle(); }
+            if c(Key::P) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Print(v))); } }
             if k(Key::D) { self.cfg.develop = !self.cfg.develop; self.say(if self.cfg.develop { t("RAW files: developed from the sensor data") } else { t("RAW files: the camera's own picture") }); }
             if c(Key::E) { self.open_outside(); }
-            if c(Key::C) { self.copy_files(ctx); } if c(Key::M) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), true)); } if c(Key::K) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), false)); }
+            if c(Key::M) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), true)); } if c(Key::K) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), false)); }
             if c(Key::Z) { self.undo_rename(); }
         }
         if k(Key::F1) { self.dlg = Some(dialogs::Dialog::Help); }
         match self.mode {
             Mode::Browse => {
-                if k(Key::Enter) || k(Key::F) { self.set_mode(Mode::Full); } if k(Key::F5) { self.thumbs.clear(); self.refresh(); }
+                if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::Enter)) { self.toggle_window_view(); } if k(Key::F6) { self.set_layout((self.cfg.layout + 1) % 6); }
+                if self.has_big() { self.zoom_keys(&k); if k(Key::K) { self.full.keep_zoom = !self.full.keep_zoom; } if k(Key::Space) { self.step(1); } } else if k(Key::O) { self.sharp_mode = 1; self.set_mode(Mode::Full); }
+                if k(Key::Escape) { if self.drag.is_some() {} else if self.filter != Filter::default() { self.filter = Filter::default(); self.refilter(); self.scroll_to = true; } else if self.cfg.layout == 5 { self.toggle_window_view(); } }
+                if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowLeft)) { self.go_back(); } if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowRight)) { self.go_forward(); }
+                if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::N)) { if let Some(d) = self.dir.clone() { self.dlg = Some(dialogs::Dialog::Name(d, t("New folder").into(), false)); } }
+                if c(Key::D) { self.sel.clear(); } if c(Key::I) { self.invert(); }
+                if k(Key::Enter) || k(Key::F) { self.set_mode(Mode::Full); } if k(Key::F5) { self.thumbs.clear(); self.covers.clear(); self.refresh(); }
                 if k(Key::F2) { self.start_rename(); } if k(Key::C) { self.start_compare(); }
                 if k(Key::Backspace) { if let Some(d) = self.dir.as_ref().and_then(|d| d.parent()).map(|d| d.to_path_buf()) { let old = self.dir.clone(); self.go(d); self.focus_on = old; } }
                 if c(Key::A) { self.sel = self.shown.iter().map(|i| self.files[*i].path.clone()).collect(); }
                 if c(Key::O) { self.pick_folder(); }
                 let n = self.cols as isize; let page = n * 4;
                 let sh = |x: Key| ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, x));
-                let mv: Option<isize> = if sh(Key::ArrowRight) { Some(1) } else if sh(Key::ArrowLeft) { Some(-1) } else if sh(Key::ArrowDown) { Some(n) } else if sh(Key::ArrowUp) { Some(-n) } else { None };
+                let mv: Option<isize> = if sh(Key::ArrowRight) { Some(1) } else if sh(Key::ArrowLeft) { Some(-1) } else if sh(Key::ArrowDown) { Some(self.wall_step(true).map(|i| i as isize - self.cur as isize).unwrap_or(n)) } else if sh(Key::ArrowUp) { Some(self.wall_step(false).map(|i| i as isize - self.cur as isize).unwrap_or(-n)) } else { None };
                 if let (Some(d), false) = (mv, self.shown.is_empty()) { let i = (self.cur as isize + d).clamp(0, self.shown.len() as isize - 1) as usize; self.select(i, Modifiers::SHIFT); self.scroll_to = true; }
-                let mv: Option<isize> = if k(Key::ArrowRight) { Some(1) } else if k(Key::ArrowLeft) { Some(-1) } else if k(Key::ArrowDown) { Some(n) } else if k(Key::ArrowUp) { Some(-n) } else if k(Key::PageDown) { Some(page) } else if k(Key::PageUp) { Some(-page) } else if k(Key::Home) { Some(-(self.shown.len() as isize)) } else if k(Key::End) { Some(self.shown.len() as isize) } else { None };
+                let mv: Option<isize> = if k(Key::ArrowRight) { Some(1) } else if k(Key::ArrowLeft) { Some(-1) } else if k(Key::ArrowDown) { Some(self.wall_step(true).map(|i| i as isize - self.cur as isize).unwrap_or(n)) } else if k(Key::ArrowUp) { Some(self.wall_step(false).map(|i| i as isize - self.cur as isize).unwrap_or(-n)) } else if k(Key::PageDown) { Some(page) } else if k(Key::PageUp) { Some(-page) } else if k(Key::Home) { Some(-(self.shown.len() as isize)) } else if k(Key::End) { Some(self.shown.len() as isize) } else { None };
                 if let Some(d) = mv { let a = self.cfg.around; self.cfg.around = false; self.step(d); self.cfg.around = a; self.toasts.retain(|x| x.1 || (x.0 != t("This is the last picture.") && x.0 != t("This is the first picture."))); }
             }
             Mode::Full | Mode::Slides => {
                 let many = |l: [Key; 4]| -> isize { ctx.input_mut(|i| l.iter().map(|x| i.count_and_consume_key(Modifiers::NONE, *x)).sum::<usize>()) as isize }; let d = many([Key::ArrowRight, Key::PageDown, Key::ArrowDown, Key::Space]) - many([Key::ArrowLeft, Key::PageUp, Key::ArrowUp, Key::Backspace]); if d != 0 { self.step(d); self.full.next_at = None; }
+                if c(Key::Enter) { self.cfg.layout = 5; self.set_mode(Mode::Browse); }
                 if k(Key::Home) { self.step(-(self.shown.len() as isize)); } if k(Key::End) { self.step(self.shown.len() as isize); }
                 if k(Key::Enter) || k(Key::Escape) || (big && k(Key::F)) { let slides = self.mode == Mode::Slides; self.set_mode(if slides && self.came_from == Mode::Full { Mode::Full } else { Mode::Browse }); }
                 if k(Key::P) { self.full.pause = !self.full.pause; self.full.next_at = None; }
@@ -313,6 +343,10 @@ impl App {
                 self.zoom_keys(&k);
             }
             Mode::Compare => {
+                if k(Key::F) { self.solo = !self.solo; } if k(Key::F11) { self.cfg.windowed = !self.cfg.windowed; }
+                if k(Key::Escape) && self.solo { self.solo = false; }
+                if self.solo { let n = self.compare.len().max(1); if k(Key::ArrowRight) || k(Key::Space) { self.focus = (self.focus + 1) % n; } if k(Key::ArrowLeft) { self.focus = (self.focus + n - 1) % n; } }
+                if let Some(p) = self.compare.get(self.focus).cloned() { for (x, z) in [(Key::Plus, 1.25), (Key::Equals, 1.25), (Key::Minus, 0.8)] { if c(x) { self.alone.entry(p.clone()).or_insert((1.0, egui::Vec2::ZERO)).0 *= z; } } }
                 if k(Key::Escape) || k(Key::Enter) { let p = self.compare.get(self.focus).cloned(); self.set_mode(Mode::Browse); if let Some(i) = p.and_then(|p| self.shown.iter().position(|i| self.files[*i].path == p)) { self.select(i, Modifiers::NONE); } }
                 if k(Key::Tab) { self.focus = (self.focus + 1) % self.compare.len().max(1); }
                 if k(Key::ArrowRight) { self.compare_step(1); } if k(Key::ArrowLeft) { self.compare_step(-1); }
@@ -323,19 +357,65 @@ impl App {
     }
     fn zoom_keys(&mut self, k: &impl Fn(Key) -> bool) {
         if k(Key::Plus) || k(Key::Equals) { self.full.zoom_by = 1.25; } if k(Key::Minus) { self.full.zoom_by = 0.8; }
+        if self.work.ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::O)) { self.cfg.mark_spot = (self.cfg.mark_spot + 1) % 3; if self.sharp_mode == 0 { self.sharp_mode = 1; } self.say([t("Area (the camera's frame)"), t("Point (a small cross)"), t("Area and point")][self.cfg.mark_spot as usize]); }
         if k(Key::O) { self.next_sharp_mode(); }
-        if k(Key::A) || k(Key::Z) { self.full.toggle_zoom = true; } if k(Key::B) { self.cam = Default::default(); }
+        if k(Key::A) || k(Key::Z) { self.full.toggle_zoom = true; } if k(Key::B) { self.cam = Default::default(); self.alone.clear(); }
     }
     pub fn pick_folder(&mut self) { let d = self.dir.clone(); self.work.later(move || { let mut f = rfd::FileDialog::new(); if let Some(d) = d { f = f.set_directory(d); } f.pick_folder() }, |a, r| if let Some(d) = r { a.go(d) }); }
-    pub fn copy_files(&mut self, ctx: &egui::Context) {
-        let v = self.targets(); if v.is_empty() { return; }
-        if v.len() == 1 { if let Some(s) = self.views.get(&v[0], self.cfg.develop).and_then(|e| e.small.clone()) { ctx.copy_image(egui::ColorImage::from_rgba_unmultiplied([s.pic.w, s.pic.h], &s.pic.px)); self.say(t("The picture is on the clipboard.")); return; } }
-        ctx.copy_text(v.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n")); self.say(t("The file names are on the clipboard."));
+    /// Copies the files; a single picture also as an image. On Windows they can be pasted in Explorer, a chat or an e-mail.
+    pub fn copy_files(&mut self, ctx: &egui::Context, cut: bool) {
+        let v = self.targets(); if v.is_empty() { return; } self.clip = Some((v.clone(), cut));
+        let pic = if v.len() == 1 && !cut { self.views.get(&v[0], self.cfg.develop).and_then(|e| e.small.clone()) } else { None };
+        #[cfg(windows)] { let _ = ctx; if !sys::clip::set(&v, cut, pic.as_ref().map(|s| &s.pic)) { self.fail(t("The clipboard is used by another program.")); return; } }
+        #[cfg(not(windows))] { if let Some(s) = pic { ctx.copy_image(egui::ColorImage::from_rgba_unmultiplied([s.pic.w, s.pic.h], &s.pic.px)); } else { ctx.copy_text(v.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n")); } }
+        self.say(format!("{}: {}", if cut { t("Cut files") } else { t("Copied") }, if v.len() == 1 { v[0].file_name().unwrap_or_default().to_string_lossy().into_owned() } else { format!("{} {}", v.len(), t("pictures")) }));
     }
+    pub fn can_paste(&self) -> bool { cfg!(windows) || self.clip.is_some() }
+    pub fn paste_into(&mut self, d: PathBuf) {
+        #[cfg(windows)] let (v, cut) = sys::clip::get();
+        #[cfg(not(windows))] let (v, cut) = self.clip.clone().unwrap_or_default();
+        let v: Vec<PathBuf> = v.into_iter().filter(|p| p.is_file() && !(cut && p.parent() == Some(&d))).collect();
+        if v.is_empty() { self.say(t("There are no files to paste.")); return; }
+        if cut { self.clip = None; #[cfg(windows)] sys::clip::clear(); } self.send_to(v, d, cut);
+    }
+    /// Ctrl+C, X and V arrive as events, not as keys.
+    fn clip_keys(&mut self, ctx: &egui::Context) {
+        let (mut copy, mut cut, mut paste, mut no, mut del) = (false, false, false, false, false); ctx.input(|i| for e in &i.events { match e { egui::Event::Copy => copy = true, egui::Event::Cut => match (i.modifiers.shift, i.modifiers.command) { (true, true) => no = true, (true, false) => del = true, _ => cut = true }, egui::Event::Paste(_) => paste = true, _ => {} } });
+        #[cfg(windows)] { let down = ctx.input(|i| i.focused && i.modifiers.command) && sys::clip::v_down(); paste = down && !self.v_was; self.v_was = down; }
+        #[cfg(not(windows))] { paste |= ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::V)); self.v_was = paste; }
+        if no && matches!(self.mode, Mode::Browse | Mode::Full) { self.show_only(|f| f.stars = if f.stars == -1 { 0 } else { -1 }); }
+        if del { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::Delete(v)); } }
+        if copy { self.copy_files(ctx, false); } if cut && self.mode == Mode::Browse { self.copy_files(ctx, true); } if paste && self.mode == Mode::Browse { if let Some(d) = self.dir.clone() { self.paste_into(d); } }
+    }
+    /// Ctrl and a number shows only pictures with these stars; the same keys again show everything.
+    fn filter_keys(&mut self, ctx: &egui::Context) {
+        if !matches!(self.mode, Mode::Browse | Mode::Full) { return; }
+        let (all, one) = (Modifiers::COMMAND | Modifiers::SHIFT, Modifiers::COMMAND); let key = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_key(m, k));
+        // first with Shift: at least this many. On some keyboards Shift+1 arrives as "!"
+        for (i, x) in [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5].into_iter().enumerate() { let n = i as i8 + 1; if key(all, x) || (n == 1 && key(all, Key::Exclamationmark)) { self.show_only(|f| { let on = f.stars == n && !f.exact; f.stars = if on { 0 } else { n }; f.exact = false; }); } }
+        if key(all, Key::Backslash) { let v: Vec<PathBuf> = self.files.iter().filter(|f| self.tags.contains(&f.path)).map(|f| f.path.clone()).collect(); for p in v { self.work.store.set_tag(&p, false); self.tags.remove(&p); } self.refilter(); }
+        for (i, x) in [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5].into_iter().enumerate() { let n = i as i8 + 1; if key(one, x) { self.show_only(|f| { let on = f.stars == n && f.exact; f.stars = if on { 0 } else { n }; f.exact = !on; }); } }
+        if key(one, Key::Num0) { self.show_only(|f| { f.stars = if f.stars == 9 { 0 } else { 9 }; f.exact = false; }); }
+        for (i, x) in [Key::Num6, Key::Num7, Key::Num8, Key::Num9].into_iter().enumerate() { let b = 1u8 << (i + 1); if key(one, x) { self.show_only(|f| f.labels = if f.labels == b { 0 } else { b }); } }
+        if key(one, Key::T) { self.show_only(|f| f.tagged = !f.tagged); }
+        if key(one, Key::J) { self.show_only(|f| f.sharp = if f.sharp == 1 { 0 } else { 1 }); }
+        if key(one, Key::Backslash) { self.sel = self.shown.iter().map(|i| &self.files[*i].path).filter(|p| self.tags.contains(*p)).cloned().collect(); }
+    }
+    /// Changes the filter and tells what is shown now.
+    pub fn show_only(&mut self, f: impl FnOnce(&mut Filter)) {
+        let old = self.filter.clone(); f(&mut self.filter); self.refilter(); self.scroll_to = true;
+        if self.shown.is_empty() && self.mode == Mode::Full && self.filter.sharp == old.sharp { self.filter = old; self.refilter(); self.say(t("No picture fits the filter.")); return; }
+        let f = &self.filter; let mut s = vec![]; match f.stars { 0 => {} 9 => s.push(t("No stars").to_string()), -1 => s.push(t("Rejected").to_string()), n => s.push(format!("{}{}", if f.exact { "" } else { "≥ " }, "★".repeat(n as usize))) }
+        for l in 1..=5u8 { if f.labels >> l & 1 == 1 { s.push(style::label_name(l).to_string()); } } if f.tagged { s.push(t("Only tagged pictures").into()); } if f.sharp == 1 { s.push(t("In focus").into()); }
+        if s.is_empty() { s.push(t("All").into()); } self.toasts.retain(|x| x.1); self.say(format!("{}:  {} / {}", s.join("  ·  "), self.shown.len(), self.files.len()));
+    }
+    pub fn invert(&mut self) { self.sel = self.shown.iter().map(|i| &self.files[*i].path).filter(|p| !self.sel.contains(*p)).cloned().collect(); }
+    pub fn reveal(&mut self) { if let Some(p) = self.targets().first().cloned().or_else(|| self.dir.clone()) { if let Err(e) = sys::reveal(&p) { self.fail(e); } } }
+    pub fn file_properties(&mut self) { if let Some(p) = self.targets().first() { if let Err(e) = sys::properties(p) { self.fail(e); } } }
     pub fn start_compare(&mut self) {
         let mut v = self.targets(); if v.len() < 2 { v = (self.cur..self.shown.len()).chain(0..self.cur).take(2).filter_map(|i| self.at(i).map(|f| f.path.clone())).collect(); }
         if v.len() < 2 { self.say(t("Select two to four pictures to compare.")); return; }
-        v.truncate(4); self.compare = v; self.focus = 0; self.set_mode(Mode::Compare);
+        v.truncate(4); self.compare = v; self.focus = 0; self.alone.clear(); self.solo = false; self.set_mode(Mode::Compare);
     }
     /// Puts the next picture into the marked field.
     pub fn compare_step(&mut self, d: isize) {
@@ -433,9 +513,9 @@ impl eframe::App for App {
         let f = ctx.input(|i| i.focused); if f && !self.had_focus && matches!(self.mode, Mode::Browse | Mode::Full) && self.writing == 0 && self.busy.is_none() && !self.loading { self.refresh(); } self.had_focus = f;
         let drop = ctx.input(|i| i.raw.dropped_files.clone()); if let Some(p) = drop.first().and_then(|f| f.path.clone()) { if p.is_dir() { self.set_mode(Mode::Browse); self.go(p); } else { self.open_file(p); } }
         self.keys(ctx);
-        let want = matches!(self.mode, Mode::Slides) || (self.mode == Mode::Full && !self.cfg.windowed);
+        let want = matches!(self.mode, Mode::Slides) || (self.mode == Mode::Full && !self.cfg.windowed) || (self.mode == Mode::Compare && self.solo && !self.cfg.windowed);
         if want != self.asked_fullscreen { self.asked_fullscreen = want; ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(want)); }
-        match self.mode { Mode::Browse => self.browse(ctx), Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx) }
+        match self.mode { Mode::Browse => { self.browse(ctx); self.arrange(ctx); } Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx) }
         self.dialogs(ctx);
         self.toasts(ctx);
         // prepare neighbours, so that the next picture is there at once
@@ -458,7 +538,7 @@ impl App {
         if self.mode == Mode::Edit { return (vec![], vec![]); }
         let n = self.shown.len(); if n == 0 { return (vec![], vec![]); }
         let c = self.cur as isize; let d = if self.full.dir < 0 { -1 } else { 1 };
-        let deep = if self.mode == Mode::Browse { 1 } else { 3 };
+        let deep = if self.mode == Mode::Browse && !self.has_big() { 1 } else { 3 };
         let mut k = vec![c]; for i in 1..=deep { k.push(c + d * i); } k.push(c - d);
         let v: Vec<PathBuf> = k.into_iter().filter_map(|i| if self.cfg.around { Some(i.rem_euclid(n as isize) as usize) } else { (0..n as isize).contains(&i).then_some(i as usize) }).filter_map(|i| self.at(i).map(|f| f.path.clone())).collect();
         let mut out: Vec<PathBuf> = vec![]; for p in v { if !out.contains(&p) { out.push(p); } }

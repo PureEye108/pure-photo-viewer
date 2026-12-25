@@ -1,12 +1,13 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Pure Photo Viewer: looks at photos quickly, rates, compares, edits and converts them.
-mod batch; mod decode; mod edit; mod focus; mod lang; mod meta; mod raw; mod save; mod store; mod subject; mod sys; mod ui;
+mod batch; mod decode; mod edit; mod extra; mod focus; mod lang; mod meta; mod raw; mod save; mod store; mod subject; mod sys; mod ui;
 use std::path::{Path, PathBuf};
 
 /// Commands without a window, also used by the tests:
 ///   --check FILES...                          opens every file and prints size and time
 ///   --convert OUT_FOLDER [--size N] [--format jpg] [--develop] FILES...
 ///   --rate STARS FILES...
+///   --register, --unregister                  puts the app on the system's list of programs for pictures
 fn cli(a: &[String]) -> Result<(), String> {
     let opt = |k: &str| a.iter().position(|x| x == k).and_then(|i| a.get(i + 1)).cloned();
     let with = ["--size", "--format", "--convert", "--rate"];
@@ -27,6 +28,7 @@ fn cli(a: &[String]) -> Result<(), String> {
         let e = p.errors.into_inner().unwrap(); for x in &e { println!("FAIL {x}"); } return if e.is_empty() { Ok(()) } else { Err(format!("{} files had a problem", e.len())) };
     }
     if let Some(n) = opt("--rate").and_then(|n| n.parse().ok()) { for f in &files { let i = meta::read(f); meta::write_rating(f, n, i.label, true)?; println!("{}: {}", Path::new(f).display(), meta::read(f).rating); } return Ok(()); }
+    if a.iter().any(|x| x == "--register" || x == "--unregister") { return sys::associate(a.iter().any(|x| x == "--register")); }
     if a.iter().any(|x| x == "--version") { println!("Pure Photo Viewer {}", env!("CARGO_PKG_VERSION")); return Ok(()); }
     Err("Use: pure-photo-viewer [FILE or FOLDER] | --check FILES | --convert FOLDER [--size N] [--format jpg] [--develop] FILES | --rate STARS FILES".into())
 }

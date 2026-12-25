@@ -118,6 +118,19 @@ pub fn set_orientation(e: &mut [u8], o: u8) -> bool {
     e[i + 8..i + 10].copy_from_slice(&b);
     true
 }
+/// Moves the dates inside an EXIF block by some seconds (for a camera with a wrong clock). Returns how many dates were changed.
+pub fn shift_dates(e: &mut [u8], secs: i64) -> usize {
+    let mut at = vec![]; if let Some((i, le)) = tag(e, 0x132) { at.push((i, le)); }
+    if let Some((i, le)) = tag(e, 0x8769) { if let Some(a) = u32_at(e, i + 8, le).map(|a| a as usize) { let n = u16_at(e, a, le).unwrap_or(0) as usize; for k in 0..n { let j = a + 2 + k * 12; if matches!(u16_at(e, j, le), Some(0x9003 | 0x9004)) { at.push((j, le)); } } } }
+    let mut n = 0;
+    for (i, le) in at { let Some(o) = u32_at(e, i + 8, le).map(|o| o as usize) else { continue }; let Some(b) = e.get(o..o + 19) else { continue }; let Some(t) = std::str::from_utf8(b).ok().and_then(parse_date) else { continue }; let d = date_parts(t + secs); let s = format!("{:04}:{:02}:{:02} {:02}:{:02}:{:02}", d[0], d[1], d[2], d[3], d[4], d[5]); if s.len() == 19 { e[o..o + 19].copy_from_slice(s.as_bytes()); n += 1; } }
+    n
+}
+/// The same for a JPEG file on the disk.
+pub fn shift_file(p: &Path, secs: i64) -> Result<(), String> {
+    let d = std::fs::read(p).map_err(|e| e.to_string())?; let mut e = exif_of(&d).ok_or("no date inside the picture")?; if shift_dates(&mut e, secs) == 0 { return Err("no date inside the picture".into()); }
+    replace_file(p, &edit_jpeg(&d, &JpegEdit { exif: Some(Some(e)), ..Default::default() })?, true)
+}
 /// Cuts off the old small picture inside an EXIF block, because it no longer fits after editing.
 pub fn drop_thumb(e: &mut [u8]) {
     let le = match e.get(..2) { Some(b"II") => true, Some(b"MM") => false, _ => return };
@@ -310,6 +323,13 @@ pub fn line(i: &Info) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dates_move() {
+        let d = "2026:12:31 23:30:00"; let mut e = b"II*\0\x08\0\0\0\x02\0".to_vec();
+        e.extend([0x32, 1, 2, 0, 20, 0, 0, 0, 60, 0, 0, 0, 0x69, 0x87, 4, 0, 1, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0]); assert_eq!(e.len(), 38);
+        e.extend([1, 0, 3, 0x90, 2, 0, 20, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0]); e.resize(60, 0); for _ in 0..2 { e.extend(d.bytes()); e.push(0); }
+        assert_eq!(shift_dates(&mut e, 3600), 2); assert_eq!(&e[60..79], b"2027:01:01 00:30:00"); assert_eq!(&e[80..99], b"2027:01:01 00:30:00");
+    }
     #[test]
     fn xmp_keeps_the_rest() {
         let old = r#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="r"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:crs="c" xmp:Rating="2" crs:Exposure2012="+0.50"><xmp:Label>Red</xmp:Label><dc:subject>x</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>"#;

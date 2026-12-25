@@ -18,7 +18,7 @@ impl Tiles {
     pub fn new(pic: Arc<Pic>) -> Tiles { Tiles { pic, t: HashMap::new() } }
     /// Forgets the tiles that touch this area, after painting on the picture.
     pub fn changed(&mut self, x0: f32, y0: f32, x1: f32, y1: f32) { self.t.retain(|(x, y), _| { let (a, b) = ((x * SIDE) as f32, (y * SIDE) as f32); a > x1 + 4.0 || b > y1 + 4.0 || a + (SIDE as f32) < x0 - 4.0 || b + (SIDE as f32) < y0 - 4.0 }); }
-    pub fn draw(&mut self, ctx: &egui::Context, p: &egui::Painter, r: Rect, near: bool) {
+    pub fn draw(&mut self, ctx: &egui::Context, p: &egui::Painter, r: Rect, near: bool, shape: Option<&[Pos2]>) {
         let k = r.width() / self.pic.w as f32;
         let c = p.clip_rect().intersect(r);
         if !c.is_positive() { return; }
@@ -40,10 +40,23 @@ impl Tiles {
             seen.push((x, y));
             let q = Rect::from_min_size(r.min + vec2(px as f32, py as f32) * k, vec2(w as f32, h as f32) * k);
             let uv = Rect::from_min_max(pos2((px - ax) as f32 / tw as f32, (py - ay) as f32 / th as f32), pos2((px + w - ax) as f32 / tw as f32, (py + h - ay) as f32 / th as f32));
-            p.image(self.t[&(x, y)].id(), q, uv, Color32::WHITE);
+            match shape { Some(s) => cut_image(p, self.t[&(x, y)].id(), q, uv, s), None => { p.image(self.t[&(x, y)].id(), q, uv, Color32::WHITE); } }
         } }
         if self.t.len() > 90 { self.t.retain(|k, _| seen.contains(k)); }
     }
+}
+
+/// A picture that is only seen inside a shape without dents (the round magnifier).
+fn cut_image(p: &egui::Painter, id: egui::TextureId, q: Rect, uv: Rect, shape: &[Pos2]) {
+    // the four sides of the picture cut the shape one after the other
+    let mut s = shape.to_vec();
+    for (vertical, edge, keep_more) in [(true, q.left(), true), (true, q.right(), false), (false, q.top(), true), (false, q.bottom(), false)] {
+        let d = |a: Pos2| { let v = if vertical { a.x } else { a.y } - edge; if keep_more { v } else { -v } }; let mut o = vec![];
+        for i in 0..s.len() { let (a, b) = (s[i], s[(i + 1) % s.len()]); let (x, y) = (d(a), d(b)); if x >= 0.0 { o.push(a); } if (x >= 0.0) != (y >= 0.0) { o.push(a + (b - a) * (x / (x - y))); } } s = o;
+    }
+    if s.len() < 3 { return; } let mut m = egui::Mesh::with_texture(id);
+    for a in &s { let t = pos2(uv.left() + (a.x - q.left()) / q.width() * uv.width(), uv.top() + (a.y - q.top()) / q.height() * uv.height()); m.vertices.push(egui::epaint::Vertex { pos: *a, uv: t, color: Color32::WHITE }); }
+    for i in 1..s.len() as u32 - 1 { m.add_triangle(0, i, i + 1); } p.add(m);
 }
 
 /// What part of the picture is seen. `zoom` is screen pixels per picture pixel; none = fit to the window.
@@ -118,6 +131,14 @@ impl Views {
         }
         self.asked.retain(|k, _| keep.contains(&k.path));
     }
+    /// The magnifier: `r` is where the picture is on the screen, `at` the place that is looked at, `scale` screen pixels per picture pixel.
+    #[allow(clippy::too_many_arguments)]
+    pub fn lens(&mut self, ctx: &egui::Context, p: &egui::Painter, path: &Path, dev: bool, r: Rect, at: Pos2, scale: f32, shape: &[Pos2]) {
+        let Some(e) = self.e.get_mut(&(path.to_path_buf(), dev)) else { return }; let (Some(s), Some(tex)) = (e.small.clone(), e.tex.clone()) else { return };
+        let z = vec2(s.full.0 as f32, s.full.1 as f32) * scale / ctx.pixels_per_point(); let u = vec2((at.x - r.left()) / r.width(), (at.y - r.top()) / r.height()); let b = Rect::from_min_size(at - vec2(u.x * z.x, u.y * z.y), z);
+        cut_image(p, tex.id(), b, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), shape);
+        if s.pic.w < s.full.0 { let mut c = Rect::from_points(shape); c = c.intersect(p.clip_rect()); match &mut e.full { Some(f) => f.draw(ctx, &p.with_clip_rect(c), b, scale >= 4.0, Some(shape)), None => self.ask(ViewKey { path: path.into(), want: 0, develop: dev }, true) } }
+    }
     /// Draws one picture. Returns where it is, or nothing while it is still loading.
     #[allow(clippy::too_many_arguments)]
     pub fn draw(&mut self, ui: &egui::Ui, p: &egui::Painter, view: Rect, path: &Path, dev: bool, cam: &mut Cam, grow: bool, sharp: bool, stand_in: Option<egui::TextureId>, tint: Color32) -> Option<Look> {
@@ -147,8 +168,8 @@ impl Views {
                     // wait until the window has its final size
                     match e.still { Some((a, b, t)) if (a, b) == (w, h) => if t.elapsed().as_millis() > 60 { if e.sharp_asked != (w, h) { e.sharp_asked = (w, h); self.jobs.insert(0, ViewJob::Sharp(path.into(), dev, s.clone(), w, h)); } } else { ctx.request_repaint_after(std::time::Duration::from_millis(65)); }, _ => { e.still = Some((w, h, Instant::now())); ctx.request_repaint_after(std::time::Duration::from_millis(65)); } }
                 }
-                if !whole && scale > s.pic.w as f32 / s.full.0 as f32 * 1.02 { if let Some(f) = &mut e.full { f.draw(&ctx, &p, r, scale >= 4.0); } else { need_full = true; } }
-                else if whole && scale > 4.0 { let e = self.e.get_mut(&key).unwrap(); if e.full.is_none() { e.full = Some(Tiles::new(Arc::new(s.pic.clone()))); } e.full.as_mut().unwrap().draw(&ctx, &p, r, true); }
+                if !whole && scale > s.pic.w as f32 / s.full.0 as f32 * 1.02 { if let Some(f) = &mut e.full { f.draw(&ctx, &p, r, scale >= 4.0, None); } else { need_full = true; } }
+                else if whole && scale > 4.0 { let e = self.e.get_mut(&key).unwrap(); if e.full.is_none() { e.full = Some(Tiles::new(Arc::new(s.pic.clone()))); } e.full.as_mut().unwrap().draw(&ctx, &p, r, true, None); }
             }
             Some(Look { rect: r, scale, size })
         } else {

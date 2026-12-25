@@ -33,7 +33,8 @@ impl Store {
                 CREATE TABLE IF NOT EXISTS thumb(k TEXT PRIMARY KEY, j BLOB, used INTEGER);
                 CREATE TABLE IF NOT EXISTS info(k TEXT PRIMARY KEY, j TEXT);
                 CREATE TABLE IF NOT EXISTS sharp1(k TEXT PRIMARY KEY, j TEXT);
-                CREATE TABLE IF NOT EXISTS tag(p TEXT PRIMARY KEY);")?;
+                CREATE TABLE IF NOT EXISTS tag(p TEXT PRIMARY KEY);
+                CREATE TABLE IF NOT EXISTS own(d TEXT PRIMARY KEY, j TEXT);")?;
             Ok(c)
         };
         // a damaged store is simply made new
@@ -50,6 +51,9 @@ impl Store {
     pub fn put_sharp(&self, k: &str, s: &crate::focus::Short) { let _ = self.db().execute("INSERT OR REPLACE INTO sharp1 VALUES(?,?)", params![k, serde_json::to_string(s).unwrap_or_default()]); }
     pub fn tags(&self) -> HashSet<PathBuf> { let c = self.db(); let Ok(mut s) = c.prepare("SELECT p FROM tag") else { return Default::default() }; let v = s.query_map([], |r| r.get::<_, String>(0)).map(|r| r.flatten().map(PathBuf::from).collect()).unwrap_or_default(); v }
     pub fn set_tag(&self, p: &Path, on: bool) { let _ = self.db().execute(if on { "INSERT OR IGNORE INTO tag VALUES(?)" } else { "DELETE FROM tag WHERE p=?" }, [p.to_string_lossy()]); }
+    /// The user's own order of the files in a folder.
+    pub fn own(&self, d: &Path) -> Option<Vec<String>> { let t: String = self.db().query_row("SELECT j FROM own WHERE d=?", [d.to_string_lossy()], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
+    pub fn put_own(&self, d: &Path, v: Option<&[String]>) { let _ = match v { Some(v) => self.db().execute("INSERT OR REPLACE INTO own VALUES(?,?)", params![d.to_string_lossy(), serde_json::to_string(v).unwrap_or_default()]), None => self.db().execute("DELETE FROM own WHERE d=?", [d.to_string_lossy()]) }; }
     pub fn size(&self) -> u64 { ["cache-1.db", "cache-1.db-wal"].iter().filter_map(|f| std::fs::metadata(data_dir().join(f)).ok()).map(|m| m.len()).sum() }
     pub fn clear(&self) { let _ = self.db().execute_batch("DELETE FROM thumb; DELETE FROM info; DELETE FROM sharp1; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"); }
     /// Keeps the store below about 1 GB by dropping the oldest thumbnails.

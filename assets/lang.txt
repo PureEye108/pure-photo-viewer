@@ -411,3 +411,125 @@ in focus|nét|net|enfocado|scharf
 a little soft|hơi mềm|un peu flou|algo suave|etwas weich
 not in focus|không nét|pas net|desenfocado|nicht scharf
 cannot tell|không xác định được|impossible à dire|no se puede saber|nicht feststellbar
+
+# ---------- 1.1 ----------
+Layout|Bố cục|Disposition|Disposición|Anordnung
+Next layout|Bố cục kế tiếp|Disposition suivante|Disposición siguiente|Nächste Anordnung
+Print, e-mail, background|In, e-mail, ảnh nền|Imprimer, e-mail, fond|Imprimir, correo, fondo|Drucken, E-Mail, Hintergrund
+Folders and small preview|Thư mục và ảnh xem trước nhỏ|Dossiers et petit aperçu|Carpetas y vista previa pequeña|Ordner und kleine Vorschau
+Large picture on the right|Ảnh lớn bên phải|Grande image à droite|Imagen grande a la derecha|Großes Bild rechts
+Large picture in the middle|Ảnh lớn ở giữa|Grande image au milieu|Imagen grande en el centro|Großes Bild in der Mitte
+Large picture above, film strip below|Ảnh lớn ở trên, dải ảnh ở dưới|Grande image en haut, bande en bas|Imagen grande arriba, tira abajo|Großes Bild oben, Filmstreifen unten
+Only thumbnails|Chỉ ảnh thu nhỏ|Vignettes seulement|Solo miniaturas|Nur Vorschaubilder
+One picture in the window|Một ảnh trong cửa sổ|Une image dans la fenêtre|Una imagen en la ventana|Ein Bild im Fenster
+Thumbnails|Ảnh thu nhỏ|Vignettes|Miniaturas|Vorschaubilder
+Picture wall|Tường ảnh|Mur d'images|Muro de fotos|Bilderwand
+List|Danh sách|Liste|Lista|Liste
+Table with details|Bảng chi tiết|Tableau détaillé|Tabla con detalles|Tabelle mit Einzelheiten
+Folders between the pictures|Hiện thư mục cùng với ảnh|Dossiers parmi les images|Carpetas entre las fotos|Ordner zwischen den Bildern
+Size in pixels under thumbnails|Kích thước điểm ảnh dưới ảnh thu nhỏ|Taille en pixels sous les vignettes|Tamaño en píxeles bajo las miniaturas|Größe in Pixeln unter den Vorschaubildern
+Pixels|Điểm ảnh|Pixels|Píxeles|Pixel
+My own order|Thứ tự của tôi|Mon ordre|Mi propio orden|Meine Reihenfolge
+Forget my own order|Bỏ thứ tự của tôi|Oublier mon ordre|Olvidar mi orden|Meine Reihenfolge vergessen
+Drag the thumbnails to the place where you want them|Kéo ảnh thu nhỏ đến chỗ bạn muốn|Faites glisser les vignettes où vous voulez|Arrastre las miniaturas al lugar que quiera|Ziehen Sie die Vorschaubilder an ihren Platz
+Your own order is remembered for this folder.|Đã nhớ thứ tự của bạn cho thư mục này.|Votre ordre est retenu pour ce dossier.|Su orden se recuerda para esta carpeta.|Ihre Reihenfolge ist für diesen Ordner gemerkt.
+Start with this folder|Mở thư mục này khi khởi động|Démarrer avec ce dossier|Empezar con esta carpeta|Mit diesem Ordner starten
+Start with|Khi mở, bắt đầu ở|Démarrer avec|Empezar con|Starten mit
+the last folder|thư mục mở lần trước|le dernier dossier|la última carpeta|dem letzten Ordner
+Paste|Dán|Coller|Pegar|Einfügen
+Cut files|Cắt|Couper|Cortar|Ausschneiden
+Copy, cut, paste files|Sao chép, cắt, dán tập tin|Copier, couper, coller des fichiers|Copiar, cortar, pegar archivos|Dateien kopieren, ausschneiden, einfügen
+There are no files to paste.|Không có tập tin nào để dán.|Il n'y a pas de fichiers à coller.|No hay archivos para pegar.|Es gibt keine Dateien zum Einfügen.
+The clipboard is used by another program.|Phần mềm khác đang dùng bộ nhớ tạm.|Le presse-papiers est utilisé par un autre programme.|Otro programa usa el portapapeles.|Die Zwischenablage wird von einem anderen Programm benutzt.
+Show only|Chỉ hiện|Montrer seulement|Mostrar solo|Nur zeigen
+this many stars or more|từ số sao này trở lên|ce nombre d'étoiles ou plus|estas estrellas o más|so viele Sterne oder mehr
+exactly these stars|đúng số sao này|exactement ces étoiles|exactamente estas estrellas|genau diese Sterne
+Whole picture|Toàn bộ ảnh|Image entière|Imagen completa|Ganzes Bild
+Whole screen moves to this place|Cả màn hình phóng tới chỗ này|Tout l'écran va à cet endroit|Toda la pantalla va a este lugar|Der ganze Bildschirm geht zu dieser Stelle
+Whole screen|Cả màn hình|Tout l'écran|Toda la pantalla|Ganzer Bildschirm
+Round magnifier|Kính lúp tròn|Loupe ronde|Lupa redonda|Runde Lupe
+Square magnifier|Kính lúp vuông|Loupe carrée|Lupa cuadrada|Eckige Lupe
+Focus marks|Dấu điểm nét|Repères de netteté|Marcas de enfoque|Fokusmarken
+Focus marks: area, point or both|Dấu điểm nét: vùng, điểm hoặc cả hai|Repères : zone, point ou les deux|Marcas: zona, punto o ambos|Fokusmarken: Feld, Punkt oder beides
+Where the camera focused|Chỗ máy ảnh đã lấy nét|Où l'appareil a fait le point|Dónde enfocó la cámara|Wo die Kamera scharf gestellt hat
+Also mark all sharp places|Đánh dấu thêm mọi vùng nét|Marquer aussi toutes les zones nettes|Marcar también todas las zonas nítidas|Auch alle scharfen Stellen markieren
+Show the focus as|Hiện điểm nét dạng|Montrer la mise au point comme|Mostrar el enfoque como|Fokus zeigen als
+Area (the camera's frame)|Vùng (khung lấy nét của máy ảnh)|Zone (le cadre de l'appareil)|Zona (el marco de la cámara)|Feld (der Rahmen der Kamera)
+Point (a small cross)|Điểm (dấu cộng nhỏ)|Point (une petite croix)|Punto (una cruz pequeña)|Punkt (ein kleines Kreuz)
+Area and point|Cả vùng và điểm|Zone et point|Zona y punto|Feld und Punkt
+Frame around the bird, animal or person|Khung quanh chim, thú hoặc người|Cadre autour de l'oiseau, l'animal ou la personne|Marco alrededor del ave, animal o persona|Rahmen um Vogel, Tier oder Mensch
+Text with the result|Dòng chữ kết quả|Texte avec le résultat|Texto con el resultado|Text mit dem Ergebnis
+Right click: point or area|Nhấp chuột phải: điểm hoặc vùng|Clic droit : point ou zone|Clic derecho: punto o zona|Rechtsklick: Punkt oder Feld
+Select|Chọn|Sélection|Selección|Auswahl
+Select nothing|Bỏ chọn tất cả|Ne rien sélectionner|No seleccionar nada|Nichts auswählen
+Turn the selection around|Đảo vùng chọn|Inverser la sélection|Invertir la selección|Auswahl umkehren
+Select nothing, turn around|Bỏ chọn, đảo vùng chọn|Désélectionner, inverser|Quitar o invertir la selección|Auswahl aufheben, umkehren
+Select tagged pictures|Chọn các ảnh đã đánh dấu|Sélectionner les images marquées|Seleccionar las fotos marcadas|Markierte Bilder auswählen
+Untag all|Bỏ mọi đánh dấu|Enlever toutes les marques|Quitar todas las marcas|Alle Markierungen entfernen
+About and contact|Giới thiệu và liên hệ|À propos et contact|Acerca de y contacto|Über und Kontakt
+Who made it|Tác giả|L'auteur|El autor|Wer es gemacht hat
+The program|Phần mềm|Le programme|El programa|Das Programm
+Wildlife and documentary photographer in Da Nang, Vietnam|Nhiếp ảnh gia thiên nhiên hoang dã và tư liệu tại Đà Nẵng, Việt Nam|Photographe animalier et documentaire à Da Nang, Vietnam|Fotógrafo de naturaleza y documental en Da Nang, Vietnam|Natur- und Dokumentarfotograf in Da Nang, Vietnam
+A photo viewer made by a photographer: it opens RAW files quickly, gives stars, compares pictures and shows whether the bird, animal or person is in focus.|Phần mềm xem ảnh do một nhiếp ảnh gia làm: mở file RAW nhanh, chấm sao, so sánh ảnh và cho biết chim, thú hoặc người trong ảnh có nét không.|Une visionneuse faite par un photographe : elle ouvre vite les RAW, donne des étoiles, compare les images et montre si l'oiseau, l'animal ou la personne est net.|Un visor hecho por un fotógrafo: abre los RAW con rapidez, da estrellas, compara fotos y muestra si el ave, animal o persona está enfocado.|Ein Bildbetrachter von einem Fotografen: Er öffnet RAW-Dateien schnell, vergibt Sterne, vergleicht Bilder und zeigt, ob Vogel, Tier oder Mensch scharf ist.
+Source code and new versions|Mã nguồn và phiên bản mới|Code source et nouvelles versions|Código fuente y versiones nuevas|Quellcode und neue Versionen
+Report a problem or a wish|Báo lỗi hoặc góp ý|Signaler un problème ou un souhait|Informar de un problema o deseo|Problem oder Wunsch melden
+Made with:|Có sử dụng:|Réalisé avec :|Hecho con:|Gemacht mit:
+Settings and saved thumbnails|Cài đặt và ảnh thu nhỏ đã lưu|Réglages et vignettes enregistrées|Ajustes y miniaturas guardadas|Einstellungen und gespeicherte Vorschaubilder
+You can change it later in the settings.|Bạn có thể đổi lại sau trong phần Cài đặt.|Vous pourrez le changer dans les réglages.|Puede cambiarlo después en los ajustes.|Sie können das später in den Einstellungen ändern.
+Photos from a card or camera|Chép ảnh từ thẻ nhớ hoặc máy ảnh|Photos d'une carte ou d'un appareil|Fotos de una tarjeta o cámara|Fotos von Karte oder Kamera
+From|Từ|De|De|Von
+To|Đến|Vers|A|Nach
+Look again|Tìm lại|Chercher encore|Buscar otra vez|Noch einmal suchen
+No memory card was found. Put it in, or choose the folder with the photos.|Không thấy thẻ nhớ. Hãy cắm thẻ, hoặc chọn thư mục có ảnh.|Aucune carte trouvée. Insérez-la ou choisissez le dossier des photos.|No se encontró ninguna tarjeta. Insértela o elija la carpeta con las fotos.|Keine Speicherkarte gefunden. Legen Sie sie ein oder wählen Sie den Ordner mit den Fotos.
+files found|tập tin tìm thấy|fichiers trouvés|archivos encontrados|Dateien gefunden
+Choose where the photos are kept.|Hãy chọn nơi lưu ảnh.|Choisissez où garder les photos.|Elija dónde guardar las fotos.|Wählen Sie, wo die Fotos liegen sollen.
+New folders|Thư mục mới|Nouveaux dossiers|Carpetas nuevas|Neue Ordner
+No new folders|Không tạo thư mục mới|Pas de nouveaux dossiers|Sin carpetas nuevas|Keine neuen Ordner
+For example|Ví dụ|Par exemple|Por ejemplo|Zum Beispiel
+Copy films too|Chép cả phim|Copier aussi les films|Copiar también los vídeos|Auch Filme kopieren
+Show the new photos afterwards|Sau đó mở thư mục ảnh mới|Montrer ensuite les nouvelles photos|Mostrar después las fotos nuevas|Danach die neuen Fotos zeigen
+Photos that were copied before are skipped. Nothing on the card is changed or deleted.|Ảnh đã chép trước đây được bỏ qua. Không có gì trên thẻ bị thay đổi hay xóa.|Les photos déjà copiées sont sautées. Rien n'est changé ni effacé sur la carte.|Las fotos ya copiadas se saltan. Nada en la tarjeta se cambia ni se borra.|Schon kopierte Fotos werden übersprungen. Auf der Karte wird nichts geändert oder gelöscht.
+Skipped|Bỏ qua|Sautées|Saltadas|Übersprungen
+Small copies for e-mail|Bản nhỏ để gửi e-mail|Petites copies pour e-mail|Copias pequeñas para correo|Kleine Kopien für E-Mail
+The app makes small JPEG copies, opens their folder and a new e-mail. Drag the pictures from the folder into the e-mail or a chat.|Phần mềm tạo các bản JPEG nhỏ, mở thư mục chứa chúng và một e-mail mới. Hãy kéo ảnh từ thư mục vào e-mail hoặc cửa sổ trò chuyện.|L'application fait de petites copies JPEG, ouvre leur dossier et un nouvel e-mail. Faites glisser les images dans l'e-mail ou une discussion.|La aplicación hace copias JPEG pequeñas, abre su carpeta y un correo nuevo. Arrastre las fotos al correo o a un chat.|Die App macht kleine JPEG-Kopien, öffnet deren Ordner und eine neue E-Mail. Ziehen Sie die Bilder in die E-Mail oder einen Chat.
+Slide show as a file|Trình chiếu thành một tập tin|Diaporama en un fichier|Presentación en un archivo|Diaschau als Datei
+Start again after the last picture|Chiếu lại từ đầu sau ảnh cuối|Recommencer après la dernière image|Empezar de nuevo tras la última|Nach dem letzten Bild von vorn
+The result is one file that plays in every web browser, on a computer or phone, also without the internet.|Kết quả là một tập tin chạy được trong mọi trình duyệt web, trên máy tính hoặc điện thoại, không cần internet.|Le résultat est un seul fichier lu par tout navigateur, sur ordinateur ou téléphone, même sans internet.|El resultado es un archivo que funciona en cualquier navegador, en ordenador o teléfono, también sin internet.|Das Ergebnis ist eine Datei, die in jedem Browser läuft, auf Computer oder Handy, auch ohne Internet.
+Moving GIF or TIFF with pages|Ảnh GIF động hoặc TIFF nhiều trang|GIF animé ou TIFF multipage|GIF animado o TIFF con páginas|Bewegtes GIF oder TIFF mit Seiten
+One file from many pictures|Một tập tin từ nhiều ảnh|Un fichier de plusieurs images|Un archivo de varias fotos|Eine Datei aus vielen Bildern
+Moving GIF|GIF động|GIF animé|GIF animado|Bewegtes GIF
+TIFF with pages|TIFF nhiều trang|TIFF multipage|TIFF con páginas|TIFF mit Seiten
+Time for each picture|Thời gian mỗi ảnh|Durée par image|Tiempo por foto|Zeit pro Bild
+Take a file with pages apart|Tách tập tin nhiều trang|Séparer un fichier multipage|Separar un archivo con páginas|Datei mit Seiten zerlegen
+This file has only one page.|Tập tin này chỉ có một trang.|Ce fichier n'a qu'une page.|Este archivo solo tiene una página.|Diese Datei hat nur eine Seite.
+Scan a picture|Quét ảnh từ máy scan|Numériser une image|Escanear una imagen|Bild einscannen
+Desktop background|Ảnh nền màn hình|Fond d'écran|Fondo de escritorio|Desktophintergrund
+Fill|Lấp đầy|Remplir|Rellenar|Ausfüllen
+Stretch|Kéo giãn|Étirer|Estirar|Strecken
+Middle|Ở giữa|Centré|Centrado|Mitte
+Tiles|Lát gạch|Mosaïque|Mosaico|Kacheln
+Remove the present background picture|Bỏ ảnh nền hiện tại|Enlever le fond actuel|Quitar el fondo actual|Jetziges Hintergrundbild entfernen
+Rename the folder|Đổi tên thư mục|Renommer le dossier|Cambiar el nombre de la carpeta|Ordner umbenennen
+Delete the folder?|Xóa thư mục?|Supprimer le dossier ?|¿Eliminar la carpeta?|Ordner löschen?
+The folder goes to the recycle bin with everything in it.|Thư mục và mọi thứ bên trong sẽ vào thùng rác.|Le dossier et tout son contenu vont à la corbeille.|La carpeta y todo su contenido van a la papelera.|Der Ordner geht mit allem darin in den Papierkorb.
+Paper|Giấy|Papier|Papel|Papier
+Pictures on a page|Số ảnh trên một trang|Images par page|Fotos por página|Bilder pro Seite
+Margin|Lề|Marge|Margen|Rand
+The app makes a PDF and opens it. Print it from there.|Phần mềm tạo file PDF và mở ra. Bạn in từ đó.|L'application fait un PDF et l'ouvre. Imprimez-le de là.|La aplicación hace un PDF y lo abre. Imprímalo desde ahí.|Die App macht ein PDF und öffnet es. Drucken Sie von dort.
+Reset all settings|Đặt lại mọi cài đặt|Réinitialiser tous les réglages|Restablecer todos los ajustes|Alle Einstellungen zurücksetzen
+All settings as at the first start?|Đưa mọi cài đặt về như lần chạy đầu?|Tous les réglages comme au début ?|¿Todos los ajustes como al principio?|Alle Einstellungen wie beim ersten Start?
+Favorites, programs and your own presets stay. No photo is changed.|Thư mục yêu thích, phần mềm và bộ cài đặt của bạn vẫn giữ. Không ảnh nào bị thay đổi.|Favoris, programmes et vos préréglages restent. Aucune photo n'est changée.|Favoritos, programas y sus ajustes guardados se quedan. No se cambia ninguna foto.|Favoriten, Programme und eigene Vorgaben bleiben. Kein Foto wird geändert.
+Open photos with this app|Mở ảnh bằng phần mềm này|Ouvrir les photos avec cette application|Abrir fotos con esta aplicación|Fotos mit dieser App öffnen
+Puts the app in the list of the system, where you choose it for your file types|Đưa phần mềm vào danh sách của hệ thống, tại đó bạn chọn nó cho từng loại tập tin|Met l'application dans la liste du système, où vous la choisissez pour vos types de fichiers|Pone la aplicación en la lista del sistema, donde la elige para sus tipos de archivo|Setzt die App auf die Liste des Systems, wo Sie sie für Ihre Dateitypen wählen
+The app is in the list now. Choose it in the window of the system.|Phần mềm đã có trong danh sách. Hãy chọn nó trong cửa sổ của hệ thống.|L'application est dans la liste. Choisissez-la dans la fenêtre du système.|La aplicación ya está en la lista. Elíjala en la ventana del sistema.|Die App ist jetzt auf der Liste. Wählen Sie sie im Fenster des Systems.
+Take it off the list|Gỡ khỏi danh sách|L'enlever de la liste|Quitarla de la lista|Von der Liste nehmen
+Done|Xong|Fait|Hecho|Fertig
+File properties|Thuộc tính tập tin|Propriétés du fichier|Propiedades del archivo|Dateieigenschaften
+Forward|Tiến tới|Avancer|Adelante|Vorwärts
+Folders you opened last|Các thư mục mở gần đây|Derniers dossiers ouverts|Últimas carpetas abiertas|Zuletzt geöffnete Ordner
+Folder before, folder after|Thư mục trước, thư mục sau|Dossier précédent, suivant|Carpeta anterior, siguiente|Ordner davor, Ordner danach
+One picture on the whole screen (F)|Một ảnh trên cả màn hình (F)|Une image sur tout l'écran (F)|Una foto en toda la pantalla (F)|Ein Bild auf dem ganzen Bildschirm (F)
+The arrow keys go from picture to picture. F or Esc: side by side again.|Phím mũi tên chuyển qua lại giữa các ảnh. F hoặc Esc: xem cạnh nhau trở lại.|Les flèches passent d'une image à l'autre. F ou Échap : de nouveau côte à côte.|Las flechas pasan de foto en foto. F o Esc: otra vez lado a lado.|Pfeiltasten wechseln das Bild. F oder Esc: wieder nebeneinander.
+All pictures zoom and move together; with Ctrl or the right mouse button only one. F shows one on the whole screen. Rate with 0 to 5.|Mọi ảnh phóng và di chuyển cùng nhau; giữ Ctrl hoặc chuột phải thì chỉ một ảnh. F: một ảnh cả màn hình. Chấm sao bằng phím 0 đến 5.|Toutes les images bougent ensemble ; avec Ctrl ou le bouton droit, une seule. F : une image sur tout l'écran. Notez avec 0 à 5.|Todas las fotos se mueven juntas; con Ctrl o el botón derecho, solo una. F: una en toda la pantalla. Puntúe con 0 a 5.|Alle Bilder bewegen sich gemeinsam; mit Strg oder rechter Maustaste nur eines. F zeigt eines ganz groß. Bewerten mit 0 bis 5.
+Also move the date inside JPEG pictures (when the clock of the camera was wrong)|Dời cả ngày giờ bên trong ảnh JPEG (khi đồng hồ máy ảnh bị sai)|Décaler aussi la date dans les JPEG (si l'horloge de l'appareil était fausse)|Mover también la fecha dentro de los JPEG (si el reloj de la cámara estaba mal)|Auch das Datum in JPEG-Bildern verschieben (wenn die Kamerauhr falsch ging)
+days|ngày|jours|días|Tage

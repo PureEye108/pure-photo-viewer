@@ -7,9 +7,9 @@ use std::{path::PathBuf, sync::{atomic::{AtomicBool, Ordering::Relaxed}, Arc}, t
 pub struct State {
     pub entered: Instant, pub dir: isize, pub keep_zoom: bool, pub zoom_by: f32, pub toggle_zoom: bool, pub flash: Option<(Instant, Option<i8>, Option<u8>)>,
     pub next_at: Option<Instant>, pub pause: bool, pub fading: Option<(PathBuf, Instant, usize)>, last: Option<PathBuf>, fx: usize, seed: u64,
-    fly: [f32; 4], hold: Option<Cam>, wheel: f32, moved: Instant, music: Option<Arc<AtomicBool>>,
+    fly: [f32; 4], hold: Option<Cam>, lens: Option<Pos2>, wheel: f32, moved: Instant, music: Option<Arc<AtomicBool>>,
 }
-impl Default for State { fn default() -> Self { let n = Instant::now(); State { entered: n, dir: 1, keep_zoom: false, zoom_by: 1.0, toggle_zoom: false, flash: None, next_at: None, pause: false, fading: None, last: None, fx: 0, seed: 1, fly: [0.0; 4], hold: None, wheel: 0.0, moved: n, music: None } } }
+impl Default for State { fn default() -> Self { let n = Instant::now(); State { entered: n, dir: 1, keep_zoom: false, zoom_by: 1.0, toggle_zoom: false, flash: None, next_at: None, pause: false, fading: None, last: None, fx: 0, seed: 1, fly: [0.0; 4], hold: None, lens: None, wheel: 0.0, moved: n, music: None } } }
 impl State {
     fn rnd(&mut self) -> usize { self.seed = self.seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); (self.seed >> 33) as usize }
     pub fn start_slides(&mut self, files: Vec<PathBuf>) {
@@ -63,7 +63,7 @@ impl App {
         if let Some((z, p)) = to { let z = z.clamp(fit.min(1.0) * 0.5, 32.0); if z <= fit * 1.005 && z < now { self.cam = Cam::default(); } else { self.cam.zoom_at(v, size, ppp, grow, p, z); } }
         // press and hold: all pixels at this place; let go: back
         if let Some(c) = self.full.hold { if !ui.input(|i| i.pointer.primary_down()) { self.cam = c; self.full.hold = None; } else if let Some(p) = ui.input(|i| i.pointer.interact_pos()) { let mut c = Cam::default(); let r = c.rect(v, size, ppp, grow); self.cam.mid = pos2(((p.x - r.left()) / r.width()).clamp(0.0, 1.0), ((p.y - r.top()) / r.height()).clamp(0.0, 1.0)); let z = self.cam.zoom.unwrap_or(1.0); let q = size * z / ppp; self.cam.mid = pos2(self.cam.mid.x - (p.x - v.center().x) / q.x, self.cam.mid.y - (p.y - v.center().y) / q.y); } }
-        else if self.cam.zoom.is_none() && fit < 0.98 && ui.input(|i| i.pointer.primary_down() && i.pointer.press_start_time().is_some_and(|t| i.time - t > 0.16)) && a.is_pointer_button_down_on() { self.full.hold = Some(self.cam); self.cam.zoom = Some(1.0); ui.ctx().request_repaint(); }
+        else if self.cam.zoom.is_none() && fit < 0.98 && ui.input(|i| i.pointer.primary_down() && i.pointer.press_start_time().is_some_and(|t| i.time - t > 0.16)) && a.is_pointer_button_down_on() { if self.cfg.lens > 0 { self.full.lens = ui.input(|i| i.pointer.interact_pos()); } else { self.full.hold = Some(self.cam); self.cam.zoom = Some(1.0); } ui.ctx().request_repaint(); }
         else if self.cam.zoom.is_some() && a.dragged_by(PointerButton::Primary) { let r = self.cam.rect(v, size, ppp, grow); let d = a.drag_delta(); self.cam.mid -= vec2(d.x / r.width(), d.y / r.height()); }
         if a.is_pointer_button_down_on() && self.cam.zoom.is_none() { ui.ctx().request_repaint_after(Duration::from_millis(40)); }
         if self.cam.zoom.is_some() && a.hovered() { ui.ctx().set_cursor_icon(if a.is_pointer_button_down_on() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab }); }
@@ -75,27 +75,37 @@ impl App {
         egui::CentralPanel::default().frame(egui::Frame::new().fill(back)).show(ctx, |ui| {
             let v = ui.max_rect();
             let Some(p) = self.current() else { ui.painter().text(v.center(), Align2::CENTER_CENTER, t("No pictures in this folder."), FontId::proportional(18.0), Color32::GRAY); return };
-            let a = ui.interact(v, ui.id().with("full"), Sense::click_and_drag());
-            let dev = self.cfg.develop;
+            let a = ui.interact(v, ui.id().with("full"), Sense::hover().union(if slides { Sense::click() } else { Sense::hover() }));
             if slides { self.slide(ui, v, p.clone()); }
-            else {
-                if let Some(s) = self.views.get(&p, dev).and_then(|e| e.size()) { let w = !self.cfg.wheel_zoom; self.pan_zoom(ui, &a, v, s, w); } else { self.full.toggle_zoom = false; self.full.zoom_by = 1.0; }
-                let th = self.thumb(&p).map(|t| t.id()); let mut cam = self.cam; let grow = self.cfg.grow;
-                let l = self.views.draw(ui, ui.painter(), v, &p, dev, &mut cam, grow, true, th, Color32::WHITE); self.cam = cam;
-                if let Some(l) = &l { if self.cam.zoom.is_some() { self.overview(ui, v, l); } }
-                if let Some(l) = &l { self.draw_sharpness(ui, v, &p, l, true); }
-                self.hud(ui, v, &p, l.as_ref());
-            }
-            // wheel: next and previous picture
-            let (s, ctrl) = ui.input(|i| (i.raw_scroll_delta.y, i.modifiers.command));
-            if a.hovered() && s != 0.0 && (slides || !self.cfg.wheel_zoom) { if ctrl && !slides { self.full.zoom_by = (s / 200.0).exp(); ui.ctx().request_repaint(); } else { self.full.wheel += s; if self.full.wheel.abs() >= 30.0 { let d = if self.full.wheel < 0.0 { 1 } else { -1 }; self.full.wheel = 0.0; self.step(d); self.full.next_at = None; } } }
-            if a.double_clicked() || (a.clicked_by(PointerButton::Extra1)) { self.set_mode(Mode::Browse); }
-            if !slides { a.context_menu(|ui| { ui.set_min_width(250.0); ui.menu_button(format!("{}   {}", ic::STAR, t("Rating")), |ui| self.rating_menu(ui)); self.file_menu(ui); ui.menu_button(format!("{}   {}", ic::WRENCH, t("Tools")), |ui| self.tools_menu(ui)); }); }
+            else { let a = self.one_picture(ui, v, &p, false); if a.double_clicked() || a.clicked_by(PointerButton::Extra1) { self.set_mode(Mode::Browse); } }
+            if slides { let s = ui.input(|i| i.raw_scroll_delta.y); if a.hovered() && s != 0.0 { self.wheel_step(s); } if a.double_clicked() || a.clicked_by(PointerButton::Extra1) { self.set_mode(Mode::Browse); } }
             if ui.input(|i| i.pointer.delta() != Vec2::ZERO) { self.full.moved = Instant::now(); }
-            if a.hovered() && self.full.moved.elapsed().as_millis() > 1500 && !ui.input(|i| i.pointer.any_down()) { ui.ctx().set_cursor_icon(egui::CursorIcon::None); } else { ui.ctx().request_repaint_after(Duration::from_millis(1550)); }
+            if (a.hovered() || a.contains_pointer()) && self.full.moved.elapsed().as_millis() > 1500 && !ui.input(|i| i.pointer.any_down()) { ui.ctx().set_cursor_icon(egui::CursorIcon::None); } else { ui.ctx().request_repaint_after(Duration::from_millis(1550)); }
         });
         self.flys(ctx, slides);
         self.flash(ctx);
+    }
+    fn wheel_step(&mut self, s: f32) { self.full.wheel += s; if self.full.wheel.abs() >= 30.0 { let d = if self.full.wheel < 0.0 { 1 } else { -1 }; self.full.wheel = 0.0; self.step(d); self.full.next_at = None; } }
+    /// The current picture with zoom, focus marks and information. Used for the whole screen and inside the window.
+    pub fn one_picture(&mut self, ui: &mut egui::Ui, v: Rect, p: &std::path::Path, inside: bool) -> egui::Response {
+        let a = ui.interact(v, ui.id().with("one"), Sense::click_and_drag()); let dev = self.cfg.develop;
+        if let Some(s) = self.views.get(p, dev).and_then(|e| e.size()) { let w = !self.cfg.wheel_zoom; self.pan_zoom(ui, &a, v, s, w); } else { self.full.toggle_zoom = false; self.full.zoom_by = 1.0; }
+        let th = self.thumb(p).map(|t| t.id()); let mut cam = self.cam; let grow = self.cfg.grow;
+        let l = self.views.draw(ui, ui.painter(), v, p, dev, &mut cam, grow, true, th, Color32::WHITE); self.cam = cam;
+        if let Some(l) = &l { if self.cam.zoom.is_some() { self.overview(ui, v, l); } self.draw_sharpness(ui, v, p, l, !inside); self.magnifier(ui, v, p, l); }
+        self.hud(ui, v, p, l.as_ref());
+        // wheel: next and previous picture
+        let (s, ctrl) = ui.input(|i| (i.raw_scroll_delta.y, i.modifiers.command));
+        if a.hovered() && s != 0.0 && !self.cfg.wheel_zoom { if ctrl { self.full.zoom_by = (s / 200.0).exp(); ui.ctx().request_repaint(); } else { self.wheel_step(s); } }
+        a.context_menu(|ui| self.picture_menu(ui)); a
+    }
+    /// The round or square glass under the mouse, while the button is held.
+    fn magnifier(&mut self, ui: &egui::Ui, v: Rect, p: &std::path::Path, l: &Look) {
+        let Some(q) = self.full.lens.take() else { return }; let r = self.cfg.lens_size.clamp(120.0, 900.0) / 2.0; let z = self.cfg.lens_power.clamp(0.5, 8.0); let round = self.cfg.lens == 1;
+        let shape: Vec<Pos2> = if round { (0..72).map(|i| { let a = i as f32 / 72.0 * std::f32::consts::TAU; q + vec2(a.cos(), a.sin()) * r }).collect() } else { vec![q + vec2(-r, -r), q + vec2(r, -r), q + vec2(r, r), q + vec2(-r, r)] };
+        let pt = ui.painter().with_clip_rect(v); pt.add(egui::Shape::convex_polygon(shape.clone(), Color32::BLACK, Stroke::NONE)); self.views.lens(ui.ctx(), &pt, p, self.cfg.develop, l.rect, q, z, &shape);
+        for (w, c) in [(5.0_f32, Color32::from_black_alpha(170)), (2.5, Color32::WHITE)] { pt.add(egui::Shape::closed_line(shape.clone(), Stroke::new(w, c))); }
+        pt.text(q + vec2(0.0, r + 14.0), Align2::CENTER_CENTER, format!("{:.0} %", z * 100.0), FontId::proportional(14.0), Color32::WHITE); ui.ctx().set_cursor_icon(egui::CursorIcon::None); ui.ctx().request_repaint();
     }
     /// Focus point of the picture that is looked at, while the focus check is on.
     fn spot_now(&self) -> Option<crate::focus::Spot> { if self.sharp_mode == 0 { return None; } let p = if self.mode == Mode::Compare { self.compare.get(self.focus).cloned() } else { self.current() }?; self.sharp.get(&p)?.as_ref()?.af.spots.first().copied() }
@@ -114,19 +124,22 @@ impl App {
         let label = |q: Pos2, s: &str| { let g = pt.layout_no_wrap(s.into(), FontId::proportional(if big { 16.0 } else { 13.0 }), Color32::WHITE); let b = Rect::from_center_size(q, g.size() + vec2(20.0, 10.0)); let b = b.translate(vec2((v.left() + 6.0 - b.left()).max(0.0) + (v.right() - 6.0 - b.right()).min(0.0), (v.top() + 6.0 - b.top()).max(0.0) + (v.bottom() - 6.0 - b.bottom()).min(0.0))); pt.rect_filled(b, 7.0, Color32::from_black_alpha(190)); pt.galley(b.min + vec2(10.0, 5.0), g, Color32::WHITE); };
         let bottom = pos2(v.center().x, v.bottom() - if big { 40.0 } else { 18.0 });
         let Some(r) = r else { label(bottom, t("Measuring the sharpness")); return };
+        let (area, point) = (self.cfg.mark_spot != 1, self.cfg.mark_spot != 0);
         if self.sharp_mode == 2 {
             let mut m = egui::Mesh::default(); let s = vec2(r.cw * l.rect.width(), r.ch * l.rect.height());
             for c in r.cells.iter().filter(|c| c.blur <= crate::focus::SHARP) { let q = Rect::from_min_size(at(c.x, c.y), s); if q.intersects(v) { m.add_colored_rect(q, Color32::from_rgba_unmultiplied(255, 225, 0, 70)); } } pt.add(m);
         }
         let mut low: Option<Rect> = None;
-        if let Some(q) = r.subject { let q = Rect::from_center_size(at(q.x, q.y), vec2(q.w * l.rect.width(), q.h * l.rect.height())); for (w, c) in [(3.5_f32, Color32::from_black_alpha(150)), (1.5, Color32::from_rgb(90, 220, 210))] { pt.rect_stroke(q, 6.0, Stroke::new(w, c), StrokeKind::Middle); } low = Some(q); }
+        if let Some(q) = r.subject.filter(|_| self.cfg.mark_subject) { let q = Rect::from_center_size(at(q.x, q.y), vec2(q.w * l.rect.width(), q.h * l.rect.height())); for (w, c) in [(3.5_f32, Color32::from_black_alpha(150)), (1.5, Color32::from_rgb(90, 220, 210))] { pt.rect_stroke(q, 6.0, Stroke::new(w, c), StrokeKind::Middle); } low = Some(q); }
         for s in &r.af.spots {
             let q = Rect::from_center_size(at(s.x, s.y), vec2((s.w * l.rect.width()).max(26.0), (s.h * l.rect.height()).max(26.0))); if low.is_none_or(|o| q.bottom() > o.bottom()) { low = Some(q); }
-            for (w, c) in [(4.5_f32, Color32::from_black_alpha(200)), (2.0, Color32::WHITE)] {
+            if point { let m = at(s.x, s.y); for (w, c) in [(4.5_f32, Color32::from_black_alpha(200)), (2.0, Color32::WHITE)] { let st = Stroke::new(w, c); if !area { pt.circle_stroke(m, 9.0, st); } for d in [vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0)] { pt.line_segment([m + d * 3.0, m + d * if area { 10.0 } else { 15.0 }], st); } } }
+            if area { for (w, c) in [(4.5_f32, Color32::from_black_alpha(200)), (2.0, Color32::WHITE)] {
                 let k = (q.width().min(q.height()) * 0.3).max(7.0); let st = Stroke::new(w, c);
                 for (x, y, dx, dy) in [(q.left(), q.top(), 1.0, 1.0), (q.right(), q.top(), -1.0, 1.0), (q.left(), q.bottom(), 1.0, -1.0), (q.right(), q.bottom(), -1.0, -1.0)] { pt.line_segment([pos2(x, y), pos2(x + k * dx, y)], st); pt.line_segment([pos2(x, y), pos2(x, y + k * dy)], st); }
-            }
+            } }
         }
+        if !self.cfg.mark_text { return; }
         let mut s = Self::sharp_text(&r); if r.af.spots.is_empty() && r.subject.is_none() { s = format!("{}  ·  {s}", t("The camera saved no focus point")); }
         match low { Some(q) if v.intersects(q) => label(q.center_bottom() + vec2(0.0, 24.0), &s), _ => label(bottom, &s) }
     }
@@ -146,6 +159,7 @@ impl App {
         if n > 0 { for i in 0..n { style::star(pt, pos2(x + 1.0 + 10.0 + i as f32 * 21.0, y + 1.0), 20.0, true, Color32::from_black_alpha(200)); style::star(pt, pos2(x + 10.0 + i as f32 * 21.0, y), 20.0, true, style::STAR); } x += n as f32 * 21.0 + 12.0; } else if n == -1 { sh(pos2(x, y), Align2::LEFT_CENTER, &format!("{} {}", ic::PROHIBIT, t("Rejected")), 16.0, Color32::from_rgb(255, 130, 130)); x += 120.0; }
         if f.label() > 0 { style::label_dot(pt, Rect::from_center_size(pos2(x + 8.0, y), vec2(18.0, 18.0)), f.label()); x += 28.0; }
         if self.tags.contains(p) { sh(pos2(x, y), Align2::LEFT_CENTER, ic::TAG, 18.0, Color32::WHITE); }
+        if self.cfg.hist && !self.cfg.facts { if let Some(h) = self.views.get(p, self.cfg.develop).and_then(|e| e.hist.as_deref()) { style::draw_histogram(pt, Rect::from_min_size(pos2(v.right() - 218.0, v.top() + 14.0), vec2(204.0, 100.0)), h); } }
         if self.cfg.facts {
             let i = f.info.clone().unwrap_or_default(); let dev = self.views.get(p, self.cfg.develop).and_then(|e| e.small.as_ref()).is_some_and(|s| s.developed);
             let mut s = format!("{}   {} / {}", f.name, self.cur + 1, self.shown.len()); if decode::is_raw(p) { s += if dev { "   RAW" } else { "   RAW (JPEG)" }; }
@@ -174,17 +188,17 @@ impl App {
         for i in 0..4 { if slides && i != 3 { self.full.fly[i] = 0.0; continue; } let other = (0..4).any(|j| j != i && open[j] > 0.5); self.full.fly[i] = ctx.animate_value_with_time(egui::Id::new(("fly", i)), if want[i] > 0.0 && (!other || open[i] > 0.0) { 1.0 } else { 0.0 }, 0.13); }
         let fr = egui::Frame::new().fill(ctx.style().visuals.panel_fill.gamma_multiply(0.97)).inner_margin(10);
         let f = self.full.fly;
-        if f[0] > 0.0 { egui::Area::new("top".into()).fixed_pos(s.min - vec2(0.0, h_t * (1.0 - f[0]))).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(s.width() - 20.0); ui.set_height(h_t - 20.0); self.film(ui); })); }
+        if f[0] > 0.0 { egui::Area::new("top".into()).fixed_pos(s.min - vec2(0.0, h_t * (1.0 - f[0]))).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(s.width() - 20.0); ui.set_height(h_t - 20.0); self.film(ui, 122.0, true); })); }
         if f[1] > 0.0 { egui::Area::new("lft".into()).fixed_pos(s.min - vec2(w_l * (1.0 - f[1]), 0.0)).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(w_l - 20.0); ui.set_height(s.height() - 20.0); egui::ScrollArea::vertical().show(ui, |ui| { ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT; ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::NONE; ui.style_mut().spacing.item_spacing.y = 2.0; ui.label(style::bold(t("File"))); self.file_menu(ui); ui.add_space(10.0); ui.label(style::bold(t("Tools"))); self.tools_menu(ui); self.create_menu(ui); }); })); }
         if f[2] > 0.0 { egui::Area::new("rgt".into()).fixed_pos(pos2(s.right() - w_r * f[2], s.top())).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(w_r - 20.0); ui.set_height(s.height() - 20.0); self.facts(ui); })); }
         if f[3] > 0.0 { egui::Area::new("btm".into()).fixed_pos(pos2(s.left(), s.bottom() - h_b * f[3])).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(s.width() - 20.0); ui.set_height(h_b - 20.0); self.bar(ui, slides); })); }
     }
-    fn film(&mut self, ui: &mut egui::Ui) {
-        let h = 122.0; let cw = 150.0; let mut need = vec![]; let mut go = None;
+    pub fn film(&mut self, ui: &mut egui::Ui, h: f32, flying: bool) {
+        let cw = (h * 1.23).max(110.0); let mut need = vec![]; let mut go = None;
         egui::ScrollArea::horizontal().auto_shrink(false).show_viewport(ui, |ui, vp| {
             ui.set_width(self.shown.len() as f32 * cw); ui.set_height(h);
             let o = ui.min_rect().min; let (a, b) = ((vp.left() / cw) as usize, ((vp.right() / cw) as usize + 1).min(self.shown.len()));
-            if self.scroll_to || self.full.fly[0] < 0.5 { self.scroll_to = false; ui.scroll_to_rect(Rect::from_min_size(o + vec2(self.cur as f32 * cw, 0.0), vec2(cw, h)), Some(egui::Align::Center)); }
+            if self.scroll_to || (flying && self.full.fly[0] < 0.5) { self.scroll_to = false; ui.scroll_to_rect(Rect::from_min_size(o + vec2(self.cur as f32 * cw, 0.0), vec2(cw, h)), Some(egui::Align::Center)); }
             for i in a..b { let Some(f) = self.at(i).cloned() else { break }; let r = Rect::from_min_size(o + vec2(i as f32 * cw + 3.0, 0.0), vec2(cw - 6.0, h)); let e = ui.interact(r, ui.id().with(("f", i)), Sense::click());
                 ui.painter().rect_filled(r, 8.0, if e.hovered() { ui.visuals().widgets.hovered.bg_fill } else { ui.visuals().extreme_bg_color }); if i == self.cur { ui.painter().rect_stroke(r, 8.0, Stroke::new(2.5_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
                 if let Some(t) = self.thumb(&f.path) { let s = t.size_vec2(); let b = r.shrink(6.0); let k = (b.width() / s.x).min((b.height() - 14.0) / s.y); ui.painter().image(t.id(), Rect::from_center_size(b.center() - vec2(0.0, 7.0), s * k), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE); } else if !self.thumbs.contains_key(&f.path) { need.push(f.path.clone()); }
@@ -230,7 +244,7 @@ impl App {
                 ui.separator();
                 if b(ui, ic::ARROW_COUNTER_CLOCKWISE, format!("{} (L)", t("Turn left without loss")), false) { self.turn(8); } if b(ui, ic::ARROW_CLOCKWISE, format!("{} (R)", t("Turn right without loss")), false) { self.turn(6); }
                 if b(ui, ic::SLIDERS, format!("{} (E)", t("Edit")), false) { self.start_edit(); } if b(ui, ic::ARROW_SQUARE_OUT, self.outside_hint(), false) { self.open_outside(); } if b(ui, ic::COLUMNS, format!("{} (C)", t("Compare")), false) { self.start_compare(); } if b(ui, ic::PLAY, format!("{} (S)", t("Slide show")), false) { self.start_slides(); }
-                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } if b(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)").into(), self.sharp_mode > 0) { self.next_sharp_mode(); } if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
+                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } let c = style::icon_sized(ui, ic::CROSSHAIR, &format!("{}\n{}", t("Focus check: is it sharp, and where? (O)"), t("Right click: point or area")), self.sharp_mode > 0, n); if c.clicked() { self.next_sharp_mode(); } c.context_menu(|ui| self.focus_menu(ui)); if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
                 if b(ui, ic::TRASH, t("Delete").into(), false) { self.dlg = Some(Dialog::Delete(self.targets())); }
             } else { if b(ui, ic::MUSIC_NOTES, t("Slide show settings").into(), false) { self.dlg = Some(Dialog::Slides); } ui.add(egui::Slider::new(&mut self.cfg.slide_secs, 1.0..=60.0).logarithmic(true).suffix(" s")); }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| if b(ui, ic::X, t("Back to the folder (Esc)").into(), false) { self.set_mode(Mode::Browse); });
@@ -271,34 +285,41 @@ impl App {
             }
             ui.ctx().request_repaint();
         } else { one(self, &shown, v, v, Color32::WHITE, el); if walk && !self.full.pause { ui.ctx().request_repaint(); } }
-        if self.cfg.slide_names { if let Some(n) = shown.file_stem() { let n = n.to_string_lossy(); let q = v.center_bottom() - vec2(0.0, 30.0); pt.text(q + vec2(1.5, 1.5), Align2::CENTER_CENTER, &n, FontId::proportional(19.0), Color32::from_black_alpha(210)); pt.text(q, Align2::CENTER_CENTER, &n, FontId::proportional(19.0), Color32::WHITE); } }
+        if self.cfg.slide_names { if let Some(n) = shown.file_stem() { let mut n = n.to_string_lossy().into_owned(); if self.cfg.slide_info { if let Some(i) = self.file(&shown).and_then(|f| f.info.as_ref()) { let l = style::shot_line(i); if !l.is_empty() { n += &format!("   ·   {l}"); } } } let q = v.center_bottom() - vec2(0.0, 30.0); pt.text(q + vec2(1.5, 1.5), Align2::CENTER_CENTER, &n, FontId::proportional(19.0), Color32::from_black_alpha(210)); pt.text(q, Align2::CENTER_CENTER, &n, FontId::proportional(19.0), Color32::WHITE); } }
     }
 
     // ---------- comparing ----------
+    /// Zoom and place of one picture: the common ones, and what was changed only for this picture.
+    fn cam_of(&self, p: &std::path::Path, v: Rect, s: Vec2, ppp: f32, grow: bool) -> Cam {
+        let mut c = self.cam; let Some((k, d)) = self.alone.get(p) else { return c }; let z = c.scale(v, s, ppp, grow) * k; c.mid += *d; c.zoom = Some(z); c.rect(v, s, ppp, grow); c
+    }
     pub fn compare_view(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("cmp").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(12, 6))).show(ctx, |ui| ui.horizontal(|ui| {
-            ui.label(style::bold(t("Compare")).size(17.0)); ui.label(RichText::new(t("All pictures zoom and move together. Click one, then rate it with 0 to 5. The arrow keys change the marked picture.")).weak());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::X, t("Back to the folder (Esc)"), false).clicked() { self.set_mode(Mode::Browse); } if style::icon(ui, ic::MAGNIFYING_GLASS_PLUS, t("Larger"), false).clicked() { self.full.zoom_by = 1.25; } if style::icon(ui, ic::MAGNIFYING_GLASS_MINUS, t("Smaller"), false).clicked() { self.full.zoom_by = 0.8; } if style::icon(ui, ic::FRAME_CORNERS, t("All pixels or whole picture (A)"), self.cam.zoom.is_some()).clicked() { self.full.toggle_zoom = true; } if style::icon(ui, ic::ARROW_SQUARE_OUT, &self.outside_hint(), false).clicked() { self.open_outside(); } if style::icon(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), self.sharp_mode > 0).clicked() { self.next_sharp_mode(); } if style::icon(ui, ic::CHART_BAR, t("Histogram"), self.cfg.facts).clicked() { self.cfg.facts = !self.cfg.facts; } });
+            ui.label(style::bold(t("Compare")).size(17.0)); if self.solo { for i in 0..self.compare.len() { if ui.selectable_label(self.focus == i, style::bold(format!("  {}  ", i + 1)).size(17.0)).clicked() { self.focus = i; } } ui.label(RichText::new(t("The arrow keys go from picture to picture. F or Esc: side by side again.")).weak()); } else { ui.add(egui::Label::new(RichText::new(t("All pictures zoom and move together; with Ctrl or the right mouse button only one. F shows one on the whole screen. Rate with 0 to 5.")).weak()).truncate()); }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::X, t("Back to the folder (Esc)"), false).clicked() { self.set_mode(Mode::Browse); } if style::icon(ui, ic::ARROWS_OUT, t("One picture on the whole screen (F)"), self.solo).clicked() { self.solo = !self.solo; } if style::icon(ui, ic::MAGNIFYING_GLASS_PLUS, t("Larger"), false).clicked() { self.full.zoom_by = 1.25; } if style::icon(ui, ic::MAGNIFYING_GLASS_MINUS, t("Smaller"), false).clicked() { self.full.zoom_by = 0.8; } if style::icon(ui, ic::FRAME_CORNERS, t("All pixels or whole picture (A)"), self.cam.zoom.is_some()).clicked() { self.full.toggle_zoom = true; } if style::icon(ui, ic::ARROW_SQUARE_OUT, &self.outside_hint(), false).clicked() { self.open_outside(); } { let c = style::icon(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), self.sharp_mode > 0); if c.clicked() { self.next_sharp_mode(); } c.context_menu(|ui| self.focus_menu(ui)); } if style::icon(ui, ic::CHART_BAR, t("Histogram"), self.cfg.facts).clicked() { self.cfg.facts = !self.cfg.facts; } });
         }));
         egui::CentralPanel::default().frame(egui::Frame::new().fill(ctx.style().visuals.extreme_bg_color)).show(ctx, |ui| {
             let r = ui.max_rect(); let n = self.compare.len(); if n == 0 { self.set_mode(Mode::Browse); return; }
-            let (c, rows) = if n == 4 { (2, 2) } else { (n, 1) }; let g = 6.0; let (w, h) = ((r.width() - g * (c as f32 + 1.0)) / c as f32, (r.height() - g * (rows as f32 + 1.0)) / rows as f32);
+            let solo = self.solo; let (c, rows) = if solo { (1, 1) } else if n == 4 { (2, 2) } else { (n, 1) }; let g = 6.0; let (w, h) = ((r.width() - g * (c as f32 + 1.0)) / c as f32, (r.height() - g * (rows as f32 + 1.0)) / rows as f32);
             let mut drop = None; let dev = self.cfg.develop;
             for i in 0..n {
-                let p = self.compare[i].clone(); let q = Rect::from_min_size(r.min + vec2(g + (i % c) as f32 * (w + g), g + (i / c) as f32 * (h + g)), vec2(w, h));
+                if solo && i != self.focus { continue; } let place = if solo { 0 } else { i };
+                let p = self.compare[i].clone(); let q = Rect::from_min_size(r.min + vec2(g + (place % c) as f32 * (w + g), g + (place / c) as f32 * (h + g)), vec2(w, h));
                 let foot = 62.0; let v = Rect::from_min_max(q.min, pos2(q.right(), q.bottom() - foot));
                 ui.painter().rect_filled(q, 8.0, ui.visuals().panel_fill);
                 let a = ui.interact(v, ui.id().with(("cmp", i)), Sense::click_and_drag());
                 if a.clicked() || a.is_pointer_button_down_on() { self.focus = i; }
-                if let Some(s) = self.views.get(&p, dev).and_then(|e| e.size()) { let mine = a.hovered() || a.dragged() || (!ui.rect_contains_pointer(r) && i == self.focus) || (i == self.focus && (self.full.toggle_zoom || self.full.zoom_by != 1.0)); if mine { self.pan_zoom(ui, &a, v, s, false); } }
-                let th = self.thumb(&p).map(|t| t.id()); let mut cam = self.cam; let grow = self.cfg.grow;
-                let l = self.views.draw(ui, ui.painter(), v, &p, dev, &mut cam, grow, true, th, Color32::WHITE); if i == self.focus { self.cam = cam; }
-                if let Some(l) = &l { self.draw_sharpness(ui, v, &p, l, false); }
-                if self.cfg.facts { if let Some(h) = self.views.get(&p, dev).and_then(|e| e.hist.as_deref()) { style::draw_histogram(ui.painter(), Rect::from_min_size(v.right_top() + vec2(-166.0, 6.0), vec2(160.0, 80.0)), h); } }
-                if i == self.focus { ui.painter().rect_stroke(q, 8.0, Stroke::new(3.0_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
+                if let Some(s) = self.views.get(&p, dev).and_then(|e| e.size()) { let mine = a.hovered() || a.dragged() || (!ui.rect_contains_pointer(r) && i == self.focus) || (i == self.focus && (self.full.toggle_zoom || self.full.zoom_by != 1.0)); let (ctrl, wheel) = ui.input(|i| (i.modifiers.command, i.raw_scroll_delta.y + i.raw_scroll_delta.x)); let one = a.dragged_by(PointerButton::Secondary) || (ctrl && a.dragged_by(PointerButton::Primary));
+                    if (a.hovered() && ctrl && wheel != 0.0) || one { let grow = self.cfg.grow; let ppp = ui.ctx().pixels_per_point(); let now = self.cam_of(&p, v, s, ppp, grow).scale(v, s, ppp, grow); let e = self.alone.entry(p.clone()).or_insert((1.0, Vec2::ZERO)); if one { let d = a.drag_delta(); e.1 -= vec2(d.x / (s.x * now / ppp), d.y / (s.y * now / ppp)); } else { let k = (wheel / 200.0).exp(); if now * k < 32.0 && now * k > 0.01 { e.0 *= k; } } }
+                    else if mine && !ctrl { self.pan_zoom(ui, &a, v, s, false); } }
+                let th = self.thumb(&p).map(|t| t.id()); let grow = self.cfg.grow; let mut cam = match self.views.get(&p, dev).and_then(|e| e.size()) { Some(s) => self.cam_of(&p, v, s, ui.ctx().pixels_per_point(), grow), None => self.cam }; let own = self.alone.contains_key(&p);
+                let l = self.views.draw(ui, ui.painter(), v, &p, dev, &mut cam, grow, true, th, Color32::WHITE); if i == self.focus && !own { self.cam = cam; }
+                if let Some(l) = &l { self.draw_sharpness(ui, v, &p, l, false); self.magnifier(ui, v, &p, l); }
+                if self.cfg.facts || self.cfg.hist { if let Some(h) = self.views.get(&p, dev).and_then(|e| e.hist.as_deref()) { style::draw_histogram(ui.painter(), Rect::from_min_size(v.right_top() + vec2(-166.0, 6.0), vec2(160.0, 80.0)), h); } }
+                if i == self.focus && !solo { ui.painter().rect_stroke(q, 8.0, Stroke::new(3.0_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
                 let Some(f) = self.file(&p).cloned() else { continue }; let info = f.info.clone().unwrap_or_default();
                 ui.scope_builder(egui::UiBuilder::new().max_rect(Rect::from_min_max(pos2(q.left() + 12.0, q.bottom() - foot + 4.0), q.max - vec2(8.0, 4.0))), |ui| {
-                    ui.horizontal(|ui| { if let Some(k) = style::stars(ui, info.rating, 19.0) { self.focus = i; self.rate(Some(k), None); } if style::icon_sized(ui, ic::PROHIBIT, t("Rejected"), info.rating == -1, 28.0).clicked() { self.focus = i; self.rate(Some(if info.rating == -1 { 0 } else { -1 }), None); } if info.label > 0 { let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover()); style::label_dot(ui.painter(), r, info.label); } ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if n > 2 && style::icon_sized(ui, ic::X, t("Take out of the comparison"), false, 28.0).clicked() { drop = Some(i); } if style::icon_sized(ui, ic::TRASH, t("Delete"), false, 28.0).clicked() { self.focus = i; self.dlg = Some(Dialog::Delete(vec![p.clone()])); } ui.add(egui::Label::new(style::bold(&f.name)).truncate()); }); });
+                    ui.horizontal(|ui| { if let Some(k) = style::stars(ui, info.rating, 19.0) { self.focus = i; self.rate(Some(k), None); } if style::icon_sized(ui, ic::TAG, t("Tag or untag"), self.tags.contains(&p), 28.0).clicked() { self.focus = i; self.toggle_tag(); } if style::icon_sized(ui, ic::PROHIBIT, t("Rejected"), info.rating == -1, 28.0).clicked() { self.focus = i; self.rate(Some(if info.rating == -1 { 0 } else { -1 }), None); } if info.label > 0 { let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover()); style::label_dot(ui.painter(), r, info.label); } ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if n > 2 && style::icon_sized(ui, ic::X, t("Take out of the comparison"), false, 28.0).clicked() { drop = Some(i); } if style::icon_sized(ui, ic::TRASH, t("Delete"), false, 28.0).clicked() { self.focus = i; self.dlg = Some(Dialog::Delete(vec![p.clone()])); } ui.add(egui::Label::new(style::bold(&f.name)).truncate()); }); });
                     ui.add(egui::Label::new(RichText::new(format!("{}{}", style::shot_line(&info), l.map(|l| format!("  ·  {:.0} %", l.scale * 100.0)).unwrap_or_default())).small().weak()).truncate());
                 });
             }

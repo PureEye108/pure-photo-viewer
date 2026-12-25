@@ -92,20 +92,118 @@ pub fn open_with(prog: &Path, files: &[PathBuf]) -> Result<(), String> {
     if cfg!(target_os = "macos") && prog.extension().is_some_and(|e| e == "app") { return run(Command::new("open").arg("-a").arg(prog).args(files)); }
     run(Command::new(prog).args(files))
 }
-pub fn wallpaper(p: &Path) -> Result<(), String> {
+/// How a desktop background is placed: 0 fill, 1 whole picture, 2 stretched, 3 in the middle, 4 tiles.
+#[cfg_attr(not(windows), allow(unused_variables))]
+pub fn wallpaper(p: Option<&Path>, how: u8) -> Result<(), String> {
     #[cfg(windows)] {
-        use std::os::windows::ffi::OsStrExt;
         #[link(name = "user32")] extern "system" { fn SystemParametersInfoW(a: u32, b: u32, c: *const u16, d: u32) -> i32; }
-        let w: Vec<u16> = p.as_os_str().encode_wide().chain([0]).collect();
-        // SAFETY: w is a null-terminated path that lives during the call.
+        if p.is_some() { let h = how.min(4) as usize; reg::set("Control Panel\\Desktop", "WallpaperStyle", ["10", "6", "2", "0", "0"][h])?; reg::set("Control Panel\\Desktop", "TileWallpaper", if h == 4 { "1" } else { "0" })?; }
+        let w = reg::wide(&p.map(|p| p.display().to_string()).unwrap_or_default());
+        // SAFETY: w is a null-terminated path (or an empty text) that lives during the call.
         return if unsafe { SystemParametersInfoW(20, 0, w.as_ptr(), 3) } != 0 { Ok(()) } else { Err("Windows refused the picture".into()) };
     }
-    #[cfg(target_os = "macos")] { return run(Command::new("osascript").args(["-e", "on run a", "-e", "tell application \"System Events\" to tell every desktop to set picture to (item 1 of a)", "-e", "end run"]).arg(p)); }
+    #[cfg(target_os = "macos")] { let Some(p) = p else { return Err("System Settings > Wallpaper".into()) }; return run(Command::new("osascript").args(["-e", "on run a", "-e", "tell application \"System Events\" to tell every desktop to set picture to (item 1 of a)", "-e", "end run"]).arg(p)); }
     #[cfg(not(any(windows, target_os = "macos")))] {
-        let u = format!("file://{}", p.display());
-        run(Command::new("gsettings").args(["set", "org.gnome.desktop.background", "picture-uri-dark", &u]))?;
-        run(Command::new("gsettings").args(["set", "org.gnome.desktop.background", "picture-uri", &u]))
+        let set = |k: &str, v: &str| run(Command::new("gsettings").args(["set", "org.gnome.desktop.background", k, v]));
+        let Some(p) = p else { return set("picture-options", "none") }; let u = format!("file://{}", p.display());
+        set("picture-options", ["zoom", "scaled", "stretched", "centered", "wallpaper"][how.min(4) as usize])?; set("picture-uri-dark", &u)?; set("picture-uri", &u)
     }
+}
+#[cfg(windows)]
+mod reg {
+    #[link(name = "advapi32")] extern "system" { fn RegSetKeyValueW(k: isize, s: *const u16, v: *const u16, t: u32, d: *const u16, n: u32) -> i32; fn RegDeleteTreeW(k: isize, s: *const u16) -> i32; fn RegDeleteKeyValueW(k: isize, s: *const u16, v: *const u16) -> i32; }
+    const USER: isize = 0x8000_0001u32 as i32 as isize;
+    pub fn wide(s: &str) -> Vec<u16> { use std::os::windows::ffi::OsStrExt; std::ffi::OsStr::new(s).encode_wide().chain([0]).collect() }
+    /// Only for the present user, so no administrator is needed.
+    pub fn set(key: &str, name: &str, text: &str) -> Result<(), String> {
+        let (k, n, t) = (wide(key), wide(name), wide(text));
+        // SAFETY: all texts are null-terminated; the size is given in bytes with the final zero.
+        let r = unsafe { RegSetKeyValueW(USER, k.as_ptr(), n.as_ptr(), 1, t.as_ptr(), (t.len() * 2) as u32) }; if r == 0 { Ok(()) } else { Err(format!("registry {r}")) }
+    }
+    pub fn drop_tree(key: &str) { let k = wide(key); /* SAFETY: null-terminated */ unsafe { RegDeleteTreeW(USER, k.as_ptr()); } }
+    pub fn drop_value(key: &str, name: &str) { let (k, n) = (wide(key), wide(name)); /* SAFETY: null-terminated */ unsafe { RegDeleteKeyValueW(USER, k.as_ptr(), n.as_ptr()); } }
+}
+/// Tells the system that this program can open pictures. It does not take over any file type by itself: the user chooses that in the system's own window.
+pub fn associate(on: bool) -> Result<(), String> {
+    #[cfg(windows)] {
+        #[link(name = "shell32")] extern "system" { fn SHChangeNotify(e: i32, f: u32, a: *const u8, b: *const u8); }
+        const ID: &str = "Software\\Classes\\PurePhotoViewer.Picture"; const CAP: &str = "Software\\PurePhotoViewer\\Capabilities";
+        let types: Vec<&str> = crate::decode::PLAIN.iter().chain(crate::decode::RAW).copied().collect();
+        if on {
+            let x = std::env::current_exe().map_err(|e| e.to_string())?.display().to_string();
+            reg::set(ID, "", "Pure Photo Viewer")?; reg::set(&format!("{ID}\\DefaultIcon"), "", &format!("\"{x}\",0"))?; reg::set(&format!("{ID}\\shell\\open\\command"), "", &format!("\"{x}\" \"%1\""))?;
+            reg::set(CAP, "ApplicationName", "Pure Photo Viewer")?; reg::set(CAP, "ApplicationDescription", "Photo viewer")?;
+            for t in types { reg::set(&format!("{CAP}\\FileAssociations"), &format!(".{t}"), "PurePhotoViewer.Picture")?; reg::set(&format!("Software\\Classes\\.{t}\\OpenWithProgids"), "PurePhotoViewer.Picture", "")?; }
+            reg::set("Software\\RegisteredApplications", "Pure Photo Viewer", CAP)?;
+        } else { for t in types { reg::drop_value(&format!("Software\\Classes\\.{t}\\OpenWithProgids"), "PurePhotoViewer.Picture"); } reg::drop_value("Software\\RegisteredApplications", "Pure Photo Viewer"); reg::drop_tree("Software\\PurePhotoViewer"); reg::drop_tree(ID); }
+        // SAFETY: this only tells the desktop to read the file types again.
+        unsafe { SHChangeNotify(0x0800_0000, 0, std::ptr::null(), std::ptr::null()); }
+        return if on { open("ms-settings:defaultapps?registeredAppUser=Pure%20Photo%20Viewer".as_ref()) } else { Ok(()) };
+    }
+    #[cfg(target_os = "macos")] { let _ = on; return Err("Finder > Get Info > Open with".into()); }
+    #[cfg(not(any(windows, target_os = "macos")))] {
+        let d = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share"))).ok_or("HOME")?.join("applications"); let f = d.join("pure-photo-viewer.desktop"); let e = |x: std::io::Error| x.to_string();
+        if !on { return std::fs::remove_file(f).map_err(e); }
+        std::fs::create_dir_all(&d).map_err(e)?; let x = std::env::current_exe().map_err(e)?;
+        std::fs::write(&f, format!("[Desktop Entry]\nType=Application\nName=Pure Photo Viewer\nExec=\"{}\" %f\nIcon=pure-photo-viewer\nCategories=Graphics;Viewer;\nMimeType=image/jpeg;image/png;image/gif;image/webp;image/tiff;image/bmp;image/heic;image/avif;image/jxl;image/svg+xml;image/x-nikon-nef;image/x-canon-cr2;image/x-canon-cr3;image/x-sony-arw;image/x-fuji-raf;image/x-adobe-dng;\n", x.display())).map_err(e)
+    }
+}
+/// The system's own window with the properties of a file.
+pub fn properties(p: &Path) -> Result<(), String> {
+    #[cfg(windows)] {
+        #[link(name = "shell32")] extern "system" { fn SHObjectProperties(h: *mut std::ffi::c_void, t: u32, n: *const u16, page: *const u16) -> i32; }
+        let w = reg::wide(&p.display().to_string());
+        // SAFETY: w is null-terminated; 2 means that it is a path.
+        return if unsafe { SHObjectProperties(std::ptr::null_mut(), 2, w.as_ptr(), std::ptr::null()) } != 0 { Ok(()) } else { Err(p.display().to_string()) };
+    }
+    #[cfg(not(windows))] reveal(p)
+}
+/// Starts the scanner program of the system.
+pub fn scan() -> Result<(), String> {
+    if cfg!(windows) { run(&mut Command::new("wiaacmgr.exe")).or_else(|_| open("ms-windows-store://pdp/?productid=9WZDNCRFJ3PV".as_ref())) } else if cfg!(target_os = "macos") { run(Command::new("open").args(["-a", "Image Capture"])) } else { run(&mut Command::new("simple-scan")) }
+}
+/// Memory cards and cameras that show up as a drive: they have a folder DCIM.
+pub fn cards() -> Vec<PathBuf> { drives().into_iter().filter(|d| d.join("DCIM").is_dir()).collect() }
+
+/// Files (and one picture) on the clipboard, so that they can be pasted in the file manager, a chat or an e-mail.
+#[cfg(windows)]
+pub mod clip {
+    use std::{ffi::c_void, path::PathBuf};
+    type H = *mut c_void;
+    #[link(name = "user32")] extern "system" { fn OpenClipboard(h: H) -> i32; fn EmptyClipboard() -> i32; fn CloseClipboard() -> i32; fn SetClipboardData(f: u32, h: H) -> H; fn GetClipboardData(f: u32) -> H; fn RegisterClipboardFormatW(n: *const u16) -> u32; fn GetAsyncKeyState(k: i32) -> i16; }
+    #[link(name = "kernel32")] extern "system" { fn GlobalAlloc(f: u32, n: usize) -> H; fn GlobalLock(h: H) -> *mut u8; fn GlobalUnlock(h: H) -> i32; fn GlobalSize(h: H) -> usize; }
+    #[link(name = "shell32")] extern "system" { fn DragQueryFileW(h: H, i: u32, b: *mut u16, n: u32) -> u32; }
+    fn open() -> bool { for _ in 0..10 { /* SAFETY: no window owns the clipboard. */ if unsafe { OpenClipboard(std::ptr::null_mut()) } != 0 { return true; } std::thread::sleep(std::time::Duration::from_millis(15)); } false }
+    fn effect() -> u32 { let n = super::reg::wide("Preferred DropEffect"); /* SAFETY: null-terminated */ unsafe { RegisterClipboardFormatW(n.as_ptr()) } }
+    fn put(f: u32, d: &[u8]) { /* SAFETY: the memory has d.len() bytes; after SetClipboardData it belongs to Windows. */ unsafe { let h = GlobalAlloc(2, d.len()); if h.is_null() { return; } let p = GlobalLock(h); if p.is_null() { return; } std::ptr::copy_nonoverlapping(d.as_ptr(), p, d.len()); GlobalUnlock(h); SetClipboardData(f, h); } }
+    pub fn set(files: &[PathBuf], cut: bool, pic: Option<&crate::decode::Pic>) -> bool {
+        if !open() { return false; }
+        // SAFETY: the clipboard is open.
+        unsafe { EmptyClipboard(); }
+        // DROPFILES: where the list starts, a point, two switches (the second: wide letters)
+        let mut d = vec![]; for v in [20u32, 0, 0, 0, 1] { d.extend(v.to_le_bytes()); }
+        for f in files { d.extend(super::reg::wide(&f.display().to_string()).iter().flat_map(|c| c.to_le_bytes())); } d.extend([0, 0]); put(15, &d); put(effect(), &(if cut { 2u32 } else { 5 }).to_le_bytes());
+        if let Some(p) = pic { // a bitmap with 24 bits, from below to above
+            let row = (p.w * 3).div_ceil(4) * 4; let mut b = Vec::with_capacity(40 + row * p.h); for v in [40u32, p.w as u32, p.h as u32, 1 | 24 << 16, 0, (row * p.h) as u32, 0, 0, 0, 0] { b.extend(v.to_le_bytes()); }
+            for y in (0..p.h).rev() { let n = b.len(); for c in p.px[y * p.w * 4..(y + 1) * p.w * 4].chunks_exact(4) { b.extend([c[2], c[1], c[0]]); } b.resize(n + row, 0); } put(8, &b);
+        }
+        // SAFETY: it was opened above.
+        unsafe { CloseClipboard(); } true
+    }
+    /// The files on the clipboard, and whether they were cut.
+    pub fn get() -> (Vec<PathBuf>, bool) {
+        if !open() { return (vec![], false); } let (mut v, mut cut) = (vec![], false); let e = effect();
+        // SAFETY: the handles belong to the open clipboard and are only read; sizes are checked.
+        unsafe {
+            let h = GetClipboardData(15); if !h.is_null() { let n = DragQueryFileW(h, u32::MAX, std::ptr::null_mut(), 0); for i in 0..n { let k = DragQueryFileW(h, i, std::ptr::null_mut(), 0) as usize; let mut b = vec![0u16; k + 1]; DragQueryFileW(h, i, b.as_mut_ptr(), k as u32 + 1); v.push(PathBuf::from(String::from_utf16_lossy(&b[..k]))); } }
+            let h = GetClipboardData(e); if !h.is_null() && GlobalSize(h) >= 4 { let p = GlobalLock(h); if !p.is_null() { cut = *p & 2 != 0; GlobalUnlock(h); } }
+            CloseClipboard();
+        }
+        (v, cut)
+    }
+    pub fn clear() { if open() { /* SAFETY: opened above */ unsafe { EmptyClipboard(); CloseClipboard(); } } }
+    /// Ctrl+V: the window library does not report it when only files are on the clipboard.
+    pub fn v_down() -> bool { /* SAFETY: only reads the keyboard */ unsafe { GetAsyncKeyState(0x56) as u16 & 0x8000 != 0 } }
 }
 /// A system font for scripts that the built-in font does not have (Chinese, Japanese, Korean, Thai ...).
 pub fn more_fonts() -> Vec<Vec<u8>> {
