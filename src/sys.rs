@@ -10,7 +10,7 @@ pub fn places() -> Vec<(String, PathBuf)> {
     let mut v = vec![];
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from);
     if let Some(h) = home { for n in ["Pictures", "Desktop", "Downloads"] { let p = h.join(n); if p.is_dir() { v.push((n.to_string(), p)); } } v.push((h.file_name().unwrap_or_default().to_string_lossy().into_owned(), h)); }
-    v.extend(drives().into_iter().map(|p| (p.display().to_string().trim_end_matches('\\').to_string(), p)));
+    v.extend(drives().into_iter().map(|p| (p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string().trim_end_matches('\\').to_string()), p)));
     v
 }
 #[cfg(windows)]
@@ -76,6 +76,8 @@ fn drives() -> Vec<PathBuf> {
     for d in [format!("/media/{u}"), format!("/run/media/{u}"), "/mnt".into()] { if let Ok(r) = std::fs::read_dir(d) { v.extend(r.flatten().map(|e| e.path()).filter(|p| p.is_dir())); } }
     v
 }
+/// A drive or a card, not a folder of the user.
+pub fn is_drive(p: &Path) -> bool { p.parent().is_none() || ["/Volumes", "/media", "/run/media", "/mnt"].iter().any(|d| p.starts_with(d)) }
 /// Shows the file in the file manager.
 pub fn reveal(p: &Path) -> Result<(), String> {
     if cfg!(windows) { #[cfg(windows)] { use std::os::windows::process::CommandExt; return Command::new("explorer").raw_arg(format!("/select,\"{}\"", p.display())).spawn().map(|_| ()).map_err(|e| e.to_string()); } }

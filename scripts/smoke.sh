@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uses the packed app like a person would: opens pictures of every kind, converts, rates, and opens the window.
 set -euo pipefail
-name=$1; cd "$(dirname "$0")/.."; root=$PWD; rm -rf t; mkdir -p shots t; unzip -q tests/pictures.zip -d t/pictures
+name=$1; cd "$(dirname "$0")/.."; root=$PWD; rm -rf t; mkdir -p shots t; if command -v unzip > /dev/null; then unzip -q tests/pictures.zip -d t/pictures; else 7z x -y -ot/pictures tests/pictures.zip > /dev/null; fi
 case $name in
   windows-*) app="$root/work/Pure Photo Viewer/Pure Photo Viewer.exe" ;;
   macos-*)   app="$root/work/dmg/Pure Photo Viewer.app/Contents/MacOS/pure-photo-viewer" ;;

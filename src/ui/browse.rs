@@ -212,7 +212,7 @@ impl App {
             ui.style_mut().spacing.item_spacing.y = 1.0; ui.add_space(6.0);
             if !self.cfg.favs.is_empty() { ui.label(style::bold(t("Favorites")).small()); for f in self.cfg.favs.clone() { self.folder_row(ui, &f, None, 0, ic::STAR); } ui.add_space(8.0); }
             ui.label(style::bold(t("Folders")).small());
-            for (n, p) in self.places.clone() { let drive = p.parent().is_none(); let i = if drive { ic::HARD_DRIVE } else { match n.as_str() { "Pictures" => ic::IMAGES, "Desktop" => ic::DESKTOP, "Downloads" => ic::DOWNLOAD_SIMPLE, _ => ic::HOUSE } }; let n = match n.as_str() { "Pictures" => t("Pictures").to_string(), "Desktop" => t("Desktop").to_string(), "Downloads" => t("Downloads").to_string(), _ => n }; let show_children = drive || !self.dir.as_ref().is_some_and(|d| self.places.iter().any(|q| q.1.parent().is_none() && d.starts_with(&q.1))) || !self.open.contains(&p); self.folder_row(ui, &p, Some(n), 0, i); if !show_children { continue; } }
+            for (n, p) in self.places.clone() { let drive = sys::is_drive(&p); let i = if drive { ic::HARD_DRIVE } else { match n.as_str() { "Pictures" => ic::IMAGES, "Desktop" => ic::DESKTOP, "Downloads" => ic::DOWNLOAD_SIMPLE, _ => ic::HOUSE } }; let n = match n.as_str() { "Pictures" => t("Pictures").to_string(), "Desktop" => t("Desktop").to_string(), "Downloads" => t("Downloads").to_string(), _ => n }; let show_children = drive || !self.dir.as_ref().is_some_and(|d| self.places.iter().any(|q| sys::is_drive(&q.1) && d.starts_with(&q.1))) || !self.open.contains(&p); self.folder_row(ui, &p, Some(n), 0, i); if !show_children { continue; } }
         });
     }
     fn folder_row(&mut self, ui: &mut egui::Ui, p: &Path, name: Option<String>, depth: usize, icon: &str) {

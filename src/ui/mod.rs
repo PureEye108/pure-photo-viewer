@@ -79,7 +79,7 @@ impl App {
         for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
         a.work.later(sys::editors, |a, v| a.editors = v);
         match start {
-            Some(p) if p.is_dir() => a.go(p),
+            Some(p) if p.is_dir() => { let p = std::path::absolute(&p).unwrap_or(p); a.go(p); }
             Some(p) if p.is_file() => { let p = std::path::absolute(&p).unwrap_or(p); a.open_file(p); }
             _ => { let d = a.cfg.last.clone().filter(|d| d.is_dir()).or_else(|| a.places.first().map(|p| p.1.clone())); if let Some(d) = d { a.go(d); } }
         }
