@@ -1,0 +1,28 @@
+# Adds the file for Intel Macs to a release where it is missing. Starts when this file changes, or by hand.
+name: mac-intel
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mac-intel.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+env: { TAG: v1.0.0 }
+jobs:
+  add:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    env: { MACOSX_DEPLOYMENT_TARGET: '12.0', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: v1.0.0 }
+      - run: brew install nasm || true
+      - run: rustup toolchain install stable --profile minimal; rustup default stable; rustup target add x86_64-apple-darwin
+      - run: cargo build --release --locked --target x86_64-apple-darwin
+      - name: Pack with the newest script
+        run: git fetch -q origin main && git checkout FETCH_HEAD -- scripts && scripts/package.sh macos-intel x86_64-apple-darwin
+      - run: scripts/smoke.sh macos-intel
+      - name: Add the file and renew the checksums
+        run: |
+          mkdir r; gh release download "$TAG" -p SHA256SUMS.txt -D r; cp dist/*.dmg r/; cd r
+          grep -v macos-intel SHA256SUMS.txt > s || true; shasum -a 256 *.dmg >> s; sort -k2 s > SHA256SUMS.txt; cat SHA256SUMS.txt
+          gh release upload "$TAG" *.dmg SHA256SUMS.txt --clobber

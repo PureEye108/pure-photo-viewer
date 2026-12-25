@@ -33,6 +33,10 @@ P
     # no Apple certificate: signed only for this computer's own check ("ad hoc")
     codesign --force -s - "work/dmg/Pure Photo Viewer.app"; codesign --verify --strict "work/dmg/Pure Photo Viewer.app"
     cp GUIDE.txt work/dmg/README.txt; ln -s /Applications work/dmg/Applications
-    for t in 1 2 3 4; do hdiutil create -quiet -volname "Pure Photo Viewer" -srcfolder work/dmg -ov -format UDZO "$out/PurePhotoViewer-$ver-$name.dmg" && break; sleep 5; done ;;
+    # the disk image tool is sometimes busy: try again, then try the older way; without a file this step fails
+    d="$out/PurePhotoViewer-$ver-$name.dmg"
+    for t in 1 2 3 4 5 6; do rm -f "$d"; hdiutil create -volname "Pure Photo Viewer" -srcfolder work/dmg -ov -format UDZO "$d" && break; echo "disk image: attempt $t failed"; hdiutil info | grep "/dev/disk" || true; sleep 20; done
+    if [[ ! -s "$d" ]]; then rm -f work/h.dmg "$d"; hdiutil makehybrid -hfs -hfs-volume-name "Pure Photo Viewer" -o work/h.dmg work/dmg; hdiutil convert work/h.dmg -format UDZO -o "$d"; fi
+    [[ -s "$d" ]]; hdiutil verify -quiet "$d" ;;
 esac
 ls -la "$out"
