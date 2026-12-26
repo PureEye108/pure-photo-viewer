@@ -52,7 +52,7 @@ pub struct App {
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
-    fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
+    last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
     /// comparing: one picture zoomed (times) and moved by itself
     alone: HashMap<PathBuf, (f32, egui::Vec2)>, solo: bool,
 }
@@ -88,7 +88,7 @@ impl App {
             tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
-            fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false,
+            last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false,
         };
         if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); }
         for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
@@ -124,7 +124,7 @@ impl App {
     pub fn current(&self) -> Option<PathBuf> { self.at(self.cur).map(|f| f.path.clone()) }
 
     pub fn refilter(&mut self) {
-        let keep = self.focus_on.clone().or_else(|| self.current());
+        let keep = self.focus_on.clone().or_else(|| self.current()).or_else(|| self.last_seen.take()); let seen = keep.clone();
         let old = self.cur;
         let f = &self.filter; let q = f.text.to_lowercase();
         let ok = |x: &File| (q.is_empty() || q.split_whitespace().all(|w| x.name.to_lowercase().contains(w) || x.info.as_ref().is_some_and(|i| i.model.to_lowercase().contains(w) || i.lens.to_lowercase().contains(w))))
@@ -136,7 +136,7 @@ impl App {
         v.sort_by(|a, b| { let (a, b) = (&x[*a], &x[*b]); let n = natural(&a.name, &b.name); let o = match s { Sort::Name => n, Sort::Taken => a.when().cmp(&b.when()).then(n), Sort::Changed => a.date.cmp(&b.date).then(n), Sort::Size => a.size.cmp(&b.size).then(n), Sort::Kind => a.ext.cmp(&b.ext).then(n), Sort::Stars => a.stars().cmp(&b.stars()).then(n), Sort::Pixels => { let q = |f: &File| f.info.as_ref().map(|i| i.w * i.h).unwrap_or(0); q(a).cmp(&q(b)).then(n) } Sort::Own => { let q = |f: &File| self.own.get(&f.name).copied().unwrap_or(usize::MAX); q(a).cmp(&q(b)).then(n) } Sort::Mixed => mixed(&a.name, self.seed).cmp(&mixed(&b.name, self.seed)) }; if d { o.reverse() } else { o } });
         self.shown = v; self.stale = false; self.last_sort = Instant::now();
         self.cur = keep.and_then(|p| self.shown.iter().position(|i| self.files[*i].path == p)).unwrap_or(old).min(self.shown.len().saturating_sub(1));
-        if self.shown.is_empty() { self.cur = 0; }
+        if self.shown.is_empty() { self.cur = 0; self.last_seen = seen; } else if self.sel.is_empty() { if let Some(p) = self.current() { self.sel.insert(p); } }
         let vis: HashSet<&PathBuf> = self.shown.iter().map(|i| &self.files[*i].path).collect();
         self.sel.retain(|p| vis.contains(p));
     }

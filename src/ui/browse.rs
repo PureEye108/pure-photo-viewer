@@ -180,7 +180,7 @@ impl App {
                 if tool(ui, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), false) { self.dlg = Some(Dialog::Sheet(self.targets())); }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let e = ui.add(egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
+                let e = style::field(ui, egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
                 if e.changed() { self.refilter(); }
                 if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::F)) { e.request_focus(); }
             });
@@ -217,6 +217,7 @@ impl App {
             egui::ComboBox::from_id_salt("kind").width(70.0).selected_text([t("All files"), "RAW", "JPEG", t("Others")][f.kind as usize]).show_ui(ui, |ui| for (i, n) in [t("All files"), "RAW", "JPEG", t("Others")].into_iter().enumerate() { ui.selectable_value(&mut f.kind, i as u8, n); });
             let f = &mut self.filter; let who = [t("Bird, animal or person"), t("Birds"), t("Animals"), t("People")]; let how = [t("Off"), t("In focus"), t("In focus or a little soft"), t("Not in focus"), t("Nothing recognized")];
             let show = match f.sharp { 0 => format!("{} {}", ic::CROSSHAIR, t("Focus")), 4 => format!("{} {}", ic::CROSSHAIR, how[4]), n if f.who == 0 => format!("{} {}", ic::CROSSHAIR, how[n as usize]), n => format!("{} {}: {}", ic::CROSSHAIR, who[f.who as usize], how[n as usize]) };
+            if ui.available_size_before_wrap().x < 130.0 { ui.end_row(); }
             egui::ComboBox::from_id_salt("sharp").width(70.0).height(460.0).selected_text(show).show_ui(ui, |ui| {
                 ui.label(style::bold(t("Only pictures where the subject is")).small()); for n in [0u8, 1, 2, 3, 4] { ui.selectable_value(&mut f.sharp, n, how[n as usize]); }
                 ui.separator(); ui.label(style::bold(t("Subject")).small()); for (i, n) in who.iter().enumerate() { if ui.selectable_label(f.who == i as u8, *n).clicked() { f.who = i as u8; if f.sharp == 0 || f.sharp == 4 { f.sharp = 1; } } }
