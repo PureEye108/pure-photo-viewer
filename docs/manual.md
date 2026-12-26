@@ -132,7 +132,7 @@ The menu *Create* has contact sheet, picture strip, PDF, moving GIF, TIFF with p
 
 1. *Which card?* Memory cards are found by themselves. You can also choose any folder. A camera on a cable is shown only when it appears as a drive; a card reader always works.
 2. *What is copied?* RAW, JPEG, videos, or any mix of them. The numbers show how many there are.
-3. *Where to?* Choose the folder, write the name of the trip if you like, and choose the order of the folders, for example *Year ▸ Month ▸ Bird name – Trip name*. An example below shows the result. A folder that already has the English, Vietnamese or Latin name of the bird is used again.
+3. *Where to?* Choose the folder, write the name of the trip if you like, and choose the order of the folders, for example *Year ▸ Month ▸ Bird name – Trip name*. An example below shows the result. A folder that already has the English, Vietnamese or Latin name of the bird is used again (in the order *Bird name* also folders like "Duck - Indian Spot-billed Duck").
 4. *Check the names first* or *Just import*. When the names are checked, the app looks at the photos on the card (only a few of every burst) and shows one line for every kind of bird or animal. The doubtful ones come first: click the right name, or *Another name*. Then press *Import*. The names can also be written as keywords into the copies.
 
 Photos that were copied before to the same place are skipped. Nothing on the card is changed or deleted. Look at the copies before you format the card.
