@@ -13,6 +13,8 @@ cd t; n=$(ls pictures | wc -l); "$app" --check pictures > check.txt; cat check.t
 "$app" --convert out --size 800 --format jpg pictures | tee conv.txt; [[ $(ls out | wc -l) == "$n" ]]
 for f in png webp tif bmp gif pdf; do "$app" --convert "out-$f" --size 300 --format $f pictures > /dev/null; [[ $(ls out-$f | wc -l) == "$n" ]]; echo "$f ok"; done
 "$app" --rate 4 out/*.jpg > rate.txt; [[ $(grep -c ": 4" rate.txt) == "$n" ]]; echo "stars ok"
+"$app" --birds VN pictures > birds.txt || { echo "THE BIRD NAMES DO NOT WORK"; exit 1; }; [[ $(wc -l < birds.txt) -ge 1 ]]; echo "bird names ok"
+"$app" --get-animals | tee animals.txt; grep -q "animal names ok: true" animals.txt; "$app" --birds VN pictures/photo.heic
 export PPV_TEST=1; lg="$root/t/data/log.txt"; rm -f "$lg"
 ready() { cat "$lg" 2>/dev/null || true; grep -q "window ready" "$lg" || { echo "THE WINDOW DID NOT OPEN"; exit 1; }; echo "window ok"; }
 if [[ $name == linux-* ]]; then xvfb-run -a -s "-screen 0 1400x860x24" bash -c 'openbox & "$0" pictures & p=$!; sleep 9; import -window root "'"$root/shots/$name-1.png"'"; for k in Return i 5 Right Right Escape c Escape s; do xdotool key $k; sleep 1.2; done; import -window root "'"$root/shots/$name-2.png"'"; kill -0 $p; r=$?; kill $p; exit $r' "$app"; ready; exit 0; fi

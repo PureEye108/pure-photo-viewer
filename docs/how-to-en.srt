@@ -63,41 +63,41 @@ First you check the names. When the program is not sure, it shows its best guess
 Then everything is copied. Nothing on the card is changed or deleted.
 
 17
-00:02:40,048 --> 00:02:50,051
-In any folder, press N for the name of a bird or an animal. Click a name, and it is saved with the photo. The name files are two extra downloads.
+00:02:40,048 --> 00:02:51,890
+In any folder, press N for the name of a bird or an animal. Click a name, and it is saved with the photo. Birds are included. For other animals, one click gets the names.
 
 18
-00:02:50,252 --> 00:02:59,857
+00:02:52,091 --> 00:03:01,696
 Press U to see groups: the same person, the same bird, other animals, or similar shots.
 
 19
-00:03:00,057 --> 00:03:08,907
+00:03:01,896 --> 00:03:10,746
 Press G to add your own keywords. Later you find the photo again with the search box.
 
 20
-00:03:09,107 --> 00:03:17,827
+00:03:10,946 --> 00:03:19,666
 Group copy takes everything that belongs to a photo: the RAW, the JPEG, the edited versions, the stars and the keywords.
 
 21
-00:03:18,027 --> 00:03:25,454
+00:03:19,866 --> 00:03:27,293
 Choose the folder. At the end you see which files were copied, and where.
 
 22
-00:03:25,667 --> 00:03:34,605
+00:03:27,506 --> 00:03:36,444
 Change the size or the format of many pictures at once, or give them all new names.
 
 23
-00:03:34,805 --> 00:03:42,638
+00:03:36,644 --> 00:03:44,477
 Press S for a slide show, with your own music if you like.
 
 24
-00:03:42,844 --> 00:03:52,697
+00:03:44,683 --> 00:03:54,536
 Is the text too small? Click the two letters at the top right and choose a larger size.
 
 25
-00:03:52,897 --> 00:04:00,270
+00:03:54,736 --> 00:04:02,109
 The wheel has the language and all settings. The F1 key shows all shortcuts.
 
 26
-00:04:00,469 --> 00:04:06,740
+00:04:02,308 --> 00:04:08,579
 Download it for Windows, Mac and Linux from GitHub. Enjoy your photos.

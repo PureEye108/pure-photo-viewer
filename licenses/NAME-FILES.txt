@@ -9,4 +9,5 @@ animal-names.ppv
   8-bit ONNX file by Tom Harteveld. Numbers of the species: TreeOfLife-200M. Counts and English names: iNaturalist. Vietnamese names: Wikidata (CC0).
   How it is made: https://github.com/PureEye108/pure-photo-viewer/tree/main/make/animals
 
+bird-names.ppv comes with every download of the program; animal-names.ppv is downloaded by the program when the user asks for it.
 Both files are separate from the program Pure Photo Viewer (MIT licence), which reads them when they are there.

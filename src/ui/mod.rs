@@ -550,7 +550,7 @@ impl eframe::App for App {
         if want != self.asked_fullscreen { self.asked_fullscreen = want; ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(want)); }
         match self.mode { Mode::Browse => { self.browse(ctx); self.arrange(ctx); } Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx) }
         self.dialogs(ctx); /* settings are kept every few seconds, not only when the app is closed */ let id = egui::Id::new("kept"); let now = ctx.input(|i| i.time); if self.cfg.asked && now - ctx.data(|d| d.get_temp::<f64>(id)).unwrap_or(-9.0) > 2.0 { ctx.data_mut(|d| d.insert_temp(id, now)); self.save_cfg(); if self.saved.is_empty() { ctx.request_repaint(); } }
-        self.ask_card(ctx); self.toasts(ctx);
+        self.ask_card(ctx); self.fetching(ctx); self.toasts(ctx);
         // prepare neighbours, so that the next picture is there at once
         let (keep, full) = self.keep_list();
         self.views.finish(&keep, &full, &self.work);
@@ -565,7 +565,7 @@ impl eframe::App for App {
         self.shown_frames += 1; if self.shown_frames == 5 && std::env::var_os("PPV_TEST").is_some() { store::log("window ready"); }
         if self.shown_frames < 6 { ctx.request_repaint(); }
     }
-    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) { self.save_cfg(); }
+    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) { self.save_cfg(); if crate::fetch::busy() { crate::fetch::stop(); std::thread::sleep(std::time::Duration::from_millis(450)); } }
 }
 impl App {
     fn keep_list(&mut self) -> (Vec<PathBuf>, Vec<PathBuf>) {

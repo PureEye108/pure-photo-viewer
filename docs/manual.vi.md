@@ -91,7 +91,7 @@ Mọi việc được tính ngay trên máy của bạn. Điểm lấy nét đư
 
 **Tên loài chim hoặc thú.** Nhấn **N**. Ứng dụng nhìn con vật và đưa ra các tên có khả năng nhất kèm phần trăm. Nhấp vào tên đúng (hoặc nhấn 1 đến 4): tên được ghi thành từ khóa để sau này tìm lại. Nếu không có tên đúng, viết một phần tên vào ô bên dưới. Chọn quốc gia một lần; ứng dụng còn dựa vào tháng chụp ảnh. *Ảnh của loài này* mở eBird để so sánh. *Google Lens* sao chép hình con chim và mở Google: chỉ khi đó mới có dữ liệu rời khỏi máy bạn.
 
-Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Với khoảng 58.000 loài khác, tên đầu tiên đúng ở 7 trên 10 ảnh thử khó; côn trùng là khó nhất. Nếu ứng dụng nhầm thú thành chim, nhấn *Loài khác*. Cần tải thêm hai tệp: [bird-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/bird-names.ppv) (56 MB) và [animal-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/animal-names.ppv) (365 MB). Trên Windows, đặt cạnh phần mềm. Trên Mac và Linux, nhấn N, chọn *Mở thư mục để đặt hai tệp này*, rồi đặt vào đó.
+Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Với khoảng 58.000 loài khác, tên đầu tiên đúng ở 7 trên 10 ảnh thử khó; côn trùng là khó nhất. Nếu ứng dụng nhầm thú thành chim, nhấn *Loài khác*. Tên chim có sẵn. Với thú và loài khác, bấm *Tải về* (365 MB) trong cửa sổ tên loài, trong *Nhóm ảnh, Thú và loài khác*, trong cửa sổ nhập ảnh hoặc trong cài đặt. Trong lúc tải, bạn cứ dùng phần mềm, có thể dừng và tải tiếp sau. Tải xong thì dùng được khi không có mạng.
 
 ![Tên loài chim](img/vi-name.jpg)
 

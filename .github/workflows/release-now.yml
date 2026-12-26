@@ -10,14 +10,14 @@ on:
   workflow_dispatch:
 permissions: { contents: write, actions: read }
 concurrency: { group: release-now, cancel-in-progress: false }
-env: { TAG: v1.4.2, GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+env: { TAG: v1.5.0, GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
 jobs:
   release:
     runs-on: ubuntu-latest
     outputs: { missing: '${{ steps.look.outputs.missing }}' }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: v1.4.2 }
+        with: { ref: v1.5.0 }
       - name: Publish what the tagged build has made
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then echo "the release is there already"; exit 0; fi
@@ -49,7 +49,7 @@ jobs:
     env: { MACOSX_DEPLOYMENT_TARGET: '12.0' }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: v1.4.2 }
+        with: { ref: v1.5.0 }
       - run: brew install nasm || true
       - run: rustup toolchain install stable --profile minimal; rustup default stable; rustup target add aarch64-apple-darwin
       - run: cargo test --release --locked --target aarch64-apple-darwin

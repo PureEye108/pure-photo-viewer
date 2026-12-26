@@ -1,6 +1,6 @@
 //! Groups: the same person, the same kind of bird, shots of the same moment. And the window that tells the name of a bird.
 use super::{dialogs::Dialog, more::More, style::{self, ic}, App, Mode};
-use crate::{decode, focus, know::{self, Names, Face, Name, Seen}, lang::{self, t}, meta, store, sys};
+use crate::{decode, fetch, focus, know::{self, Names, Face, Name, Seen}, lang::{self, t}, meta, store, sys};
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontId, Key, Rect, RichText, Sense, Stroke, StrokeKind, TextureHandle};
 use std::{collections::{BTreeMap, HashMap, HashSet}, path::{Path, PathBuf}, sync::Arc, time::Instant};
 
@@ -25,7 +25,6 @@ fn wild(tab: u8) -> bool { tab == 1 || tab == 3 }
 fn have(tab: u8) -> bool { !wild(tab) || (know::have_birds() && (tab == 1 || know::have_animals())) }
 /// Was this picture looked at with everything that is there now?
 fn done(s: &Seen) -> bool { s.bird || s.full || !know::have_animals() }
-const MORE_NAMES: &str = "https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/";
 
 pub(super) fn month(t: i64) -> usize { if t == 0 { 0 } else { meta::date_parts(t)[1] as usize } }
 /// The name in the language of the app first.
@@ -255,6 +254,8 @@ impl App {
             let id = egui::Id::new(("bird", &d.p, d.want)); let tx: Option<TextureHandle> = c.data(|x| x.get_temp(id)); let tx = tx.or_else(|| { let s = decode::open_bytes(d.pic.as_ref()?, "jpg", 0, false).ok()?; let x = super::view::texture(&c, &s.pic, super::view::smooth()); c.data_mut(|m| m.insert_temp(id, x.clone())); Some(x) }).or_else(|| self.thumb(&d.p));
             ui.vertical(|ui| { ui.set_width(250.0); let (r, _) = ui.allocate_exact_size(vec2(250.0, 250.0), Sense::hover()); ui.painter().rect_filled(r, 10.0, ui.visuals().extreme_bg_color); if let Some(x) = tx { let s = x.size_vec2(); let k = (250.0 / s.x).min(250.0 / s.y); ui.painter().add(egui::epaint::RectShape::filled(Rect::from_center_size(r.center(), s * k), 10.0, Color32::WHITE).with_texture(x.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)))); }
                 ui.add(egui::Label::new(RichText::new(d.p.file_name().unwrap_or_default().to_string_lossy()).small().weak()).truncate()); if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui);
+                if fetch::state() == fetch::State::Ready && matches!(&d.seen, Some(Ok(s)) if !s.bird && !s.full) { d.asked = false; d.seen = None; d.pic = None; }
+                if !know::have_animals() { ui.add_space(6.0); ui.label(RichText::new(format!("{} {}", ic::PAW_PRINT, t("Names of other animals"))).small()); get_names(ui, &fetch::ANIMALS, 236.0); }
                 if know::have_animals() { let was = d.want; let now = if d.want > 0 { d.want } else { match &d.seen { Some(Ok(s)) if s.bird => 1, Some(Ok(s)) if s.animal => 2, _ => 0 } }; ui.horizontal(|ui| { for (k, c, n) in [(1u8, ic::BIRD, t("Bird")), (2, ic::PAW_PRINT, t("Other animal"))] { if ui.add_enabled(d.seen.is_some(), egui::Button::new(format!("{c} {n}")).selected(now == k)).on_hover_text(t("Wrong? Say what it is and the picture is looked at again")).clicked() && now != k { d.want = k; } } }); if d.want != was { d.asked = false; d.seen = None; d.pic = None; } } });
             ui.vertical(|ui| { ui.set_width(ui.available_width());
                 match (&d.seen, &b) {
@@ -280,13 +281,29 @@ impl App {
         ui.add_space(6.0); ui.horizontal(|ui| { if ui.add(egui::Button::new(t("Close")).min_size(vec2(90.0, 34.0))).clicked() { *keep = false; } if let Some(o) = d.old { let n = b.as_ref().map(|b| names(&b.name(o, &country)).0).unwrap_or_default(); if ui.button(format!("{} {}: {n}", ic::X, t("Take the name away"))).clicked() { let drop = b.as_ref().map(|b| { let n = b.name(o, &country); let u = names(&n).0; vec![n.en, n.vi, n.sci, u] }).unwrap_or_default(); for p in &d.files { self.groups.my_birds.remove(p); self.work.store.set_bird(p, None); } let v = d.files.clone(); self.change_words(&v, &[], &drop); self.groups.stale = true; *keep = false; } } });
         if let Some(i) = pick { let v = d.files.clone(); self.name_birds(&v, i, true); *keep = false; }
     }
+    /// A download that ended is told; while it runs and no window shows it, a small box in the corner does.
+    pub(super) fn fetching(&mut self, ctx: &egui::Context) {
+        match fetch::news() { Some(fetch::State::Ready) => { self.groups.stale = true; self.groups.birds.clear(); self.say(t("The names of other animals are ready.")); } Some(fetch::State::Failed(e)) if self.dlg.is_none() && !(self.groups.on && self.cfg.group_tab == 3) => self.fail(e), _ => {} }
+        if !fetch::busy() { return; } ctx.request_repaint_after(std::time::Duration::from_millis(300)); if self.dlg.is_some() || self.mode != Mode::Browse || (self.groups.on && self.cfg.group_tab == 3) { return; }
+        egui::Area::new(egui::Id::new("fetch")).anchor(egui::Align2::RIGHT_BOTTOM, [-16.0, if self.busy.is_some() { -150.0 } else { -48.0 }]).order(egui::Order::Foreground).show(ctx, |ui| egui::Frame::popup(ui.style()).show(ui, |ui| { ui.set_width(280.0); ui.label(style::bold(t("Names of other animals"))); get_names(ui, &fetch::ANIMALS, 280.0); }));
+    }
 }
 /// What is known about the bird in a file, or a first look at it.
 pub(super) fn look_at(s: &store::Store, p: &Path, k: &str, want: u8) -> Result<(Seen, Vec<u8>), String> { if want == 0 { if let (Some(x), Some(j)) = (s.bird(k).filter(done), s.bird_pic(k)) { return Ok((x, j)); } } let b = know::names().ok_or_else(|| t("The names could not be loaded.").to_string())?; let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| b.look(p, want))).unwrap_or_else(|_| Err("error".into()))?; s.put_bird(k, &r.0, &r.1); Ok(r) }
-pub(super) fn no_file(ui: &mut egui::Ui) {
-    ui.label(style::bold(t("The names are two extra files.")).size(16.0)); ui.add(egui::Label::new(t("Get them once and put them into the folder of the app. After that they work without the internet.")).wrap()); ui.add_space(6.0);
-    for (f, n, size, have) in [(know::BIRD_FILE, t("Names of birds"), "56 MB", know::have_birds()), (know::ANIMAL_FILE, t("Names of other animals"), "365 MB", know::have_animals())] {
-        if have { ui.label(format!("{}  {n}", ic::CHECK_CIRCLE)); } else if ui.add(egui::Button::new(format!("{}  {n}  ({size})", ic::DOWNLOAD_SIMPLE)).min_size(vec2(280.0, 36.0))).on_hover_text(format!("{f}\n{MORE_NAMES}{f}")).clicked() { let _ = sys::open(format!("{MORE_NAMES}{f}").as_ref()); }
+/// The button that gets the names inside the app, with its progress. `item` is what is missing.
+pub(super) fn get_names(ui: &mut egui::Ui, item: &'static fetch::Item, wide: f32) {
+    let mb = (item.size as f32 / 1e6).round(); let left = |ui: &mut egui::Ui, s: f32, text: String| { ui.add(egui::ProgressBar::new(s).desired_width(wide).desired_height(20.0).text(text)); };
+    match fetch::state() {
+        fetch::State::Loading(s) => { left(ui, s, format!("{:.0} / {:.0} MB", s * mb, mb)); if ui.button(format!("{}  {}", ic::PAUSE, t("Stop"))).on_hover_text(t("What is here already stays. The next time it goes on from there.")).clicked() { fetch::stop(); } ui.ctx().request_repaint_after(std::time::Duration::from_millis(250)); }
+        fetch::State::Checking => { left(ui, 1.0, t("Checking the file ...").into()); ui.ctx().request_repaint_after(std::time::Duration::from_millis(250)); }
+        s => {
+            if let fetch::State::Failed(e) = &s { ui.add(egui::Label::new(RichText::new(e).color(Color32::from_rgb(235, 100, 100))).wrap()); }
+            if ui.add(egui::Button::new(format!("{}  {}  ({mb:.0} MB)", ic::DOWNLOAD_SIMPLE, t(if matches!(s, fetch::State::Failed(_)) { "Try again" } else { "Download" }))).min_size(vec2(wide.min(230.0), 36.0))).clicked() { fetch::start(item); }
+        }
     }
-    let d = know::names_dir(); if ui.add(egui::Button::new(format!("{}  {}", ic::FOLDER_OPEN, t("Open the folder for these files"))).min_size(vec2(280.0, 36.0))).on_hover_text(d.display().to_string()).clicked() { let _ = std::fs::create_dir_all(&d); let _ = sys::open(d.as_os_str()); }
+}
+/// Shown where names are wanted and their file is not here yet.
+pub(super) fn no_file(ui: &mut egui::Ui) {
+    let (item, head) = if know::have_birds() { (&fetch::ANIMALS, t("Names of other animals")) } else { (&fetch::BIRDS, t("Names of birds")) };
+    ui.label(style::bold(head).size(18.0)); if know::have_birds() { ui.add(egui::Label::new(t("About 58,000 mammals, reptiles, frogs, fish and insects.")).wrap()); } ui.add(egui::Label::new(RichText::new(t("One download, then it works without the internet. You can go on working meanwhile.")).weak()).wrap()); ui.add_space(8.0); get_names(ui, item, 300.0);
 }

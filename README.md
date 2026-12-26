@@ -12,7 +12,7 @@
 - **Full screen like FastStone**: move the mouse to an edge for pictures, tools, information or controls. Hold the mouse button to see real size.
 - **Compare** 2 to 4 photos with the same zoom and place.
 - **Is it sharp?** Shows where the camera focused, recognizes the bird, animal or person, and tells if it is in focus. A filter shows only those that are.
-- **Name of the bird or animal** (N): the most likely names in English, Vietnamese and Latin, saved as keywords. Needs one or two extra files, see below.
+- **Name of the bird or animal** (N): the most likely names in English, Vietnamese and Latin, saved as keywords. Birds are included. The names of about 58,000 other animals are one click in the app.
 - **Groups** (U): the same person, the same bird, other animals, shots of the same moment.
 - **Import from camera**: RAW, JPEG or videos into folders by year, month, bird name and trip, with a look at the names first.
 - **Group copy**: a photo with its RAW, JPEG, edited versions, stars and keywords.
@@ -38,7 +38,7 @@ Take the file for your computer from the [download page](https://github.com/Pure
 - **Mac**: open the dmg and drag the app to Applications. The first time, right-click the app and choose *Open*. If the Mac refuses: System Settings, Privacy & Security, *Open Anyway*.
 - **Linux**: make the AppImage executable and start it, or unpack the tar.gz.
 
-**Names of birds and animals** are two extra downloads, because they are large: [bird-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/bird-names.ppv) (56 MB) and [animal-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/animal-names.ppv) (365 MB, mammals, reptiles, frogs, fish, insects). On Windows put them beside the program. On Mac and Linux press N in the program, then *Open the folder for these files*, and put them there. The names are good guesses, not proof: check rare ones yourself.
+**Names of other animals**: press N on a photo, or open *Groups, Other animals*, and click *Download* (365 MB). The app gets the file and puts it in the right place. After that it works without the internet. All names are good guesses, not proof: check rare ones yourself.
 
 Put an empty folder named `data` beside the program and it keeps its settings there (portable).
 

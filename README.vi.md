@@ -12,7 +12,7 @@
 - **Toàn màn hình kiểu FastStone**: đưa chuột sát mép để hiện ảnh, công cụ, thông tin hoặc thanh điều khiển. Giữ nút chuột để xem cỡ thật.
 - **So sánh** 2 đến 4 ảnh, cùng mức phóng và cùng vị trí.
 - **Ảnh có nét không?** Cho biết máy ảnh lấy nét ở đâu, nhận ra chim, thú hoặc người và cho biết có nét không. Có bộ lọc chỉ hiện những ảnh nét.
-- **Tên loài chim, loài thú** (N): những tên gần đúng nhất bằng tiếng Việt, tiếng Anh và tiếng Latin, lưu thành từ khóa. Cần thêm một hoặc hai tệp, xem bên dưới.
+- **Tên loài chim, loài thú** (N): những tên gần đúng nhất bằng tiếng Việt, tiếng Anh và tiếng Latin, lưu thành từ khóa. Tên chim có sẵn. Tên của khoảng 58.000 loài khác chỉ cần bấm một nút trong phần mềm.
 - **Xem theo nhóm** (U): cùng một người, cùng loài chim, loài thú khác, các ảnh chụp cùng lúc.
 - **Nhập ảnh từ máy ảnh**: chép RAW, JPEG hoặc video vào thư mục theo năm, tháng, tên chim và chuyến đi, được xem lại tên trước.
 - **Chép cả nhóm**: một ảnh cùng tệp RAW, JPEG, bản đã sửa, số sao và từ khóa.
@@ -38,7 +38,7 @@ Tải đúng tệp cho máy của bạn ở [trang tải về](https://github.co
 - **Mac**: mở tệp dmg, kéo phần mềm vào Applications. Lần đầu: bấm chuột phải, chọn *Open*. Nếu máy từ chối: System Settings, Privacy & Security, *Open Anyway*.
 - **Linux**: cho phép chạy tệp AppImage rồi mở, hoặc giải nén tệp tar.gz.
 
-**Tên loài chim và loài thú** là hai tệp tải riêng vì khá lớn: [bird-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/bird-names.ppv) (56 MB) và [animal-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/animal-names.ppv) (365 MB: thú, bò sát, ếch nhái, cá, côn trùng). Trên Windows, đặt hai tệp cạnh phần mềm. Trên Mac và Linux, nhấn N trong phần mềm, chọn *Mở thư mục để đặt hai tệp này*, rồi đặt vào đó. Tên chỉ là gợi ý, không phải bằng chứng: loài hiếm bạn hãy tự kiểm tra.
+**Tên thú và loài khác**: nhấn N ở một ảnh, hoặc mở *Nhóm ảnh, Thú và loài khác*, rồi bấm *Tải về* (365 MB). Phần mềm tự tải và đặt đúng chỗ. Sau đó dùng được khi không có mạng. Mọi tên chỉ là gợi ý, không phải bằng chứng: loài hiếm bạn hãy tự kiểm tra.
 
 Đổi sang tiếng Việt: bấm bánh răng ở góc trên bên phải, chọn *Tiếng Việt*.
 

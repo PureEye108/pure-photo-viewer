@@ -129,7 +129,8 @@ impl App {
                 e.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, live, on, n)); if e.clicked() && live { check = k; }
             });
             if can { o.check = check; } else { ui.label(RichText::new(t("A file with names is missing.")).weak()); }
-            if check { ui.horizontal(|ui| { if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui); }); }
+            if check { ui.horizontal(|ui| { if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui); });
+                if !know::have_animals() { ui.horizontal(|ui| { ui.label(RichText::new(t("Birds are named now. For other animals:")).weak()); super::groups::get_names(ui, &crate::fetch::ANIMALS, 200.0); }); } }
             let o = &mut self.cfg.import;
             egui::CollapsingHeader::new(t("More options")).show(ui, |ui| {
                 ui.horizontal(|ui| { ui.label(t("New name")); ui.add(egui::TextEdit::singleline(&mut o.name).desired_width(220.0)).on_hover_text("{name} {nnn} {date} {time} {year} {month} {day} {camera} {bird} {trip}"); ui.label(t("Number from")); ui.add(egui::DragValue::new(&mut o.start)); });

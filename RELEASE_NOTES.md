@@ -1,10 +1,15 @@
-New in 1.4 (first public version since 1.0):
+New in 1.5:
+
+- **Names of birds are included.** No extra file any more.
+- **Names of other animals with one click**: the *Download* button is in the name window (N), in *Groups*, in the import window and in the settings. You can go on working meanwhile, stop, and continue later.
+
+New in 1.4:
 
 - **Group copy** (Ctrl+Shift+K): copies a photo with its RAW, JPEG, edited versions, stars, keywords and edit settings, and lists every file and where it went.
 - **Larger letters and icons**: the Aa button at the top right, up to 180 %, also Ctrl + and Ctrl −. The first start asks for the language and this size.
 - **Import from camera**, in the main menu: choose the card, RAW, JPEG or videos, a trip name and the order of the folders (year / month / bird name - trip). Check the names of the birds before copying, or just import.
-- **Names of other animals**: about 58,000 kinds of mammals, reptiles, frogs, fish and insects, also in the groups. Needs the file `animal-names.ppv`.
-- **Name of the bird** (N): shows the most likely names in English, Vietnamese and Latin, for your country and the month of the photo. One click writes the name as a keyword. Needs the file `bird-names.ppv` beside the program.
+- **Names of other animals**: about 58,000 kinds of mammals, reptiles, frogs, fish and insects, also in the groups.
+- **Name of the bird** (N): shows the most likely names in English, Vietnamese and Latin, for your country and the month of the photo. One click writes the name as a keyword.
 - **Groups** (U): people by face, birds by kind, and shots of the same moment. Write a person's name once and the app finds him or her in other folders. *Show the sharpest* finds the best shot of a burst.
 - Everything runs on your computer. Nothing is sent.
 
