@@ -66,6 +66,16 @@ PHÍM QUAN TRỌNG NHẤT
   Ctrl+1 đến 5     chỉ hiện ảnh số sao này     Esc         hiện lại tất cả
   F6               bố cục kế tiếp              Shift+O     điểm nét hoặc vùng nét
   Ctrl+Enter       một ảnh trong cửa sổ        G           viết từ khóa (tag)
+  N                tên loài chim               U           nhóm: người, chim, ảnh giống
 
   Khi xem toàn màn hình, đưa chuột sát mép:
   trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.
+
+NHÓM ẢNH (phím U)
+  Người:           nhấp vào khuôn mặt, viết tên một lần. Sau đó phần mềm tìm ra
+                   người này ở cả các thư mục khác.
+  Chim:            mỗi thẻ là một loài. "Tên khác" để sửa tên.
+  Ảnh giống nhau:  mỗi thẻ là một loạt chụp. "Hiện ảnh nét nhất" tìm ảnh nét nhất.
+  Tên chim cần tệp bird-names.ppv nằm cùng thư mục với phần mềm.
+  Tên chỉ là gợi ý: chim non và chim choắt nhỏ hay bị nhầm.
+  Mọi thứ đều ở trên máy này.
