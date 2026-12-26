@@ -7,7 +7,7 @@ use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 pub enum More {
     Welcome, About, Import(Box<Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
     /// keywords of these files, and what is being typed
-    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople,
+    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople, AllNames(Vec<(u16, Vec<PathBuf>)>),
 }
 #[derive(Default)]
 pub struct Card { from: Option<PathBuf>, cards: Vec<PathBuf>, asked: bool, files: Vec<PathBuf>, counted: Option<(PathBuf, bool)>, counting: bool, first: crate::meta::Info }
@@ -144,6 +144,7 @@ impl App {
                 if step != 0 { let a = self.cfg.around; self.cfg.around = false; self.step(step); self.cfg.around = a; if let Some(p) = self.current() { *v = vec![p]; } }
             }
             More::Bird(d) => self.bird_window(ui, d, &mut keep),
+            More::AllNames(l) => { title(ui, t("Write all names as keywords")); let n: usize = l.iter().map(|x| x.1.len()).sum(); ui.label(style::bold(format!("{n} {}", t("pictures")))); ui.add(egui::Label::new(t("The names go into the files (JPEG) or into a small .xmp file beside them (RAW). Some names can be wrong. Pictures under Not sure get no name.")).wrap()); if buttons(ui, t("Write"), true, &mut keep) { self.write_names(std::mem::take(l)); } }
             More::ForgetPeople => { title(ui, t("Forget all faces and names?")); ui.add(egui::Label::new(RichText::new(t("No photo is changed. Keywords that were written stay.")).weak()).wrap()); if buttons(ui, t("Forget"), true, &mut keep) { self.work.store.forget_people(); self.groups = Default::default(); self.say(t("Done")); } }
             More::Reset => {
                 title(ui, t("All settings as at the first start?")); ui.add(egui::Label::new(RichText::new(t("Favorites, programs and your own presets stay. No photo is changed.")).weak()).wrap());

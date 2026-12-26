@@ -58,9 +58,12 @@ impl Job {
     }
     fn by_bird(&self) -> Vec<Group> {
         let Some(b) = know::birds() else { return vec![] }; let mut by: HashMap<u16, Vec<(PathBuf, f32)>> = HashMap::new(); let (mut maybe, mut none) = (vec![], vec![]);
+        // shots of the same few seconds in one folder: one weak picture gets the name of its neighbours
+        let mut line: Vec<(&PathBuf, i64, &Arc<Seen>)> = self.files.iter().filter(|f| f.2 != 0).filter_map(|f| Some((&f.0, f.2, self.birds.get(&f.0)?.as_ref().filter(|s| s.bird)?))).collect(); line.sort_by(|a, b| (a.0.parent(), a.1).cmp(&(b.0.parent(), b.1)));
+        let mut help: HashMap<&PathBuf, Arc<Seen>> = HashMap::new(); let mut a = 0; while a < line.len() { let mut z = a + 1; while z < line.len() && z - a < 60 && line[z].0.parent() == line[a].0.parent() && line[z].1 - line[z - 1].1 <= 6 { z += 1; } if z - a > 1 { let v: Vec<&Seen> = line[a..z].iter().map(|x| x.2.as_ref()).collect(); let s = Arc::new(Birds::agree(&v)); for x in &line[a..z] { help.insert(x.0, s.clone()); } } a = z; }
         for (p, _, time, _) in &self.files {
             if let Some(i) = self.my_birds.get(p) { by.entry(*i).or_default().push((p.clone(), 2.0)); continue; } let Some(s) = self.birds.get(p) else { continue };
-            let Some(s) = s.as_ref().filter(|s| s.bird) else { none.push(p.clone()); continue }; match b.rank(s, &self.country, month(*time)).first() { Some((i, k)) if *k >= SURE => by.entry(*i).or_default().push((p.clone(), *k)), _ => maybe.push(p.clone()) }
+            let Some(s) = s.as_ref().filter(|s| s.bird) else { none.push(p.clone()); continue }; let l = b.rank(s, &self.country, month(*time)); let l = match help.get(p) { Some(h) if l.first().is_none_or(|x| x.1 < 0.9) => { let q = b.rank(h, &self.country, month(*time)); if q.first().is_some_and(|x| x.1 >= SURE) { q } else { l } } _ => l }; match l.first() { Some((i, k)) if *k >= SURE => by.entry(*i).or_default().push((p.clone(), *k)), _ => maybe.push(p.clone()) }
         }
         let mut out: Vec<Group> = by.into_iter().map(|(i, l)| { let (title, sub) = names(&b.name(i, &self.country)); let big = |p: &PathBuf| self.birds.get(p).and_then(|s| s.as_ref()).map(|s| (s.at.w * s.at.h).sqrt().min(0.4)).unwrap_or(0.0); let cover = l.iter().max_by(|a, b| (a.1.min(1.0) * big(&a.0)).total_cmp(&(b.1.min(1.0) * big(&b.0)))).map(|x| (x.0.clone(), 0)); let named = l.iter().all(|x| x.1 > 1.0); Group { key: format!("b{i}"), title, sub, files: l.into_iter().map(|x| x.0).collect(), cover, bird: Some(i), named, ..Default::default() } }).collect();
         out.sort_by(|a, b| b.files.len().cmp(&a.files.len()).then(a.title.cmp(&b.title)));
@@ -82,7 +85,7 @@ impl Job {
 }
 
 impl App {
-    pub fn country(&self) -> String { self.cfg.country.clone().unwrap_or_else(|| { let r = lang::region(); if r.is_empty() && lang::is_vi() { "VN".into() } else { r } }) }
+    pub fn country(&self) -> String { self.cfg.country.clone().unwrap_or_else(lang::region) }
     /// Are the cards on the screen (not the files of one group)?
     pub fn cards(&self) -> bool { self.mode == Mode::Browse && self.groups.on && self.groups.open.is_none() }
     pub fn toggle_groups(&mut self) {
@@ -108,7 +111,7 @@ impl App {
             return;
         }
         if self.groups.loading { return; }
-        let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2); let many = if tab == 2 { cores.clamp(2, 8) } else { (cores / 3).clamp(1, 6) };
+        let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2); let many = if tab == 2 { cores.clamp(2, 8) } else { (cores * 2 / 3).clamp(1, 12) };
         while self.groups.busy.len() < many {
             let g = &self.groups; let Some(f) = self.files.iter().find(|f| !g.busy.contains(&f.path) && match tab { 0 => !g.faces.contains_key(&f.path), 1 => !g.birds.contains_key(&f.path) && !g.my_birds.contains_key(&f.path), _ => !g.looks.contains_key(&f.path) }) else { break };
             let (p, q, k) = (f.path.clone(), f.path.clone(), f.key()); let s = self.work.store.clone(); self.groups.busy.insert(p.clone());
@@ -122,7 +125,7 @@ impl App {
         // the times of the pictures arrive a little later
         let left = self.missing(); let infos = self.files.iter().all(|f| f.info.is_some()); let wait = if left == 0 && infos { 60 } else { 1500 };
         if self.groups.stale && !self.groups.making && self.groups.made.is_none_or(|m| m.elapsed().as_millis() > wait) {
-            let g = &mut self.groups; g.stale = !infos; g.making = true; let me = g.known_for; let j = Job { tab, files: self.files.iter().map(|f| (f.path.clone(), f.name.clone(), f.info.as_ref().map(|i| i.taken).unwrap_or(0), f.stars())).collect(), birds: g.birds.clone(), faces: g.faces.clone(), looks: g.looks.clone(), my_birds: g.my_birds.clone(), mine: g.mine.clone(), country: self.cfg.country.clone().unwrap_or_else(|| { let r = lang::region(); if r.is_empty() && lang::is_vi() { "VN".into() } else { r } }), how: self.cfg.shots_how as usize, once: self.cfg.once };
+            let g = &mut self.groups; g.stale = !infos; g.making = true; let me = g.known_for; let j = Job { tab, files: self.files.iter().map(|f| (f.path.clone(), f.name.clone(), f.info.as_ref().map(|i| i.taken).unwrap_or(0), f.stars())).collect(), birds: g.birds.clone(), faces: g.faces.clone(), looks: g.looks.clone(), my_birds: g.my_birds.clone(), mine: g.mine.clone(), country: self.cfg.country.clone().unwrap_or_else(lang::region), how: self.cfg.shots_how as usize, once: self.cfg.once };
             self.work.later(move || j.make(), move |a, l| { let g = &mut a.groups; g.making = false; g.made = Some(Instant::now()); if g.known_for != me { return; }
                 // while pictures are still being looked at the cards stay in their places, so that nobody clicks a wrong one
                 let mut l = l; if a.missing() > 0 { let o = &a.groups.list; let old: HashMap<&str, usize> = o.iter().enumerate().map(|(i, x)| (x.key.as_str(), i)).collect(); let face: HashMap<&(PathBuf, usize), usize> = o.iter().enumerate().filter(|x| !x.1.rest).flat_map(|(i, x)| x.faces.iter().map(move |f| (f, i))).collect(); l.sort_by_cached_key(|x| (x.rest, old.get(x.key.as_str()).copied().or_else(|| x.faces.iter().filter_map(|f| face.get(f)).min().copied()).unwrap_or(usize::MAX))); } let g = &mut a.groups; g.list = l; if let Some(o) = &g.open { match g.list.iter().find(|x| x.key == o.key).cloned() { Some(n) => { if n.files != o.files { a.filter.group = Some(Arc::new(n.files.iter().cloned().collect())); a.stale = true; } a.groups.open = Some(n); } None => {} } } });
@@ -140,7 +143,7 @@ impl App {
     pub fn group_cards(&mut self, ui: &mut egui::Ui) {
         egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| { ui.set_width(ui.available_width()); self.group_head(ui); });
         let tab = self.cfg.group_tab; if tab == 1 && !know::have_birds() { ui.add_space(40.0); ui.vertical_centered(|ui| no_file(ui)); return; }
-        if self.groups.list.is_empty() || self.groups.known_for != Some((self.list_id, self.files.len(), tab)) { let r = ui.available_rect_before_wrap(); ui.painter().text(r.center(), Align2::CENTER_CENTER, if self.files.is_empty() && !self.loading { t("No pictures in this folder.") } else { t("Looking at the pictures ...") }, FontId::proportional(17.0), style::soft(ui)); return; }
+        if self.groups.list.is_empty() { let r = ui.available_rect_before_wrap(); ui.painter().text(r.center(), Align2::CENTER_CENTER, if self.files.is_empty() && !self.loading { t("No pictures in this folder.") } else { t("Looking at the pictures ...") }, FontId::proportional(17.0), style::soft(ui)); return; }
         let list = std::mem::take(&mut self.groups.list); let side = self.cfg.thumb.clamp(130.0, 300.0); let pad = 12.0; let w = ui.available_width() - 16.0; let cols = (((w - pad) / (side + pad)).floor() as usize).max(1); let cw = (w - pad) / cols as f32 - pad; let ph = if tab == 2 { cw * 0.7 } else { cw }; let rh = ph + 58.0 + pad; let mut open = None; let mut need = vec![]; let v = ui.visuals().clone();
         egui::ScrollArea::vertical().auto_shrink(false).id_salt(("cards", tab, &self.dir)).show_viewport(ui, |ui, vp| {
             ui.set_height(list.len().div_ceil(cols) as f32 * rh + pad); ui.set_width(w); let o = ui.min_rect().min; let (a, b) = ((vp.top() / rh).floor().max(0.0) as usize * cols, ((vp.bottom() / rh).ceil() as usize * cols).min(list.len()));
@@ -164,18 +167,20 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             for (i, (c, n)) in [(ic::USERS, t("People")), (ic::BIRD, t("Birds")), (ic::IMAGES, t("Similar shots"))].into_iter().enumerate() { let on = self.cfg.group_tab == i as u8; let b = egui::Button::new(style::bold(format!("{c}  {n}")).size(15.5).color(if on { Color32::WHITE } else { ui.visuals().text_color() })).min_size(vec2(0.0, 34.0)); if ui.add(if on { b.fill(style::accent(ui)) } else { b }).clicked() { self.cfg.group_tab = i as u8; } }
             ui.separator();
-            match self.cfg.group_tab { 0 => { ui.checkbox(&mut self.cfg.once, t("Also faces seen only once")); } 1 => { self.country_box(ui); if self.groups.list.iter().any(|g| g.bird.is_some()) && ui.button(format!("{} {}", ic::HASH, t("Write all names as keywords"))).clicked() { write = true; } } _ => { let l = [t("One burst"), t("Same scene"), t("Loose")]; for (i, n) in l.into_iter().enumerate() { ui.selectable_value(&mut self.cfg.shots_how, i as u8, n); } } }
+            match self.cfg.group_tab { 0 => { ui.checkbox(&mut self.cfg.once, t("Also faces seen only once")); } 1 => self.country_box(ui), _ => { let l = [t("One burst"), t("Same scene"), t("Loose")]; for (i, n) in l.into_iter().enumerate() { ui.selectable_value(&mut self.cfg.shots_how, i as u8, n); } } }
             deep = ui.checkbox(&mut self.cfg.deep, t("Show pictures from subfolders too")).changed();
             if ui.button(format!("{} {}", ic::X, t("Close the groups"))).on_hover_text("U, Esc").clicked() { close = true; }
+            // last, so that the other buttons never change their place
+            if self.cfg.group_tab == 1 && self.groups.list.iter().any(|g| g.bird.is_some()) { ui.separator(); if ui.button(format!("{} {}", ic::HASH, t("Write all names as keywords"))).clicked() { write = true; } }
         });
         let (all, left) = (self.files.len(), self.missing()); if left > 0 && all > 0 && !(self.cfg.group_tab == 1 && !know::have_birds()) { ui.horizontal(|ui| { ui.add(egui::ProgressBar::new((all - left) as f32 / all as f32).desired_width(260.0).desired_height(8.0)); ui.label(RichText::new(format!("{} {} / {all}", t("Looking at the pictures ..."), all - left)).small()); }); }
         else if self.cfg.group_tab == 0 { ui.label(RichText::new(t("Click a face and write the name once. The app then finds this person in other folders too. Names stay on this computer.")).small().weak()); }
         if old.0 != self.cfg.group_tab { self.groups.list.clear(); self.groups.made = None; } if old != (self.cfg.group_tab, self.cfg.shots_how, self.cfg.country.clone(), self.cfg.once) { self.groups.stale = true; self.groups.made = None; }
-        if deep { self.refresh(); } if close { self.toggle_groups(); } if write { self.write_names(self.groups.list.iter().filter_map(|g| Some((g.bird?, g.files.clone()))).collect()); }
+        if deep { self.refresh(); } if close { self.toggle_groups(); } if write { self.dlg = Some(Dialog::More(More::AllNames(self.groups.list.iter().filter_map(|g| Some((g.bird?, g.files.clone()))).collect()))); }
     }
-    fn country_box(&mut self, ui: &mut egui::Ui) {
+    pub fn country_box(&mut self, ui: &mut egui::Ui) {
         let Some(b) = know::birds() else { return }; let now = self.country(); let n = b.countries().find(|c| c.0 == now).map(|c| c.1.to_string()).unwrap_or_else(|| t("Whole world").into());
-        egui::ComboBox::from_id_salt("country").width(130.0).height(420.0).selected_text(format!("{} {n}", ic::GLOBE)).show_ui(ui, |ui| { let mut l: Vec<(&str, &str)> = b.countries().collect(); l.sort_by_key(|c| (c.0 != lang::region(), c.1)); if ui.selectable_label(now.is_empty(), t("Whole world")).clicked() { self.cfg.country = Some(String::new()); } for (c, n) in l { if ui.selectable_label(now == c, n).clicked() { self.cfg.country = Some(c.into()); } } }).response.on_hover_text(t("Birds that live in this country in the month of the photo are preferred"));
+        egui::ComboBox::from_id_salt("country").width(130.0).height(420.0).selected_text(if self.cfg.country.is_none() { RichText::new(format!("{} {n}?", ic::GLOBE)).color(ui.visuals().warn_fg_color) } else { RichText::new(format!("{} {n}", ic::GLOBE)) }).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| { let id = egui::Id::new("country-find"); let mut q: String = ui.data(|d| d.get_temp(id)).unwrap_or_default(); ui.add(egui::TextEdit::singleline(&mut q).hint_text(t("Find a country")).desired_width(170.0)); let f = know::plain(&q); ui.data_mut(|d| d.insert_temp(id, q)); let was = self.cfg.country.clone(); let mut l: Vec<(&str, &str)> = b.countries().collect(); l.sort_by_key(|c| (c.0 != lang::region(), c.1)); if ui.selectable_label(now.is_empty(), t("Whole world")).clicked() { self.cfg.country = Some(String::new()); } for (c, n) in l { if know::plain(n).contains(&f) && ui.selectable_label(now == c, n).clicked() { self.cfg.country = Some(c.into()); } } if self.cfg.country != was { ui.data_mut(|d| d.insert_temp(id, String::new())); ui.close(); } }).response.on_hover_text(t("Birds that live in this country in the month of the photo are preferred"));
     }
 
     // ---------- one group ----------
@@ -232,7 +237,7 @@ impl App {
     }
     fn bird_words(&self, b: &Birds, id: u16) -> Vec<String> { let n = b.name(id, &self.country()); let w = self.cfg.bird_words; let mut v = vec![]; if w & 2 != 0 && !n.vi.is_empty() { let mut c = n.vi.chars(); v.push(c.next().unwrap().to_uppercase().collect::<String>() + c.as_str()); } if w & 1 != 0 || (v.is_empty() && w & 4 == 0) { v.push(n.en); } if w & 4 != 0 { v.push(n.sci); } v }
     /// Writes the names of groups as keywords, without saying that every single one was checked.
-    fn write_names(&mut self, l: Vec<(u16, Vec<PathBuf>)>) { let Some(b) = know::birds() else { return }; let mut n = 0; for (i, v) in &l { let w = self.bird_words(&b, *i); self.change_words(v, &w, &[]); n += v.len(); } self.say(format!("{}: {}", t("Names written as keywords"), count_text(n))); }
+    pub fn write_names(&mut self, l: Vec<(u16, Vec<PathBuf>)>) { let Some(b) = know::birds() else { return }; let mut n = 0; for (i, v) in &l { let w = self.bird_words(&b, *i); self.change_words(v, &w, &[]); n += v.len(); } self.say(format!("{}: {}", t("Names written as keywords"), count_text(n))); }
 
     pub fn bird_window(&mut self, ui: &mut egui::Ui, d: &mut Ask, keep: &mut bool) {
         super::dialogs::title(ui, t("Name of the bird")); if !know::have_birds() { no_file(ui); ui.add_space(8.0); if ui.button(t("Close")).clicked() { *keep = false; } return; }
@@ -242,7 +247,7 @@ impl App {
             // the bird that was looked at
             let id = egui::Id::new(("bird", &d.p)); let tx: Option<TextureHandle> = c.data(|x| x.get_temp(id)); let tx = tx.or_else(|| { let s = decode::open_bytes(d.pic.as_ref()?, "jpg", 0, false).ok()?; let x = super::view::texture(&c, &s.pic, super::view::smooth()); c.data_mut(|m| m.insert_temp(id, x.clone())); Some(x) }).or_else(|| self.thumb(&d.p));
             ui.vertical(|ui| { ui.set_width(250.0); let (r, _) = ui.allocate_exact_size(vec2(250.0, 250.0), Sense::hover()); ui.painter().rect_filled(r, 10.0, ui.visuals().extreme_bg_color); if let Some(x) = tx { let s = x.size_vec2(); let k = (250.0 / s.x).min(250.0 / s.y); ui.painter().add(egui::epaint::RectShape::filled(Rect::from_center_size(r.center(), s * k), 10.0, Color32::WHITE).with_texture(x.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)))); }
-                ui.add(egui::Label::new(RichText::new(d.p.file_name().unwrap_or_default().to_string_lossy()).small().weak()).truncate()); self.country_box(ui); });
+                ui.add(egui::Label::new(RichText::new(d.p.file_name().unwrap_or_default().to_string_lossy()).small().weak()).truncate()); if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui); });
             ui.vertical(|ui| { ui.set_width(ui.available_width());
                 match (&d.seen, &b) {
                     (None, _) => { ui.add_space(90.0); ui.horizontal(|ui| { ui.spinner(); ui.label(t("Looking at the bird ...")); }); } (Some(Err(e)), _) => { ui.label(RichText::new(e).color(Color32::from_rgb(235, 100, 100))); }

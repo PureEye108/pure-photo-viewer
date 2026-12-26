@@ -8,7 +8,8 @@ pub type Net = Arc<TypedRunnableModel>;
 pub fn load(d: &[u8], shape: [usize; 4]) -> Option<Net> {
     let make = || -> TractResult<Net> {
         let o = tract_onnx::onnx(); let mut p = o.proto_model_for_read(&mut std::io::Cursor::new(d))?;
-        if let Some(g) = &mut p.graph { for t in &mut g.initializer { if t.data_type == T::Float16 as i32 { t.raw_data = t.raw_data.chunks_exact(2).flat_map(|b| half(u16::from_le_bytes([b[0], b[1]])).to_le_bytes()).collect(); t.data_type = T::Float as i32; } } }
+        // the sizes noted in the file are for one input size only
+        if let Some(g) = &mut p.graph { g.value_info.clear(); for o in &mut g.output { o.r#type = None; } for t in &mut g.initializer { if t.data_type == T::Float16 as i32 { t.raw_data = t.raw_data.chunks_exact(2).flat_map(|b| half(u16::from_le_bytes([b[0], b[1]])).to_le_bytes()).collect(); t.data_type = T::Float as i32; } } }
         o.model_for_proto_model(&p)?.with_input_fact(0, f32::fact(shape).into())?.into_optimized()?.into_runnable()
     };
     match std::panic::catch_unwind(make) { Ok(Ok(m)) => Some(m), Ok(Err(e)) => { crate::store::log(&format!("network: {e:#}")); None } Err(_) => None }
@@ -81,6 +82,11 @@ impl Birds {
         let l = self.country(country); let mut v: Vec<(u16, f32)> = s.best.iter().map(|(i, z)| (*i, z + HELP * self.share(l, *i, month))).collect(); v.sort_by(|a, b| b.1.total_cmp(&a.1));
         let Some(top) = v.first().map(|x| x.1) else { return v }; let sum: f32 = v.iter().map(|x| (x.1 - top).exp()).sum(); for x in &mut v { x.1 = (x.1 - top).exp() / sum; } v
     }
+    /// Several shots of the same moment help each other: the middle of their results.
+    pub fn agree(v: &[&Seen]) -> Seen {
+        let mut m: HashMap<u16, (f32, usize)> = HashMap::new(); let low: f32 = v.iter().filter_map(|s| s.best.last()).map(|x| x.1).fold(-12.0, f32::min); for s in v { for (i, z) in &s.best { let e = m.entry(*i).or_default(); e.0 += z; e.1 += 1; } }
+        let n = v.len().max(1) as f32; let mut best: Vec<(u16, f32)> = m.into_iter().map(|(i, (z, k))| (i, (z + (n - k as f32) * low) / n)).collect(); best.sort_by(|a, b| b.1.total_cmp(&a.1)); Seen { bird: true, at: Part::default(), best }
+    }
     fn classify(&self, c: &Pic) -> Option<Vec<(u16, f32)>> {
         const N: usize = 224; let c = c.resized_with(N, N, fast_image_resize::FilterType::Box); let mut d = vec![0f32; 2 * 3 * N * N];
         for y in 0..N { for x in 0..N { let q = &c.px[(y * N + x) * 4..]; for k in 0..3 { let v = (q[k] as f32 / 255.0 - [0.485, 0.456, 0.406][k]) / [0.229, 0.224, 0.225][k]; d[(k * N + y) * N + x] = v; d[((3 + k) * N + y) * N + N - 1 - x] = v; } } }
@@ -90,9 +96,12 @@ impl Birds {
     }
     /// Looks at the main bird of a file. Also returns a small picture of it.
     pub fn look(&self, p: &Path) -> Result<(Seen, Vec<u8>), String> {
-        let af = focus::read(p).spots.first().copied(); let pic = decode::open(p, 0, false)?.pic; let s = subject::main(&pic, af); let s = s.filter(|s| s.kind == Kind::Bird).or_else(|| subject::small_bird(&pic, af)).or(s);
+        // half the size is enough to find the bird, and much faster
+        let af = focus::read(p).spots.first().copied(); let mut pic = decode::open(p, 4000, false)?.pic; let q = af.and_then(|a| subject::quick_bird(&pic, a)); let s = q.or_else(|| { let s = subject::main(&pic, af); s.filter(|s| s.kind == Kind::Bird).or_else(|| subject::small_bird(&pic, af)).or(s) });
         // no bird: the place where the camera focused, or the middle
         let part = |s: subject::Subject| Part { x: s.x - s.w / 2.0, y: s.y - s.h / 2.0, w: s.w, h: s.h }; let (bird, at) = match s { Some(s) => (s.kind == Kind::Bird, part(s)), None => { let (x, y) = af.map(|s| (s.x, s.y)).unwrap_or((0.5, 0.5)); let w = if af.is_some() { 0.25 } else { 0.6 }; (false, Part { x: (x - w / 2.0).max(0.0), y: (y - w / 2.0).max(0.0), w, h: w }) } };
+        // a small bird is cut out of the full picture
+        if (at.w * pic.w as f32).max(at.h * pic.h as f32) < 230.0 && pic.w.max(pic.h) > 3000 { if let Ok(f) = decode::open(p, 0, false) { if f.pic.w > pic.w { pic = f.pic; } } }
         let best = self.classify(&square(&pic, at, 1.12)).ok_or("the network failed")?; Ok((Seen { bird, at, best }, small(&pic, at, 1.3, 320)))
     }
 }

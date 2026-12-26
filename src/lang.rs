@@ -17,8 +17,21 @@ pub fn t(s: &'static str) -> &'static str {
 }
 pub fn set(n: usize) { NOW.store(n.min(NAMES.len() - 1), Relaxed); }
 pub fn is_vi() -> bool { NOW.load(Relaxed) == 1 }
-/// The country of this computer: "VN" from "vi-VN". Vietnam when only the language is Vietnamese.
-pub fn region() -> String { static R: OnceLock<String> = OnceLock::new(); R.get_or_init(|| sys_lang().split(['-', '_', '.']).skip(1).find(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase())).unwrap_or_default().to_string()).clone() }
+/// The country of this computer. The language setting often says "US" everywhere, so the clock has to fit too: Vietnam for its own time, or nothing.
+pub fn region() -> String {
+    static R: OnceLock<String> = OnceLock::new();
+    R.get_or_init(|| { use chrono::Offset; let h = chrono::Local::now().offset().fix().local_minus_utc() as f32 / 3600.0; let r = home().or_else(|| sys_lang().split(['-', '_', '.']).skip(1).find(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase())).map(str::to_string)).unwrap_or_default(); if (r == "US" && h > -4.0) || (r == "GB" && !(0.0..=1.0).contains(&h)) { if h == 7.0 { "VN".into() } else { String::new() } } else { r } }).clone()
+}
+/// The country that is chosen in the settings of Windows.
+#[cfg(windows)]
+fn home() -> Option<String> {
+    #[link(name = "kernel32")] extern "system" { fn GetUserDefaultGeoName(p: *mut u16, n: i32) -> i32; }
+    let mut b = [0u16; 16];
+    // SAFETY: the buffer has the size that is passed.
+    let n = unsafe { GetUserDefaultGeoName(b.as_mut_ptr(), 16) }; let s = String::from_utf16_lossy(&b[..(n.max(1) - 1) as usize]); (s.len() == 2 && s.chars().all(|c| c.is_ascii_uppercase())).then_some(s)
+}
+#[cfg(not(windows))]
+fn home() -> Option<String> { None }
 /// The language of this computer, if the app knows it.
 pub fn system() -> usize {
     let l = sys_lang().to_lowercase();
