@@ -75,13 +75,6 @@ pub fn icon_sized(ui: &mut Ui, i: &str, hint: &str, on: bool, size: f32) -> Resp
     a.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
     if hint.is_empty() { a } else { a.on_hover_text(hint) }
 }
-/// A text field. On some Windows computers a mouse click alone did not start writing, so the focus is asked for again until it stays.
-pub fn field(ui: &mut Ui, f: egui::TextEdit) -> Response {
-    let r = ui.add(f); let k = egui::Id::new("field-wanted"); let now = ui.input(|i| i.time);
-    if r.clicked() || r.is_pointer_button_down_on() { ui.data_mut(|d| d.insert_temp(k, (r.id, now))); }
-    if let Some((id, t)) = ui.data(|d| d.get_temp::<(egui::Id, f64)>(k)) { if id == r.id { if now - t < 0.4 { if !r.has_focus() { r.request_focus(); } ui.ctx().request_repaint(); } else { ui.data_mut(|d| d.remove::<(egui::Id, f64)>(k)); } } }
-    r
-}
 /// A label in a column of fixed width.
 pub fn cell(ui: &mut Ui, w: f32, l: egui::Label) { ui.allocate_ui_with_layout(vec2(w, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| { ui.set_width(w); ui.add(l); }); }
 /// Main button of a window.

@@ -180,7 +180,7 @@ impl App {
                 if tool(ui, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), false) { self.dlg = Some(Dialog::Sheet(self.targets())); }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let e = style::field(ui, egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
+                let e = ui.add(egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
                 if e.changed() { self.refilter(); }
                 if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::F)) { e.request_focus(); }
             });
