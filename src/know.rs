@@ -53,6 +53,8 @@ fn birds() -> Option<Arc<Birds>> {
     static B: Mutex<Option<Arc<Birds>>> = Mutex::new(None);
     let mut b = B.lock().unwrap_or_else(|e| e.into_inner()); if b.is_none() { *b = places(BIRD_FILE).into_iter().find(|p| p.is_file()).and_then(|p| match Birds::read(&p) { Some(b) => Some(Arc::new(b)), None => { crate::store::log(&format!("{}: not a good bird file", p.display())); None } }); } b.clone()
 }
+/// Where the user puts the files with names: beside the program on Windows, else in the app's own folder, because the program itself cannot be written to there.
+pub fn names_dir() -> PathBuf { if cfg!(windows) { if let Some(d) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())) { return d; } } crate::store::data_dir() }
 pub fn have_birds() -> bool { places(BIRD_FILE).iter().any(|p| p.is_file()) }
 pub fn have_animals() -> bool { places(ANIMAL_FILE).iter().any(|p| p.is_file()) }
 /// Counts how much one bird is expected: natural logarithm of its share of all birds seen.

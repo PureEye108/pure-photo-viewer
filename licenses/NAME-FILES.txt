@@ -1,0 +1,12 @@
+bird-names.ppv
+  This file is under the GNU General Public License, version 3 (GPL-3.0.txt), because it holds the OSEA network by Sun Jiao,
+  https://github.com/sun-jiao/osea. Changes: the numbers of the network are stored with 16 bits; names and counts by country and month were added.
+  How it is made, with the full source: https://github.com/PureEye108/pure-photo-viewer/tree/main/make/birds
+  Counts by country and month: GBIF, https://www.gbif.org. Vietnamese names: Wikidata, Wikipedia (CC BY-SA 4.0) and GBIF.
+
+animal-names.ppv
+  BioCLIP 2 by the Imageomics Institute, MIT licence, https://huggingface.co/imageomics/bioclip-2 (DOI 10.57967/hf/5765);
+  8-bit ONNX file by Tom Harteveld. Numbers of the species: TreeOfLife-200M. Counts and English names: iNaturalist. Vietnamese names: Wikidata (CC0).
+  How it is made: https://github.com/PureEye108/pure-photo-viewer/tree/main/make/animals
+
+Both files are separate from the program Pure Photo Viewer (MIT licence), which reads them when they are there.

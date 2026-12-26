@@ -598,8 +598,6 @@ Written as keywords:|Ghi thành từ khóa:|Écrit en mots-clés :|Escrito como 
 The same name for all selected pictures|Cùng tên cho mọi ảnh đang chọn|Le même nom pour toutes les images choisies|El mismo nombre para todas las fotos elegidas|Derselbe Name für alle gewählten Bilder
 Take the name away|Bỏ tên này|Enlever le nom|Quitar el nombre|Namen entfernen
 A file with names is missing.|Thiếu tệp tên loài.|Un fichier de noms manque.|Falta un archivo de nombres.|Eine Datei mit Namen fehlt.
-belongs in the same folder as the program.|phải nằm cùng thư mục với chương trình.|doit être dans le même dossier que le programme.|debe estar en la misma carpeta que el programa.|gehört in denselben Ordner wie das Programm.
-Get the file|Lấy tệp|Obtenir le fichier|Obtener el archivo|Datei holen
 Forget all faces and names?|Quên tất cả khuôn mặt và tên?|Oublier tous les visages et noms ?|¿Olvidar todas las caras y nombres?|Alle Gesichter und Namen vergessen?
 Forget all faces and names|Quên tất cả khuôn mặt và tên|Oublier tous les visages et noms|Olvidar todas las caras y nombres|Alle Gesichter und Namen vergessen
 No photo is changed. Keywords that were written stay.|Không ảnh nào bị thay đổi. Từ khóa đã ghi vẫn còn.|Aucune photo n'est modifiée. Les mots-clés écrits restent.|No se cambia ninguna foto. Las palabras clave escritas se quedan.|Kein Foto wird geändert. Geschriebene Stichwörter bleiben.
@@ -682,3 +680,8 @@ Do you want to import the photos?|Bạn có muốn nhập ảnh không?|Voulez-v
 Only look at the card|Chỉ xem thẻ|Seulement regarder la carte|Solo mirar la tarjeta|Karte nur ansehen
 Not now|Để sau|Pas maintenant|Ahora no|Nicht jetzt
 Ask to import when a memory card is put in|Hỏi nhập ảnh khi cắm thẻ nhớ|Proposer l'import quand une carte est insérée|Preguntar si importar al insertar una tarjeta|Beim Einstecken einer Speicherkarte nach dem Import fragen
+The names are two extra files.|Tên loài nằm trong hai tệp riêng.|Les noms sont dans deux fichiers à part.|Los nombres están en dos archivos aparte.|Die Namen sind zwei zusätzliche Dateien.
+Get them once and put them into the folder of the app. After that they work without the internet.|Chỉ cần tải một lần và đặt vào thư mục của phần mềm. Sau đó dùng được khi không có mạng.|Téléchargez-les une fois et mettez-les dans le dossier de l'application. Ensuite tout marche sans internet.|Descárguelos una vez y póngalos en la carpeta de la aplicación. Después funcionan sin internet.|Einmal laden und in den Ordner der App legen. Danach geht es ohne Internet.
+Names of birds|Tên chim|Noms des oiseaux|Nombres de aves|Vogelnamen
+Names of other animals|Tên thú và loài khác|Noms des autres animaux|Nombres de otros animales|Namen anderer Tiere
+Open the folder for these files|Mở thư mục để đặt hai tệp này|Ouvrir le dossier pour ces fichiers|Abrir la carpeta para estos archivos|Ordner für diese Dateien öffnen

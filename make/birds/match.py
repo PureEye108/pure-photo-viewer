@@ -1,6 +1,6 @@
 import json,sqlite3,collections,re
 G=json.load(open('/tmp/bird/c/cm.json'));S=json.load(open('/tmp/bird/c/spp.json'));K=json.load(open('/tmp/bird/c/gkeys.json'))
-N=json.load(open('/mnt/user-data/uploads/source/names.json'))
+N=json.load(open('names.json'))
 D='/tmp/bird/pp/u/preen/birdid/data/bird_reference.sqlite';c=sqlite3.connect(D)
 M={r[0]:r[1:] for r in c.execute('select model_class_id,english_name,scientific_name,ebird_code from BirdCountInfo where model_class_id is not null')}
 T=collections.Counter()

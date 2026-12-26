@@ -25,7 +25,7 @@ fn wild(tab: u8) -> bool { tab == 1 || tab == 3 }
 fn have(tab: u8) -> bool { !wild(tab) || (know::have_birds() && (tab == 1 || know::have_animals())) }
 /// Was this picture looked at with everything that is there now?
 fn done(s: &Seen) -> bool { s.bird || s.full || !know::have_animals() }
-const MORE_BIRDS: &str = "https://github.com/PureEye108/pure-photo-viewer/releases";
+const MORE_NAMES: &str = "https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/";
 
 pub(super) fn month(t: i64) -> usize { if t == 0 { 0 } else { meta::date_parts(t)[1] as usize } }
 /// The name in the language of the app first.
@@ -283,4 +283,10 @@ impl App {
 }
 /// What is known about the bird in a file, or a first look at it.
 pub(super) fn look_at(s: &store::Store, p: &Path, k: &str, want: u8) -> Result<(Seen, Vec<u8>), String> { if want == 0 { if let (Some(x), Some(j)) = (s.bird(k).filter(done), s.bird_pic(k)) { return Ok((x, j)); } } let b = know::names().ok_or_else(|| t("The names could not be loaded.").to_string())?; let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| b.look(p, want))).unwrap_or_else(|_| Err("error".into()))?; s.put_bird(k, &r.0, &r.1); Ok(r) }
-fn no_file(ui: &mut egui::Ui) { ui.label(style::bold(t("A file with names is missing.")).size(16.0)); ui.add(egui::Label::new(format!("{} {}", if know::have_birds() { know::ANIMAL_FILE } else { know::BIRD_FILE }, t("belongs in the same folder as the program."))).wrap()); if ui.button(format!("{} {}", ic::GITHUB_LOGO, t("Get the file"))).on_hover_text(MORE_BIRDS).clicked() { let _ = sys::open(MORE_BIRDS.as_ref()); } }
+pub(super) fn no_file(ui: &mut egui::Ui) {
+    ui.label(style::bold(t("The names are two extra files.")).size(16.0)); ui.add(egui::Label::new(t("Get them once and put them into the folder of the app. After that they work without the internet.")).wrap()); ui.add_space(6.0);
+    for (f, n, size, have) in [(know::BIRD_FILE, t("Names of birds"), "56 MB", know::have_birds()), (know::ANIMAL_FILE, t("Names of other animals"), "365 MB", know::have_animals())] {
+        if have { ui.label(format!("{}  {n}", ic::CHECK_CIRCLE)); } else if ui.add(egui::Button::new(format!("{}  {n}  ({size})", ic::DOWNLOAD_SIMPLE)).min_size(vec2(280.0, 36.0))).on_hover_text(format!("{f}\n{MORE_NAMES}{f}")).clicked() { let _ = sys::open(format!("{MORE_NAMES}{f}").as_ref()); }
+    }
+    let d = know::names_dir(); if ui.add(egui::Button::new(format!("{}  {}", ic::FOLDER_OPEN, t("Open the folder for these files"))).min_size(vec2(280.0, 36.0))).on_hover_text(d.display().to_string()).clicked() { let _ = std::fs::create_dir_all(&d); let _ = sys::open(d.as_os_str()); }
+}

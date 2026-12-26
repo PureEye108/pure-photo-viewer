@@ -1,4 +1,4 @@
-New in 1.4:
+New in 1.4 (first public version since 1.0):
 
 - **Group copy** (Ctrl+Shift+K): copies a photo with its RAW, JPEG, edited versions, stars, keywords and edit settings, and lists every file and where it went.
 - **Larger letters and icons**: the Aa button at the top right, up to 180 %, also Ctrl + and Ctrl −. The first start asks for the language and this size.
