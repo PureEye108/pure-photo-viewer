@@ -14,9 +14,13 @@ Pure Photo Viewer itself is under the MIT licence. It was written new in Rust. N
 | [SQLite](https://sqlite.org) | saved thumbnails | public domain |
 | [rodio](https://github.com/RustAudio/rodio), [Symphonia](https://github.com/pdeljanov/Symphonia) and others | music in the slide show | MIT, Apache-2.0, MPL-2.0 |
 | [YOLOX-s](https://github.com/Megvii-BaseDetection/YOLOX) by Megvii (`assets/subjects.onnx`, stored with 16 bits), trained on the COCO pictures | finding birds, animals and people | Apache-2.0 |
+| [YuNet](https://huggingface.co/opencv/face_detection_yunet) (`assets/faces.onnx`, stored with 16 bits) | finding faces | MIT |
+| [SFace](https://huggingface.co/opencv/face_recognition_sface) (`assets/people.onnx`, stored with 16 bits) | telling people apart | Apache-2.0 |
 | [tract](https://github.com/sonos/tract) | runs that network | MIT or Apache-2.0 |
 | [Phosphor Icons](https://phosphoricons.com) | icons | MIT |
 | [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | font | SIL OFL 1.1 |
+
+**The separate file `bird-names.ppv`** is not a part of the program and has its own terms: the network is [OSEA](https://github.com/sun-jiao/osea) by Sun Jiao (GPL-3.0, trained on the DongNiao DIB-10K pictures), stored with 16 bits. Where and when birds are seen was counted from the open records of [GBIF](https://www.gbif.org) (bird records by country and month). Vietnamese names come from Wikidata, Wikipedia and GBIF.
 
 The complete list with exact versions is in `Cargo.lock`. You can rebuild the app with another version of LibRaw: replace `vendor/LibRaw` and run `cargo build --release`.
 

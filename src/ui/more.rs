@@ -7,7 +7,7 @@ use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 pub enum More {
     Welcome, About, Import(Box<Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
     /// keywords of these files, and what is being typed
-    Words(Vec<PathBuf>, String),
+    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople,
 }
 #[derive(Default)]
 pub struct Card { from: Option<PathBuf>, cards: Vec<PathBuf>, asked: bool, files: Vec<PathBuf>, counted: Option<(PathBuf, bool)>, counting: bool, first: crate::meta::Info }
@@ -33,7 +33,7 @@ pub const SITE: &str = "https://pureeye.art"; const CODE: &str = "https://github
 
 impl App {
     pub fn start_import(&mut self) { self.dlg = Some(Dialog::More(More::Import(Default::default()))); }
-    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 620.0, More::Drop(..) => 560.0, _ => 500.0 } }
+    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 620.0, More::Drop(..) => 560.0, More::Bird(_) => 700.0, _ => 500.0 } }
     pub fn more(&mut self, ui: &mut egui::Ui, d: &mut More, high: f32) -> bool {
         let mut keep = true;
         match d {
@@ -143,9 +143,11 @@ impl App {
                 ui.add_space(8.0); ui.horizontal(|ui| { if one { if style::icon(ui, ic::ARROW_LEFT, t("Previous picture"), false).clicked() { step = -1; } if style::icon(ui, ic::ARROW_RIGHT, t("Next picture"), false).clicked() { step = 1; } ui.label(RichText::new(t("Enter without a word: next picture")).small().weak()); } if style::primary(ui, t("Done")).clicked() { keep = false; } });
                 if step != 0 { let a = self.cfg.around; self.cfg.around = false; self.step(step); self.cfg.around = a; if let Some(p) = self.current() { *v = vec![p]; } }
             }
+            More::Bird(d) => self.bird_window(ui, d, &mut keep),
+            More::ForgetPeople => { title(ui, t("Forget all faces and names?")); ui.add(egui::Label::new(RichText::new(t("No photo is changed. Keywords that were written stay.")).weak()).wrap()); if buttons(ui, t("Forget"), true, &mut keep) { self.work.store.forget_people(); self.groups = Default::default(); self.say(t("Done")); } }
             More::Reset => {
                 title(ui, t("All settings as at the first start?")); ui.add(egui::Label::new(RichText::new(t("Favorites, programs and your own presets stay. No photo is changed.")).weak()).wrap());
-                if buttons(ui, t("Reset"), true, &mut keep) { let o = self.cfg.clone(); self.cfg = super::Cfg { lang: o.lang, asked: true, favs: o.favs, programs: o.programs, presets: o.presets, targets: o.targets, last: o.last, history: o.history, start: o.start, music: o.music, words: o.words, import: o.import, ..Default::default() }; style::apply(ui.ctx(), self.cfg.theme, self.cfg.scale); self.refilter(); self.scroll_to = true; }
+                if buttons(ui, t("Reset"), true, &mut keep) { let o = self.cfg.clone(); self.cfg = super::Cfg { lang: o.lang, asked: true, favs: o.favs, programs: o.programs, presets: o.presets, targets: o.targets, last: o.last, history: o.history, start: o.start, music: o.music, words: o.words, import: o.import, country: o.country, bird_words: o.bird_words, ..Default::default() }; style::apply(ui.ctx(), self.cfg.theme, self.cfg.scale); self.refilter(); self.scroll_to = true; }
             }
         }
         keep

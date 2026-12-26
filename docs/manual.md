@@ -85,6 +85,20 @@ Press **O** in full screen or while comparing. White corners show where the came
 
 Everything is worked out on your computer. The camera's focus point is read from Nikon (mirrorless and live view), Canon, Sony, Fujifilm and Panasonic files and from many phones. Other pictures are still measured. The check looks at how wide the edges are, so it can be wrong with strong grain, fog or very smooth subjects. Look yourself before you delete anything.
 
+## Groups and bird names
+
+**Name of the bird.** Press **N**. The app looks at the bird and shows the most likely names with a percentage. Click the right one (or press 1 to 4): the name is written as a keyword, so you can search for it. If the right bird is not in the list, write a part of its name below. Choose your country once; the app also uses the month of the photo. *Photos of this bird* opens eBird to compare. *Google Lens* copies the bird and opens Google: only then something leaves your computer.
+
+The names are suggestions. Common birds in good photos are usually right; young birds, small waders and birds in flight are often wrong. The names need the file `bird-names.ppv` in the same folder as the program.
+
+**Groups.** Press **U** to see the folder as groups. Esc goes back.
+
+- *People*: every card is one person. Click it and write the name. From then on the app recognizes this person in other folders too. If somebody is in two groups, give both the same name. *Not this person* takes the selected photos out. Names and faces stay on this computer; *Settings > Forget all faces and names* deletes them.
+- *Birds*: every card is one kind of bird. *Write all names as keywords* writes them into all photos.
+- *Similar shots*: every card is a burst or a scene. *Show the sharpest* measures all shots and goes to the best one.
+
+The first look at a folder takes a while (about a second for each photo). The next time it is there at once.
+
 ## 5. RAW files
 
 At first you see the picture the camera made, because that is fastest. Press **D** to develop the sensor data. Press **D** again to go back. Nikon High Efficiency files work both ways.

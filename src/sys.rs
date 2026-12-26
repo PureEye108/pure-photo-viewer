@@ -197,8 +197,8 @@ pub mod clip {
         // SAFETY: the clipboard is open.
         unsafe { EmptyClipboard(); }
         // DROPFILES: where the list starts, a point, two switches (the second: wide letters)
-        let mut d = vec![]; for v in [20u32, 0, 0, 0, 1] { d.extend(v.to_le_bytes()); }
-        for f in files { d.extend(super::reg::wide(&f.display().to_string()).iter().flat_map(|c| c.to_le_bytes())); } d.extend([0, 0]); put(15, &d); put(effect(), &(if cut { 2u32 } else { 5 }).to_le_bytes());
+        if !files.is_empty() { let mut d = vec![]; for v in [20u32, 0, 0, 0, 1] { d.extend(v.to_le_bytes()); }
+        for f in files { d.extend(super::reg::wide(&f.display().to_string()).iter().flat_map(|c| c.to_le_bytes())); } d.extend([0, 0]); put(15, &d); put(effect(), &(if cut { 2u32 } else { 5 }).to_le_bytes()); }
         if let Some(p) = pic { // a bitmap with 24 bits, from below to above
             let row = (p.w * 3).div_ceil(4) * 4; let mut b = Vec::with_capacity(40 + row * p.h); for v in [40u32, p.w as u32, p.h as u32, 1 | 24 << 16, 0, (row * p.h) as u32, 0, 0, 0, 0] { b.extend(v.to_le_bytes()); }
             for y in (0..p.h).rev() { let n = b.len(); for c in p.px[y * p.w * 4..(y + 1) * p.w * 4].chunks_exact(4) { b.extend([c[2], c[1], c[0]]); } b.resize(n + row, 0); } put(8, &b);

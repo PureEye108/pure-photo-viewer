@@ -16,6 +16,9 @@ pub fn t(s: &'static str) -> &'static str {
     table().get(s).and_then(|v| v.get(n - 1)).copied().filter(|x| !x.is_empty()).unwrap_or(s)
 }
 pub fn set(n: usize) { NOW.store(n.min(NAMES.len() - 1), Relaxed); }
+pub fn is_vi() -> bool { NOW.load(Relaxed) == 1 }
+/// The country of this computer: "VN" from "vi-VN". Vietnam when only the language is Vietnamese.
+pub fn region() -> String { static R: OnceLock<String> = OnceLock::new(); R.get_or_init(|| sys_lang().split(['-', '_', '.']).skip(1).find(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase())).unwrap_or_default().to_string()).clone() }
 /// The language of this computer, if the app knows it.
 pub fn system() -> usize {
     let l = sys_lang().to_lowercase();

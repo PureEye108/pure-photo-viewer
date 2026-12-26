@@ -20,9 +20,19 @@ THE MOST IMPORTANT KEYS
   Ctrl+1 to 5    show only these stars         Esc         show all again
   F6             next layout                   Shift+O     focus point or area
   Ctrl+Enter     one picture in the window     G           write keywords (tags)
+  N              name of the bird              U           groups: people, birds, shots
 
   In full screen, move the mouse to an edge:
   top = pictures, left = tools, right = information, bottom = control bar.
+
+GROUPS (key U)
+  People:         click a face, write the name once. The app then finds this
+                  person in other folders too.
+  Birds:          one card for each kind of bird. "Another name" corrects it.
+  Similar shots:  one card for each burst or scene. "Show the sharpest" finds the best.
+  The bird names need the file bird-names.ppv in the same folder as the app.
+  Names are suggestions: young birds and small waders are often wrong.
+  Everything stays on this computer.
 
 STARS
   JPEG: saved inside the file. RAW: in a small .xmp file beside it.

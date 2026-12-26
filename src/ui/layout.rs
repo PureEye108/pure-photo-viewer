@@ -28,6 +28,8 @@ impl App {
                 egui::CentralPanel::default().frame(none).show_inside(ui, |ui| self.folders(ui));
             }); self.cfg.left = r.response.rect.width().round();
         }
+        if self.cards() { egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.group_cards(ui)); return; }
+        if self.groups.open.is_some() { egui::TopBottomPanel::top("group").frame(egui::Frame::new().fill(ctx.style().visuals.widgets.inactive.weak_bg_fill).inner_margin(egui::Margin::symmetric(10, 7))).show(ctx, |ui| self.group_bar(ui)); }
         if matches!(l, 1 | 2 | 3 | 5) { egui::TopBottomPanel::top("line").frame(none).show(ctx, |ui| bar(ui, self)); }
         let range = 240.0..=(total * 0.8).max(300.0);
         match l {

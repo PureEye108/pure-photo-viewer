@@ -10,21 +10,9 @@ pub enum Kind { Person, Bird, Animal }
 pub struct Subject { pub kind: Kind, pub sure: f32, pub x: f32, pub y: f32, pub w: f32, pub h: f32 }
 
 const N: usize = 640;
-type Net = Arc<TypedRunnableModel>;
-/// The numbers of the network are stored with 16 bits to save space and are widened here.
-fn net() -> Option<&'static Net> {
-    static M: OnceLock<Option<Net>> = OnceLock::new();
-    M.get_or_init(|| {
-        let make = || -> TractResult<Net> {
-            use tract_onnx::{pb::tensor_proto::DataType as T, prelude::*};
-            let o = tract_onnx::onnx(); let mut p = o.proto_model_for_read(&mut std::io::Cursor::new(&include_bytes!("../assets/subjects.onnx")[..]))?;
-            if let Some(g) = &mut p.graph { for t in &mut g.initializer { if t.data_type == T::Float16 as i32 { t.raw_data = t.raw_data.chunks_exact(2).flat_map(|b| half(u16::from_le_bytes([b[0], b[1]])).to_le_bytes()).collect(); t.data_type = T::Float as i32; } } }
-            o.model_for_proto_model(&p)?.with_input_fact(0, f32::fact([1, 3, N, N]).into())?.into_optimized()?.into_runnable()
-        };
-        match std::panic::catch_unwind(make) { Ok(Ok(m)) => Some(m), Ok(Err(e)) => { crate::store::log(&format!("subjects: {e:#}")); None } Err(_) => None }
-    }).as_ref()
-}
-fn half(b: u16) -> f32 {
+/// The numbers of the network are stored with 16 bits to save space.
+fn net() -> Option<&'static crate::know::Net> { static M: OnceLock<Option<crate::know::Net>> = OnceLock::new(); M.get_or_init(|| crate::know::load(include_bytes!("../assets/subjects.onnx"), [1, 3, N, N])).as_ref() }
+pub fn half(b: u16) -> f32 {
     let (s, e, m) = ((b >> 15) as u32, (b >> 10 & 31) as u32, (b & 1023) as u32);
     match e { 0 => (m as f32) * 2f32.powi(-24) * if s == 1 { -1.0 } else { 1.0 }, 31 => f32::from_bits(s << 31 | 0x7f80_0000 | m << 13), _ => f32::from_bits(s << 31 | (e + 112) << 23 | m << 13) }
 }
@@ -64,6 +52,13 @@ pub fn main(p: &Pic, at: Option<Spot>) -> Option<Subject> {
     }
     let l = look(p, 0, 0, p.w, p.h);
     at.and_then(|s| hit(&l, s)).or_else(|| l.iter().filter(|s| s.sure >= 0.45).max_by(|a, b| (a.sure * (a.w * a.h).sqrt()).total_cmp(&(b.sure * (b.w * b.h).sqrt()))).copied())
+}
+/// A bird that `main` did not see because it is small: looks closely at all parts of the picture.
+pub fn small_bird(p: &Pic, at: Option<Spot>) -> Option<Subject> {
+    let m = p.w.min(p.h); if m < 200 { return None; } let bird = |l: Vec<Subject>| l.into_iter().filter(|s| s.kind == Kind::Bird).max_by(|a, b| (a.sure * (a.w * a.h).sqrt()).total_cmp(&(b.sure * (b.w * b.h).sqrt())));
+    let put = |v: f32, n: usize, c: usize| ((v * n as f32) as usize).saturating_sub(c / 2).min(n - c);
+    if let Some(s) = at { let c = (m / 5).max(N / 2).min(m); if let Some(b) = bird(look(p, put(s.x, p.w, c), put(s.y, p.h, c), c, c)) { return Some(b); } }
+    let c = m / 2; let mut l = vec![]; for y in 0..3 { for x in 0..4 { l.extend(bird(look(p, (p.w - c) * x / 3, (p.h - c) * y / 2, c, c))); } } bird(l)
 }
 #[cfg(test)]
 mod tests { #[test] fn half_numbers() { assert_eq!([super::half(0x3c00), super::half(0xc000), super::half(0x3555), super::half(0)], [1.0, -2.0, 0.33325195, 0.0]); } #[test] fn the_network_loads() { assert!(super::net().is_some()); } }

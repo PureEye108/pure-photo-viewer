@@ -1,3 +1,9 @@
+New in 1.2:
+
+- **Name of the bird** (N): shows the most likely names in English, Vietnamese and Latin, for your country and the month of the photo. One click writes the name as a keyword. Needs the file `bird-names.ppv` beside the program.
+- **Groups** (U): people by face, birds by kind, and shots of the same moment. Write a person's name once and the app finds him or her in other folders. *Show the sharpest* finds the best shot of a burst.
+- Everything runs on your computer. Nothing is sent.
+
 New in 1.1:
 
 - Six layouts, with the large picture above a film strip as the first one. Thumbnails as tiles, picture wall, list or table. Folders are shown as tiles.

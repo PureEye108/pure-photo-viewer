@@ -544,3 +544,60 @@ No keywords yet|Chưa có từ khóa|Pas encore de mots-clés|Sin palabras clave
 Click to take it away|Nhấp để bỏ|Cliquez pour l'enlever|Haga clic para quitarla|Klicken zum Entfernen
 Used before|Đã dùng trước đây|Déjà utilisés|Usadas antes|Schon benutzt
 Enter without a word: next picture|Enter khi ô trống: ảnh kế tiếp|Entrée sans mot : image suivante|Intro sin palabra: siguiente foto|Enter ohne Wort: nächstes Bild
+picture|ảnh|image|foto|Bild
+Groups|Nhóm ảnh|Groupes|Grupos|Gruppen
+Bird name|Tên chim|Nom d'oiseau|Nombre del ave|Vogelname
+Name of the bird|Tên loài chim|Nom de l'oiseau|Nombre del ave|Name des Vogels
+Groups: people, birds, similar shots|Nhóm ảnh: người, chim, ảnh giống nhau|Groupes : personnes, oiseaux, prises semblables|Grupos: personas, aves, tomas parecidas|Gruppen: Personen, Vögel, ähnliche Aufnahmen
+Similar shots|Ảnh giống nhau|Prises semblables|Tomas parecidas|Ähnliche Aufnahmen
+Who is this?|Ai đây?|Qui est-ce ?|¿Quién es?|Wer ist das?
+Who is this? Write the name|Ai đây? Hãy viết tên|Qui est-ce ? Écrivez le nom|¿Quién es? Escriba el nombre|Wer ist das? Namen schreiben
+Seen only once|Chỉ gặp một lần|Vus une seule fois|Vistos solo una vez|Nur einmal gesehen
+Also faces seen only once|Cả những khuôn mặt chỉ gặp một lần|Aussi les visages vus une seule fois|También caras vistas solo una vez|Auch Gesichter, die nur einmal vorkommen
+faces|khuôn mặt|visages|caras|Gesichter
+No faces|Không có khuôn mặt|Sans visage|Sin caras|Keine Gesichter
+Not sure|Chưa chắc|Pas sûr|No es seguro|Nicht sicher
+No bird found|Không thấy chim|Aucun oiseau trouvé|Ningún ave encontrada|Kein Vogel gefunden
+Single pictures|Ảnh lẻ|Images seules|Fotos sueltas|Einzelne Bilder
+Looking at the pictures ...|Đang xem các ảnh ...|Lecture des images ...|Mirando las fotos ...|Bilder werden angesehen ...
+Write all names as keywords|Ghi tất cả tên thành từ khóa|Écrire tous les noms en mots-clés|Escribir todos los nombres como palabras clave|Alle Namen als Stichwörter schreiben
+One burst|Một loạt chụp|Une rafale|Una ráfaga|Eine Serie
+Same scene|Cùng một cảnh|Même scène|Misma escena|Gleiche Szene
+Loose|Rộng hơn|Large|Amplio|Locker
+Close the groups|Đóng nhóm ảnh|Fermer les groupes|Cerrar los grupos|Gruppen schließen
+Click a face and write the name once. The app then finds this person in other folders too. Names stay on this computer.|Nhấp vào khuôn mặt và viết tên một lần. Sau đó ứng dụng cũng tìm ra người này ở các thư mục khác. Tên chỉ lưu trên máy này.|Cliquez sur un visage et écrivez le nom une fois. L'application retrouve ensuite cette personne dans les autres dossiers. Les noms restent sur cet ordinateur.|Haga clic en una cara y escriba el nombre una vez. La aplicación encuentra después a esta persona en otras carpetas. Los nombres se quedan en este ordenador.|Klicken Sie auf ein Gesicht und schreiben Sie den Namen einmal. Das Programm findet die Person dann auch in anderen Ordnern. Namen bleiben auf diesem Computer.
+Whole world|Cả thế giới|Monde entier|Todo el mundo|Ganze Welt
+Birds that live in this country in the month of the photo are preferred|Ưu tiên các loài chim sống ở nước này vào tháng chụp ảnh|Les oiseaux présents dans ce pays au mois de la photo sont préférés|Se prefieren las aves que viven en este país en el mes de la foto|Vögel, die im Monat des Fotos in diesem Land leben, werden bevorzugt
+All groups|Tất cả nhóm|Tous les groupes|Todos los grupos|Alle Gruppen
+Save the name|Lưu tên|Enregistrer le nom|Guardar el nombre|Namen speichern
+Not this person|Không phải người này|Pas cette personne|No es esta persona|Nicht diese Person
+Takes the selected pictures out of this group|Bỏ các ảnh đang chọn ra khỏi nhóm này|Retire les images choisies de ce groupe|Saca las fotos elegidas de este grupo|Nimmt die gewählten Bilder aus dieser Gruppe
+Do not show this face|Không hiện khuôn mặt này|Ne pas montrer ce visage|No mostrar esta cara|Dieses Gesicht nicht zeigen
+Write the name as a keyword|Ghi tên thành từ khóa|Écrire le nom comme mot-clé|Escribir el nombre como palabra clave|Namen als Stichwort schreiben
+Another name|Tên khác|Autre nom|Otro nombre|Anderer Name
+The name is right|Tên này đúng|Le nom est juste|El nombre es correcto|Der Name stimmt
+Show the sharpest|Hiện ảnh nét nhất|Montrer la plus nette|Mostrar la más nítida|Das schärfste zeigen
+Measures all pictures of this group and goes to the one where the subject is sharpest|Đo mọi ảnh trong nhóm và chuyển đến ảnh có chủ thể nét nhất|Mesure toutes les images du groupe et va à celle où le sujet est le plus net|Mide todas las fotos del grupo y va a la que tiene el sujeto más nítido|Misst alle Bilder der Gruppe und geht zu dem mit dem schärfsten Motiv
+The sharpest picture|Ảnh nét nhất|L'image la plus nette|La foto más nítida|Das schärfste Bild
+No bird, animal or person was recognized in these pictures.|Không nhận ra chim, thú hay người trong các ảnh này.|Aucun oiseau, animal ou personne reconnu dans ces images.|No se reconoció ningún ave, animal o persona en estas fotos.|In diesen Bildern wurde kein Vogel, Tier oder Mensch erkannt.
+Names written as keywords|Đã ghi tên thành từ khóa|Noms écrits en mots-clés|Nombres escritos como palabras clave|Namen als Stichwörter geschrieben
+Looking at the bird ...|Đang xem con chim ...|Observation de l'oiseau ...|Mirando el ave ...|Der Vogel wird angesehen ...
+No bird was recognized in this picture. These names are only a guess.|Không nhận ra chim trong ảnh này. Các tên dưới đây chỉ là đoán.|Aucun oiseau reconnu sur cette image. Ces noms ne sont qu'une supposition.|No se reconoció ningún ave en esta foto. Estos nombres son solo una suposición.|In diesem Bild wurde kein Vogel erkannt. Diese Namen sind nur geraten.
+Not sure. Please compare with other photos.|Chưa chắc. Hãy so sánh với ảnh khác.|Pas sûr. Comparez avec d'autres photos.|No es seguro. Compare con otras fotos.|Nicht sicher. Bitte mit anderen Fotos vergleichen.
+Click: this is the bird|Nhấp: đúng là loài này|Cliquez : c'est cet oiseau|Haga clic: es esta ave|Klicken: das ist der Vogel
+Photos of this bird|Ảnh của loài này|Photos de cet oiseau|Fotos de esta ave|Fotos dieses Vogels
+Copies the bird and opens Google. Click the camera sign there and press Ctrl+V.|Sao chép hình con chim và mở Google. Ở đó nhấp vào hình máy ảnh rồi nhấn Ctrl+V.|Copie l'oiseau et ouvre Google. Cliquez-y sur l'appareil photo et appuyez sur Ctrl+V.|Copia el ave y abre Google. Haga clic allí en la cámara y pulse Ctrl+V.|Kopiert den Vogel und öffnet Google. Dort auf die Kamera klicken und Strg+V drücken.
+The bird is copied. Click the camera sign on the page and press Ctrl+V.|Đã sao chép hình con chim. Nhấp vào hình máy ảnh trên trang rồi nhấn Ctrl+V.|L'oiseau est copié. Cliquez sur l'appareil photo de la page et appuyez sur Ctrl+V.|El ave está copiada. Haga clic en la cámara de la página y pulse Ctrl+V.|Der Vogel ist kopiert. Auf der Seite auf die Kamera klicken und Strg+V drücken.
+The bird names could not be loaded.|Không tải được danh sách tên chim.|Les noms d'oiseaux n'ont pas pu être chargés.|No se pudieron cargar los nombres de aves.|Die Vogelnamen konnten nicht geladen werden.
+Another bird: write a part of its name|Loài khác: viết một phần tên|Autre oiseau : écrivez une partie du nom|Otra ave: escriba parte del nombre|Anderer Vogel: einen Teil des Namens schreiben
+No bird has this name.|Không có loài chim nào tên này.|Aucun oiseau ne porte ce nom.|Ningún ave tiene este nombre.|Kein Vogel hat diesen Namen.
+Written as keywords:|Ghi thành từ khóa:|Écrit en mots-clés :|Escrito como palabras clave:|Als Stichwörter geschrieben:
+The same name for all selected pictures|Cùng tên cho mọi ảnh đang chọn|Le même nom pour toutes les images choisies|El mismo nombre para todas las fotos elegidas|Derselbe Name für alle gewählten Bilder
+Take the name away|Bỏ tên này|Enlever le nom|Quitar el nombre|Namen entfernen
+The file with the bird names is missing.|Thiếu tệp tên chim.|Le fichier des noms d'oiseaux manque.|Falta el archivo con los nombres de aves.|Die Datei mit den Vogelnamen fehlt.
+belongs in the same folder as the program.|phải nằm cùng thư mục với chương trình.|doit être dans le même dossier que le programme.|debe estar en la misma carpeta que el programa.|gehört in denselben Ordner wie das Programm.
+Get the file|Lấy tệp|Obtenir le fichier|Obtener el archivo|Datei holen
+Forget all faces and names?|Quên tất cả khuôn mặt và tên?|Oublier tous les visages et noms ?|¿Olvidar todas las caras y nombres?|Alle Gesichter und Namen vergessen?
+Forget all faces and names|Quên tất cả khuôn mặt và tên|Oublier tous les visages et noms|Olvidar todas las caras y nombres|Alle Gesichter und Namen vergessen
+No photo is changed. Keywords that were written stay.|Không ảnh nào bị thay đổi. Từ khóa đã ghi vẫn còn.|Aucune photo n'est modifiée. Les mots-clés écrits restent.|No se cambia ninguna foto. Las palabras clave escritas se quedan.|Kein Foto wird geändert. Geschriebene Stichwörter bleiben.
+Forget|Quên|Oublier|Olvidar|Vergessen

@@ -85,6 +85,20 @@ Nhấn **O** khi xem toàn màn hình hoặc khi so sánh. Bốn góc trắng ch
 
 Mọi việc được tính ngay trên máy của bạn. Điểm lấy nét được đọc từ ảnh Nikon (không gương lật và live view), Canon, Sony, Fujifilm, Panasonic và nhiều điện thoại. Ảnh khác vẫn được đo độ nét. Phần mềm đo độ rộng của đường nét, nên có thể sai khi ảnh nhiều hạt, có sương mù hoặc chủ thể quá mịn. Hãy tự xem lại trước khi xóa ảnh.
 
+## Nhóm ảnh và tên chim
+
+**Tên loài chim.** Nhấn **N**. Ứng dụng nhìn con chim và đưa ra các tên có khả năng nhất kèm phần trăm. Nhấp vào tên đúng (hoặc nhấn 1 đến 4): tên được ghi thành từ khóa để sau này tìm lại. Nếu không có tên đúng, viết một phần tên vào ô bên dưới. Chọn quốc gia một lần; ứng dụng còn dựa vào tháng chụp ảnh. *Ảnh của loài này* mở eBird để so sánh. *Google Lens* sao chép hình con chim và mở Google: chỉ khi đó mới có dữ liệu rời khỏi máy bạn.
+
+Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Cần có tệp `bird-names.ppv` trong cùng thư mục với chương trình.
+
+**Nhóm ảnh.** Nhấn **U** để xem thư mục theo nhóm. Esc để quay lại.
+
+- *Người*: mỗi thẻ là một người. Nhấp vào và viết tên. Từ đó ứng dụng nhận ra người này ở cả các thư mục khác. Nếu một người nằm ở hai nhóm, đặt cùng một tên cho cả hai. *Không phải người này* bỏ các ảnh đang chọn ra khỏi nhóm. Tên và khuôn mặt chỉ lưu trên máy này; *Cài đặt > Quên tất cả khuôn mặt và tên* sẽ xóa hết.
+- *Chim*: mỗi thẻ là một loài. *Ghi tất cả tên thành từ khóa* ghi tên vào mọi ảnh.
+- *Ảnh giống nhau*: mỗi thẻ là một loạt chụp hoặc một cảnh. *Hiện ảnh nét nhất* đo mọi ảnh và chuyển đến ảnh nét nhất.
+
+Lần đầu xem một thư mục sẽ mất một lúc (khoảng một giây mỗi ảnh). Lần sau có ngay.
+
 ## 5. Ảnh RAW
 
 Lúc đầu bạn thấy ảnh do máy ảnh tạo sẵn, vì như vậy nhanh nhất. Nhấn **D** để tráng từ dữ liệu cảm biến. Nhấn **D** lần nữa để quay lại. Ảnh Nikon High Efficiency dùng được cả hai cách.

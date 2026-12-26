@@ -3369,7 +3369,7 @@ dependencies = [
 
 [[package]]
 name = "pure-photo-viewer"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ab_glyph",
  "base64",
