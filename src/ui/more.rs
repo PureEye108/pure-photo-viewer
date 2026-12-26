@@ -55,7 +55,7 @@ impl App {
                     if ui.add_sized(vec2(200.0, 42.0), egui::Button::new(style::bold(t("Start")).color(egui::Color32::WHITE)).fill(style::accent(ui))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) { keep = false; }
                     ui.add_space(4.0);
                 });
-                self.cfg.asked = true;
+                if !keep || ui.input(|i| i.key_pressed(egui::Key::Escape)) { self.cfg.asked = true; ui.ctx().request_repaint_after(std::time::Duration::from_millis(2100)); }
             }
             More::About => {
                 ScrollArea::vertical().max_height((high - 60.0).max(200.0)).auto_shrink([false, true]).show(ui, |ui| {
