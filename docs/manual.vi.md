@@ -2,15 +2,21 @@
 
 [English](manual.md) · [Xem video, 2 phút](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-vi.mp4)
 
-Đổi sang tiếng Việt: bấm bánh răng ở góc trên bên phải, chọn *Tiếng Việt*.
+Lần đầu mở phần mềm, hãy chọn ngôn ngữ. Sau này có thể đổi trong *Cài đặt* (bánh răng ở góc trên bên phải) hoặc trong menu *Trợ giúp*.
 
 ## 1. Màn hình thư mục
 
 ![Màn hình thư mục](img/vi-browse.jpg)
 
-Bên trái là thư mục, bên phải là ảnh. Kéo thanh trượt phía trên để ảnh to hoặc nhỏ. Bấm vào ảnh để chọn. Giữ **Ctrl** (Mac: Cmd) rồi bấm để chọn thêm, giữ **Shift** để chọn cả dãy. **Ctrl+A** chọn tất cả.
+Bên trái là thư mục. Ảnh lớn ở giữa, tất cả ảnh nằm trong dải bên dưới. Bấm vào ảnh để xem. Giữ **Ctrl** (Mac: Cmd) rồi bấm để chọn thêm, giữ **Shift** để chọn cả dãy. **Ctrl+A** chọn tất cả.
 
-Bấm chuột phải vào ảnh để xem mọi lệnh. Dùng menu *Yêu thích* để giữ thư mục hay dùng ở đầu danh sách.
+**Bố cục khác**: dùng sáu nút ở góc trên bên phải, nhấn **F6**, hoặc mở *Xem, Bố cục*. Bạn có thể để ảnh lớn bên phải hoặc ở giữa, chỉ xem ảnh thu nhỏ, hoặc xem một ảnh trong cửa sổ (**Ctrl+Enter**). Với bố cục có ảnh thu nhỏ, menu này còn cho xem dạng ô, tường ảnh, danh sách hoặc bảng chi tiết. Thư mục cũng hiện thành ô; bấm đúp để mở.
+
+![Bố cục](img/vi-layouts.jpg)
+
+**Thứ tự của bạn**: kéo ảnh thu nhỏ đến chỗ bạn muốn. Thứ tự được nhớ cho thư mục đó. Kéo ảnh vào một thư mục để chép hoặc chuyển.
+
+Bấm chuột phải vào ảnh để xem mọi lệnh. Nút đồng hồ cho xem các thư mục mở gần đây. Dùng menu *Yêu thích* để giữ thư mục hay dùng ở đầu danh sách.
 
 ## 2. Chấm sao và nhãn màu
 
@@ -23,7 +29,19 @@ Bấm chuột phải vào ảnh để xem mọi lệnh. Dùng menu *Yêu thích*
 
 Bạn cũng có thể bấm vào các ngôi sao dưới ảnh. Số sao được lưu trong tệp JPEG. Với ảnh RAW, số sao nằm trong một tệp `.xmp` nhỏ cùng tên; hãy giữ tệp này cùng với ảnh. Phần mềm chuyển và đổi tên cả hai cùng nhau.
 
-Để chỉ xem ảnh đẹp nhất, bấm vào các ngôi sao trên thanh phía trên ảnh. *Hiện tất cả* để xem lại mọi ảnh.
+**Chỉ hiện một số ảnh.** Cũng các phím đó, giữ thêm **Ctrl** để lọc. Nhấn lại phím đó, hoặc **Esc**, để xem tất cả.
+
+| Phím | Chỉ hiện |
+|---|---|
+| Ctrl+1 đến Ctrl+5 | ảnh có đúng số sao này |
+| Ctrl+Shift+1 đến 5 | ảnh từ số sao này trở lên |
+| Ctrl+0 | ảnh chưa có sao |
+| Ctrl+6 đến Ctrl+9 | nhãn đỏ, vàng, xanh lá, xanh dương |
+| Ctrl+Shift+X | ảnh đã loại |
+| Ctrl+T | ảnh đã đánh dấu |
+| Ctrl+J | ảnh có chim, thú hoặc người nét |
+
+Bạn cũng có thể bấm vào các ngôi sao trên thanh phía trên ảnh. *Hiện tất cả* để xem lại mọi ảnh.
 
 ![Chỉ ảnh từ bốn sao trở lên](img/vi-best.jpg)
 
@@ -32,6 +50,8 @@ Bạn cũng có thể bấm vào các ngôi sao dưới ảnh. Số sao được
 Nhấn **Enter** hoặc bấm đúp. Phím mũi tên, phím cách hoặc con lăn để sang ảnh khác. **Esc** để quay lại.
 
 Giữ nút trái chuột để xem cỡ thật tại chỗ đó, rồi di chuột để xem xung quanh. **Ctrl+con lăn**, **+** và **−** để phóng to thu nhỏ. Phím **A** đổi giữa cỡ thật và cả ảnh.
+
+Nếu thích dùng kính lúp, chọn kính tròn hoặc vuông trong *Xem, Phóng to thu nhỏ*. Độ phóng và kích thước kính ở trong *Cài đặt*.
 
 ![Cỡ thật](img/vi-zoom.jpg)
 
@@ -47,11 +67,15 @@ Giữ nút trái chuột để xem cỡ thật tại chỗ đó, rồi di chuộ
 
 Chọn hai đến bốn ảnh rồi nhấn **C**. Các ảnh phóng to và di chuyển cùng nhau. Bấm vào một ảnh để chấm sao, hoặc dùng phím mũi tên để đổi ảnh đó.
 
+Giữ **Ctrl** hoặc nút phải chuột để chỉ phóng hoặc di chuyển một ảnh. **F** cho xem một ảnh trên cả màn hình; khi đó phím mũi tên chuyển qua lại giữa các ảnh.
+
 ![So sánh](img/vi-compare.jpg)
 
 ## Ảnh có nét không? Kiểm tra nét
 
 Nhấn **O** khi xem toàn màn hình hoặc khi so sánh. Bốn góc trắng cho biết máy ảnh đã lấy nét ở đâu. Khung mảnh cho biết con chim, con thú hoặc người mà phần mềm nhận ra. Bên dưới là kết quả: *nét*, *hơi mềm* hoặc *không nét*. Nhấn **A** để tới ngay chỗ đó ở cỡ thật. Nhấn **O** lần nữa để tô vàng mọi vùng nét, và lần nữa để tắt.
+
+**Điểm hoặc vùng**: nhấn **Shift+O** để hiện điểm nét dạng vùng của máy ảnh, dạng dấu cộng nhỏ, hoặc cả hai. Trong menu *Xem, Dấu điểm nét* có thể tắt khung quanh chim hoặc dòng chữ.
 
 **Chỉ hiện chim, thú hoặc người nét**: trong màn hình thư mục, mở *Độ nét* trên thanh phía trên ảnh và chọn *Nét*. Bên dưới có thể chọn chim, thú hoặc người. Lần đầu phần mềm phải đo từng ảnh; thanh dưới cùng cho biết đã đo được bao nhiêu. Kết quả được nhớ lại cho lần sau.
 
@@ -83,7 +107,11 @@ Bấm **Đổi tên** để đặt tên mới. Bạn thấy trước kết quả
 
 ![Đổi tên](img/vi-rename.jpg)
 
-Menu *Tạo* có bảng ảnh nhỏ, dải ảnh và PDF. Menu *Công cụ* tìm các ảnh giống nhau.
+Menu *Tạo* có bảng ảnh nhỏ, dải ảnh, PDF, GIF động, TIFF nhiều trang, và trình chiếu thành một tệp chạy được trong mọi trình duyệt web. *Tách tập tin nhiều trang* lưu từng trang của GIF hoặc TIFF thành ảnh riêng. Menu *Công cụ* tìm các ảnh giống nhau và sửa ngày giờ khi đồng hồ máy ảnh bị sai.
+
+**Chép ảnh từ thẻ nhớ**: *Tệp, Chép ảnh từ thẻ nhớ hoặc máy ảnh* chép ảnh vào các thư mục mới, ví dụ mỗi ngày một thư mục, và có thể đặt tên mới. Ảnh đã chép trước đây được bỏ qua. Không có gì trên thẻ bị thay đổi hay xóa.
+
+**Sao chép, cắt và dán** tệp bằng **Ctrl+C**, **Ctrl+X** và **Ctrl+V**. Trên Windows dùng được cả với Explorer. *In* (**Ctrl+P**) đặt 1 đến 12 ảnh trên một trang.
 
 ## 8. Trình chiếu
 
@@ -91,7 +119,7 @@ Nhấn **S**. Phím **P** để tạm dừng. Trong menu *Xem*, bạn chọn s�
 
 ## 9. Cài đặt và phím tắt
 
-Bánh răng ở góc trên bên phải có ngôn ngữ, giao diện tối hoặc sáng, cỡ chữ. Phím **F1** cho xem mọi phím tắt.
+Bánh răng ở góc trên bên phải có ngôn ngữ, giao diện tối hoặc sáng, cỡ chữ, bố cục, dấu điểm nét và thư mục mở lúc đầu. Nút **i** bên cạnh cho biết ai làm phần mềm và cách liên hệ. Phím **F1** cho xem mọi phím tắt.
 
 | ![Cài đặt](img/vi-settings.jpg) | ![Phím tắt](img/vi-keys.jpg) |
 |---|---|

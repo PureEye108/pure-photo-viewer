@@ -33,7 +33,7 @@ impl App {
         match l {
             1 => { let r = egui::SidePanel::right("big").frame(dark).default_width(total * self.cfg.split.clamp(0.2, 0.75)).width_range(range).show(ctx, |ui| self.big(ui)); self.cfg.split = (r.response.rect.width() / total * 1000.0).round() / 1000.0; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.grid(ui)); }
             2 => { let r = egui::SidePanel::right("list").frame(dark).default_width(total * self.cfg.split2.clamp(0.12, 0.7)).width_range(range).show(ctx, |ui| self.grid(ui)); self.cfg.split2 = (r.response.rect.width() / total * 1000.0).round() / 1000.0; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
-            3 => { egui::TopBottomPanel::bottom("film").resizable(true).default_height(164.0).height_range(96.0..=330.0).frame(egui::Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(8)).show(ctx, |ui| { let h = ui.available_height(); self.cols = 1; self.film(ui, h, false); }); egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
+            3 => { if !self.shown.is_empty() || self.subfolders().is_empty() { egui::TopBottomPanel::bottom("film").resizable(true).default_height(164.0).height_range(96.0..=330.0).frame(egui::Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(8)).show(ctx, |ui| { let h = ui.available_height(); self.cols = 1; self.film(ui, h, false); }); } egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
             5 => { self.cols = 1; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
             _ => { egui::CentralPanel::default().frame(dark).show(ctx, |ui| { let w = ui.max_rect().x_range(); bar(ui, self); let r = Rect::from_x_y_ranges(w, ui.available_rect_before_wrap().y_range()); ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| self.grid(ui)); }); }
         }
@@ -41,6 +41,7 @@ impl App {
     }
     /// The large picture inside the window.
     fn big(&mut self, ui: &mut egui::Ui) {
+        if self.shown.is_empty() && matches!(self.cfg.layout, 3 | 5) && !self.subfolders().is_empty() { self.grid(ui); return; }
         let v = ui.available_rect_before_wrap(); ui.allocate_rect(v, Sense::hover());
         let Some(p) = self.current() else { self.nothing(ui, v); self.full.toggle_zoom = false; self.full.zoom_by = 1.0; return };
         let a = self.one_picture(ui, v.shrink(4.0), &p, true); if a.double_clicked() { self.set_mode(Mode::Full); }

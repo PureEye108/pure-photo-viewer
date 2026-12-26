@@ -1,4 +1,12 @@
-The first version of Pure Photo Viewer: look at photos quickly, give stars, compare, edit and convert.
+New in 1.1:
+
+- Six layouts, with the large picture above a film strip as the first one. Thumbnails as tiles, picture wall, list or table. Folders are shown as tiles.
+- Ctrl+1 to Ctrl+5 shows only pictures with these stars; more keys for labels, tags, rejected and sharp pictures.
+- Focus shown as the camera's area, as a point, or both.
+- Choose your language at the first start. About window with contact.
+- Copy photos from a memory card into folders by date. Copy, cut and paste files. Your own order by dragging.
+- Round or square magnifier. Compare: move only one picture, or see one on the whole screen.
+- Slide show as one file for every browser, moving GIF, TIFF with pages, printing with several pictures on a page.
 
 **Which file?** Windows: `windows-x64` (most computers) or `windows-arm64`. Mac: `macos-apple` (M1 and newer) or `macos-intel`. Linux: `linux-x64` or `linux-arm64`.
 

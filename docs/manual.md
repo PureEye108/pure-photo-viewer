@@ -2,13 +2,21 @@
 
 [Tiếng Việt](manual.vi.md) · [Watch the video, 2 minutes](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-en.mp4)
 
+The first time you start the program, choose your language. You can change it later in *Settings* or in the menu *Help*.
+
 ## 1. The folder view
 
 ![Folder view](img/en-browse.jpg)
 
-Folders are on the left, pictures on the right. The slider at the top right of the pictures makes them larger or smaller. Click a picture to choose it. Hold **Ctrl** (Mac: Cmd) and click to choose more, or **Shift** for a whole row. **Ctrl+A** chooses all.
+Folders are on the left. The large picture is in the middle, all pictures are in the strip below. Click a picture to see it. Hold **Ctrl** (Mac: Cmd) and click to choose more, or **Shift** for a whole row. **Ctrl+A** chooses all.
 
-Right-click a picture for all commands. Use the menu *Favorites* to keep a folder at the top of the list.
+**Other layouts**: use the six buttons at the top right, press **F6**, or open *View, Layout*. You can have the large picture on the right or in the middle, only thumbnails, or one picture in the window (**Ctrl+Enter**). In the layouts with thumbnails, the same menu shows them as tiles, as a picture wall, as a list or as a table with details. Folders are shown as tiles too; double-click one to open it.
+
+![Layouts](img/en-layouts.jpg)
+
+**Your own order**: drag the thumbnails where you want them. The order is remembered for the folder. Drag pictures onto a folder to copy or move them.
+
+Right-click a picture for all commands. The clock button shows the folders you opened last. Use the menu *Favorites* to keep a folder at the top of the list.
 
 ## 2. Stars and labels
 
@@ -21,7 +29,19 @@ Right-click a picture for all commands. Use the menu *Favorites* to keep a folde
 
 You can also click the stars under a picture. Stars go inside JPEG files. For RAW files they go into a small `.xmp` file with the same name; keep it together with the photo. The program moves and renames both together.
 
-To see only the best pictures, click the stars in the bar above the pictures. *Show all* brings everything back.
+**Show only some pictures.** The same keys with **Ctrl** filter the folder. Press the same keys again, or **Esc**, to see everything.
+
+| Key | Shows only |
+|---|---|
+| Ctrl+1 to Ctrl+5 | pictures with exactly these stars |
+| Ctrl+Shift+1 to 5 | pictures with this many stars or more |
+| Ctrl+0 | pictures without stars |
+| Ctrl+6 to Ctrl+9 | red, yellow, green, blue label |
+| Ctrl+Shift+X | rejected pictures |
+| Ctrl+T | tagged pictures |
+| Ctrl+J | pictures where the bird, animal or person is in focus |
+
+You can also click the stars in the bar above the pictures. *Show all* brings everything back.
 
 ![Only pictures with four stars or more](img/en-best.jpg)
 
@@ -30,6 +50,8 @@ To see only the best pictures, click the stars in the bar above the pictures. *S
 Press **Enter** or double-click. Arrow keys, Space or the mouse wheel go on. **Esc** goes back.
 
 Hold the left mouse button to see that place in real size, and move the mouse to look around. **Ctrl+wheel**, **+** and **−** zoom. **A** changes between real size and the whole picture.
+
+If you like a magnifying glass better, choose the round or square one in *View, Zoom*. Its strength and size are in *Settings*.
 
 ![Real size](img/en-zoom.jpg)
 
@@ -45,11 +67,15 @@ Move the mouse to an edge:
 
 Choose two to four pictures and press **C**. They zoom and move together. Click one and give it stars, or change it with the arrow keys.
 
+Hold **Ctrl** or the right mouse button to zoom or move only one of them. **F** shows one picture on the whole screen; the arrow keys then go from one to the other.
+
 ![Compare](img/en-compare.jpg)
 
 ## Is it sharp? The focus check
 
 Press **O** in full screen or while comparing. White corners show where the camera focused. A thin frame shows the bird, animal or person that was recognized. Below it you read the result: *in focus*, *a little soft* or *not in focus*. Press **A** to jump to that place in real size. Press **O** again to mark all sharp places in yellow, and once more to switch it off.
+
+**Point or area**: press **Shift+O** to show the focus as the area of the camera, as a small cross, or both. The menu *View, Focus marks* also switches off the frame around the bird or the text.
 
 **Show only sharp birds, animals or people**: in the folder view, open *Focus* in the bar above the pictures and choose *In focus*. Below it you can choose birds, animals or people. The first time, every picture has to be measured; the bar at the bottom shows how far it is. The results are remembered.
 
@@ -81,7 +107,11 @@ Click **Rename** for new names. You see the result before anything happens, and 
 
 ![Rename](img/en-rename.jpg)
 
-The menu *Create* has contact sheet, picture strip and PDF. The menu *Tools* finds similar pictures.
+The menu *Create* has contact sheet, picture strip, PDF, moving GIF, TIFF with pages, and a slide show as one file that plays in every web browser. *Take a file with pages apart* saves the pages of a GIF or TIFF as single pictures. The menu *Tools* finds similar pictures and corrects the date when the clock of the camera was wrong.
+
+**Photos from a card**: *File, Photos from a card or camera* copies them into new folders, for example one for every day, and can give new names. Photos that were copied before are skipped. Nothing on the card is changed or deleted.
+
+**Copy, cut and paste** files with **Ctrl+C**, **Ctrl+X** and **Ctrl+V**. On Windows this also works with Explorer. *Print* (**Ctrl+P**) puts 1 to 12 pictures on a page.
 
 ## 8. Slide show
 
@@ -89,7 +119,7 @@ Press **S**. **P** pauses. In the menu *View* you choose the seconds, the change
 
 ## 9. Settings and keys
 
-The wheel at the top right has language, dark or light look, and size of text. **F1** shows all keys.
+The wheel at the top right has language, dark or light look, size of text, layout, focus marks and the folder to start with. The **i** beside it shows who made the program and how to reach him. **F1** shows all keys.
 
 | ![Settings](img/en-settings.jpg) | ![Keys](img/en-keys.jpg) |
 |---|---|

@@ -17,6 +17,9 @@ THE MOST IMPORTANT KEYS
   C              compare 2 to 4 pictures       E           edit
   O              is it sharp, and where        Ctrl+E      open in Photoshop
   S              slide show                    F1          all keys
+  Ctrl+1 to 5    show only these stars         Esc         show all again
+  F6             next layout                   Shift+O     focus point or area
+  Ctrl+Enter     one picture in the window
 
   In full screen, move the mouse to an edge:
   top = pictures, left = tools, right = information, bottom = control bar.
@@ -24,6 +27,9 @@ THE MOST IMPORTANT KEYS
 STARS
   JPEG: saved inside the file. RAW: in a small .xmp file beside it.
   Lightroom, Bridge and digiKam read the same stars.
+
+Made by Phùng Quang Hưng, photographer in Da Nang, Vietnam
+  https://pureeye.art
 
 Manual, videos, source code:
   https://github.com/PureEye108/pure-photo-viewer
@@ -39,7 +45,7 @@ BẮT ĐẦU
             Nếu Windows báo màn hình xanh: More info > Run anyway.
   Mac:      kéo phần mềm vào Applications. Lần đầu: chuột phải > Open.
   Linux:    cho phép chạy tệp AppImage rồi mở.
-  Tiếng Việt: bấm bánh răng ở góc trên bên phải > Tiếng Việt.
+  Lần đầu mở, chọn Tiếng Việt. Sau này đổi trong Cài đặt (bánh răng).
 
 PHÍM QUAN TRỌNG NHẤT
   Enter            toàn màn hình và quay lại   1 đến 5, 0  chấm sao
@@ -47,6 +53,9 @@ PHÍM QUAN TRỌNG NHẤT
   Giữ nút chuột    xem cỡ thật 100 %           6 7 8 9     nhãn màu
   C                so sánh 2 đến 4 ảnh         E           chỉnh sửa
   S                trình chiếu                 F1          mọi phím
+  Ctrl+1 đến 5     chỉ hiện ảnh số sao này     Esc         hiện lại tất cả
+  F6               bố cục kế tiếp              Shift+O     điểm nét hoặc vùng nét
+  Ctrl+Enter       một ảnh trong cửa sổ
 
   Khi xem toàn màn hình, đưa chuột sát mép:
   trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.

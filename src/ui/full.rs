@@ -194,19 +194,23 @@ impl App {
         if f[3] > 0.0 { egui::Area::new("btm".into()).fixed_pos(pos2(s.left(), s.bottom() - h_b * f[3])).order(egui::Order::Foreground).show(ctx, |ui| fr.show(ui, |ui| { ui.set_width(s.width() - 20.0); ui.set_height(h_b - 20.0); self.bar(ui, slides); })); }
     }
     pub fn film(&mut self, ui: &mut egui::Ui, h: f32, flying: bool) {
-        let cw = (h * 1.23).max(110.0); let mut need = vec![]; let mut go = None;
+        let cw = (h * 1.23).max(110.0); let mut need = vec![]; let mut go = None; let mut big = false;
         egui::ScrollArea::horizontal().auto_shrink(false).show_viewport(ui, |ui, vp| {
             ui.set_width(self.shown.len() as f32 * cw); ui.set_height(h);
             let o = ui.min_rect().min; let (a, b) = ((vp.left() / cw) as usize, ((vp.right() / cw) as usize + 1).min(self.shown.len()));
             if self.scroll_to || (flying && self.full.fly[0] < 0.5) { self.scroll_to = false; ui.scroll_to_rect(Rect::from_min_size(o + vec2(self.cur as f32 * cw, 0.0), vec2(cw, h)), Some(egui::Align::Center)); }
             for i in a..b { let Some(f) = self.at(i).cloned() else { break }; let r = Rect::from_min_size(o + vec2(i as f32 * cw + 3.0, 0.0), vec2(cw - 6.0, h)); let e = ui.interact(r, ui.id().with(("f", i)), Sense::click());
-                ui.painter().rect_filled(r, 8.0, if e.hovered() { ui.visuals().widgets.hovered.bg_fill } else { ui.visuals().extreme_bg_color }); if i == self.cur { ui.painter().rect_stroke(r, 8.0, Stroke::new(2.5_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
+                ui.painter().rect_filled(r, 8.0, if e.hovered() { ui.visuals().widgets.hovered.bg_fill } else { ui.visuals().extreme_bg_color }); if !flying && self.sel.contains(&f.path) { ui.painter().rect_filled(r, 8.0, ui.visuals().selection.bg_fill.gamma_multiply(0.55)); } if i == self.cur { ui.painter().rect_stroke(r, 8.0, Stroke::new(2.5_f32, ui.visuals().hyperlink_color), StrokeKind::Inside); }
                 if let Some(t) = self.thumb(&f.path) { let s = t.size_vec2(); let b = r.shrink(6.0); let k = (b.width() / s.x).min((b.height() - 14.0) / s.y); ui.painter().image(t.id(), Rect::from_center_size(b.center() - vec2(0.0, 7.0), s * k), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE); } else if !self.thumbs.contains_key(&f.path) { need.push(f.path.clone()); }
                 for k in 0..f.stars().max(0) { style::star(ui.painter(), pos2(r.left() + 14.0 + k as f32 * 13.0, r.bottom() - 11.0), 12.0, true, style::STAR); }
-                if e.clicked() { go = Some(i); } }
+                if f.stars() == -1 { ui.painter().text(pos2(r.left() + 14.0, r.bottom() - 11.0), Align2::CENTER_CENTER, ic::PROHIBIT, FontId::proportional(14.0), Color32::from_rgb(235, 90, 90)); }
+                let mut x = r.right() - 14.0; if f.label() > 0 { style::label_dot(ui.painter(), Rect::from_center_size(pos2(x, r.bottom() - 11.0), vec2(13.0, 13.0)), f.label()); x -= 18.0; } if self.tags.contains(&f.path) { ui.painter().text(pos2(x, r.bottom() - 11.0), Align2::CENTER_CENTER, ic::TAG, FontId::proportional(13.0), ui.visuals().hyperlink_color); }
+                if e.clicked() || (e.secondary_clicked() && !self.sel.contains(&f.path)) { go = Some(i); } if e.double_clicked() && !flying { big = true; }
+                if !flying { let e = e.on_hover_text(&f.name); e.context_menu(|ui| self.picture_menu(ui)); } }
         });
         self.need_thumbs(need);
-        if let Some(i) = go { self.select(i, Default::default()); self.cam = Default::default(); }
+        if let Some(i) = go { let m = if flying { Default::default() } else { ui.input(|i| i.modifiers) }; self.select(i, m); self.cam = Default::default(); }
+        if big { self.set_mode(Mode::Full); }
     }
     /// Information about the current picture.
     fn facts(&mut self, ui: &mut egui::Ui) {
