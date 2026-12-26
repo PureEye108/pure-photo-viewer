@@ -1,12 +1,12 @@
 //! Groups: the same person, the same kind of bird, shots of the same moment. And the window that tells the name of a bird.
 use super::{dialogs::Dialog, more::More, style::{self, ic}, App, Mode};
-use crate::{decode, focus, know::{self, Birds, Face, Name, Seen}, lang::{self, t}, meta, store, sys};
+use crate::{decode, focus, know::{self, Names, Face, Name, Seen}, lang::{self, t}, meta, store, sys};
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontId, Key, Rect, RichText, Sense, Stroke, StrokeKind, TextureHandle};
 use std::{collections::{BTreeMap, HashMap, HashSet}, path::{Path, PathBuf}, sync::Arc, time::Instant};
 
 /// One card. `faces` says which faces of the files belong to it.
 #[derive(Clone, Default, Debug)]
-pub struct Group { pub key: String, pub title: String, pub sub: String, pub files: Vec<PathBuf>, pub faces: Vec<(PathBuf, usize)>, pub cover: Option<(PathBuf, usize)>, pub bird: Option<u16>, pub rest: bool, pub named: bool }
+pub struct Group { pub key: String, pub title: String, pub sub: String, pub files: Vec<PathBuf>, pub faces: Vec<(PathBuf, usize)>, pub cover: Option<(PathBuf, usize)>, pub bird: Option<u32>, pub rest: bool, pub named: bool }
 type Mine = HashMap<(PathBuf, usize), (String, Vec<i8>)>;
 #[derive(Default)]
 pub struct Groups {
@@ -14,23 +14,29 @@ pub struct Groups {
     pub on: bool, pub open: Option<Group>, pub list: Vec<Group>, name: String,
     birds: HashMap<PathBuf, Option<Arc<Seen>>>, faces: HashMap<PathBuf, Arc<Vec<Face>>>, looks: HashMap<PathBuf, Arc<Vec<f32>>>,
     known_for: Option<(u64, usize, u8)>, loading: bool, busy: HashSet<PathBuf>, stale: bool, making: bool, made: Option<Instant>,
-    pub my_birds: HashMap<PathBuf, u16>, mine: Mine, read: bool, pics: HashMap<String, Option<TextureHandle>>, asked: usize,
+    pub my_birds: HashMap<PathBuf, u32>, mine: Mine, pub(super) read: bool, pics: HashMap<String, Option<TextureHandle>>, asked: usize,
 }
-pub struct Ask { files: Vec<PathBuf>, p: PathBuf, seen: Option<Result<Seen, String>>, pic: Option<Vec<u8>>, asked: bool, q: String, old: Option<u16> }
-impl Ask { pub fn new(files: Vec<PathBuf>, p: PathBuf) -> Ask { Ask { files, p, seen: None, pic: None, asked: false, q: String::new(), old: None } } }
-const SURE: f32 = 0.55;
+pub struct Ask { files: Vec<PathBuf>, p: PathBuf, seen: Option<Result<Seen, String>>, pic: Option<Vec<u8>>, asked: bool, q: String, old: Option<u32>, /// 0 whatever it is, 1 a bird, 2 another animal
+    want: u8 }
+impl Ask { pub fn new(files: Vec<PathBuf>, p: PathBuf) -> Ask { Ask { files, p, seen: None, pic: None, asked: false, q: String::new(), old: None, want: 0 } } }
+pub(super) const SURE: f32 = 0.55;
+/// The tab with the birds or the other animals; both come from the same look at the picture.
+fn wild(tab: u8) -> bool { tab == 1 || tab == 3 }
+fn have(tab: u8) -> bool { !wild(tab) || (know::have_birds() && (tab == 1 || know::have_animals())) }
+/// Was this picture looked at with everything that is there now?
+fn done(s: &Seen) -> bool { s.bird || s.full || !know::have_animals() }
 const MORE_BIRDS: &str = "https://github.com/PureEye108/pure-photo-viewer/releases";
 
-fn month(t: i64) -> usize { if t == 0 { 0 } else { meta::date_parts(t)[1] as usize } }
+pub(super) fn month(t: i64) -> usize { if t == 0 { 0 } else { meta::date_parts(t)[1] as usize } }
 /// The name in the language of the app first.
-fn names(n: &Name) -> (String, String) { let v = lang::is_vi() && !n.vi.is_empty(); let cap = |s: &str| { let mut c = s.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }; if v { (cap(&n.vi), format!("{}  ·  {}", n.en, n.sci)) } else { (n.en.clone(), if n.vi.is_empty() { n.sci.clone() } else { format!("{}  ·  {}", cap(&n.vi), n.sci) }) } }
+pub(super) fn names(n: &Name) -> (String, String) { let v = lang::is_vi() && !n.vi.is_empty(); let cap = |s: &str| { let mut c = s.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }; if v { (cap(&n.vi), format!("{}  ·  {}", n.en, n.sci)) } else { (n.en.clone(), if n.vi.is_empty() { n.sci.clone() } else { format!("{}  ·  {}", cap(&n.vi), n.sci) }) } }
 fn count_text(n: usize) -> String { format!("{n} {}", if n == 1 { t("picture") } else { t("pictures") }) }
 
 /// Everything the grouping needs, so that it can run beside the window.
-struct Job { tab: u8, files: Vec<(PathBuf, String, i64, i8)>, birds: HashMap<PathBuf, Option<Arc<Seen>>>, faces: HashMap<PathBuf, Arc<Vec<Face>>>, looks: HashMap<PathBuf, Arc<Vec<f32>>>, my_birds: HashMap<PathBuf, u16>, mine: Mine, country: String, how: usize, once: bool }
+struct Job { tab: u8, files: Vec<(PathBuf, String, i64, i8)>, birds: HashMap<PathBuf, Option<Arc<Seen>>>, faces: HashMap<PathBuf, Arc<Vec<Face>>>, looks: HashMap<PathBuf, Arc<Vec<f32>>>, my_birds: HashMap<PathBuf, u32>, mine: Mine, country: String, how: usize, once: bool }
 fn uniq(v: impl Iterator<Item = PathBuf>) -> Vec<PathBuf> { let mut s = HashSet::new(); v.filter(|p| s.insert(p.clone())).collect() }
 impl Job {
-    fn make(self) -> Vec<Group> { match self.tab { 0 => self.people(), 1 => self.by_bird(), _ => self.shots() } }
+    fn make(self) -> Vec<Group> { match self.tab { 0 => self.people(), 1 | 3 => self.by_bird(), _ => self.shots() } }
     fn people(&self) -> Vec<Group> {
         let mut known: BTreeMap<&str, Vec<Vec<f32>>> = BTreeMap::new(); for (n, v) in self.mine.values() { if !n.is_empty() && !n.starts_with('!') { known.entry(n).or_default().push(know::wide(v)); } }
         // a few hundred faces of one person are enough to recognize him
@@ -57,17 +63,18 @@ impl Job {
         out
     }
     fn by_bird(&self) -> Vec<Group> {
-        let Some(b) = know::birds() else { return vec![] }; let mut by: HashMap<u16, Vec<(PathBuf, f32)>> = HashMap::new(); let (mut maybe, mut none) = (vec![], vec![]);
+        let zoo = self.tab == 3; let mine = |s: &Seen| if zoo { s.animal } else { s.bird };
+        let Some(b) = know::names() else { return vec![] }; let mut by: HashMap<u32, Vec<(PathBuf, f32)>> = HashMap::new(); let (mut maybe, mut none) = (vec![], vec![]);
         // shots of the same few seconds in one folder: one weak picture gets the name of its neighbours
-        let mut line: Vec<(&PathBuf, i64, &Arc<Seen>)> = self.files.iter().filter(|f| f.2 != 0).filter_map(|f| Some((&f.0, f.2, self.birds.get(&f.0)?.as_ref().filter(|s| s.bird)?))).collect(); line.sort_by(|a, b| (a.0.parent(), a.1).cmp(&(b.0.parent(), b.1)));
-        let mut help: HashMap<&PathBuf, Arc<Seen>> = HashMap::new(); let mut a = 0; while a < line.len() { let mut z = a + 1; while z < line.len() && z - a < 60 && line[z].0.parent() == line[a].0.parent() && line[z].1 - line[z - 1].1 <= 6 { z += 1; } if z - a > 1 { let v: Vec<&Seen> = line[a..z].iter().map(|x| x.2.as_ref()).collect(); let s = Arc::new(Birds::agree(&v)); for x in &line[a..z] { help.insert(x.0, s.clone()); } } a = z; }
+        let mut line: Vec<(&PathBuf, i64, &Arc<Seen>)> = self.files.iter().filter(|f| f.2 != 0).filter_map(|f| Some((&f.0, f.2, self.birds.get(&f.0)?.as_ref().filter(|s| mine(s))?))).collect(); line.sort_by(|a, b| (a.0.parent(), a.1).cmp(&(b.0.parent(), b.1)));
+        let mut help: HashMap<&PathBuf, Arc<Seen>> = HashMap::new(); let mut a = 0; while a < line.len() { let mut z = a + 1; while z < line.len() && z - a < 60 && line[z].0.parent() == line[a].0.parent() && line[z].1 - line[z - 1].1 <= 6 { z += 1; } if z - a > 1 { let v: Vec<&Seen> = line[a..z].iter().map(|x| x.2.as_ref()).collect(); let s = Arc::new(b.agree(&v)); for x in &line[a..z] { help.insert(x.0, s.clone()); } } a = z; }
         for (p, _, time, _) in &self.files {
-            if let Some(i) = self.my_birds.get(p) { by.entry(*i).or_default().push((p.clone(), 2.0)); continue; } let Some(s) = self.birds.get(p) else { continue };
-            let Some(s) = s.as_ref().filter(|s| s.bird) else { none.push(p.clone()); continue }; let l = b.rank(s, &self.country, month(*time)); let l = match help.get(p) { Some(h) if l.first().is_none_or(|x| x.1 < 0.9) => { let q = b.rank(h, &self.country, month(*time)); if q.first().is_some_and(|x| x.1 >= SURE) { q } else { l } } _ => l }; match l.first() { Some((i, k)) if *k >= SURE => by.entry(*i).or_default().push((p.clone(), *k)), _ => maybe.push(p.clone()) }
+            if let Some(i) = self.my_birds.get(p) { if (*i >= know::ZOO) == zoo { by.entry(*i).or_default().push((p.clone(), 2.0)); } else { none.push(p.clone()); } continue; } let Some(s) = self.birds.get(p) else { continue };
+            let Some(s) = s.as_ref().filter(|s| mine(s)) else { none.push(p.clone()); continue }; let l = b.rank(s, &self.country, month(*time)); let l = match help.get(p) { Some(h) if l.first().is_none_or(|x| x.1 < 0.9) => { let q = b.rank(h, &self.country, month(*time)); if q.first().is_some_and(|x| x.1 >= SURE) { q } else { l } } _ => l }; match l.first() { Some((i, k)) if *k >= SURE => by.entry(*i).or_default().push((p.clone(), *k)), _ => maybe.push(p.clone()) }
         }
         let mut out: Vec<Group> = by.into_iter().map(|(i, l)| { let (title, sub) = names(&b.name(i, &self.country)); let big = |p: &PathBuf| self.birds.get(p).and_then(|s| s.as_ref()).map(|s| (s.at.w * s.at.h).sqrt().min(0.4)).unwrap_or(0.0); let cover = l.iter().max_by(|a, b| (a.1.min(1.0) * big(&a.0)).total_cmp(&(b.1.min(1.0) * big(&b.0)))).map(|x| (x.0.clone(), 0)); let named = l.iter().all(|x| x.1 > 1.0); Group { key: format!("b{i}"), title, sub, files: l.into_iter().map(|x| x.0).collect(), cover, bird: Some(i), named, ..Default::default() } }).collect();
         out.sort_by(|a, b| b.files.len().cmp(&a.files.len()).then(a.title.cmp(&b.title)));
-        for (k, n, l) in [("maybe", t("Not sure"), maybe), ("none", t("No bird found"), none)] { if !l.is_empty() { out.push(Group { key: k.into(), title: n.into(), sub: count_text(l.len()), cover: l.first().map(|p| (p.clone(), 0)), files: l, rest: true, ..Default::default() }); } }
+        for (k, n, l) in [("maybe", t("Not sure"), maybe), ("none", if zoo { t("No animal found") } else { t("No bird found") }, none)] { if !l.is_empty() { out.push(Group { key: k.into(), title: n.into(), sub: count_text(l.len()), cover: l.first().map(|p| (p.clone(), 0)), files: l, rest: true, ..Default::default() }); } }
         out
     }
     fn shots(&self) -> Vec<Group> {
@@ -98,27 +105,27 @@ impl App {
     /// Pictures that changed have to be looked at again.
     pub fn groups_forget(&mut self, p: &Path) { let g = &mut self.groups; g.birds.remove(p); g.faces.remove(p); g.looks.remove(p); g.stale = true; }
     /// How many pictures are still to be looked at.
-    fn missing(&self) -> usize { let g = &self.groups; self.files.iter().filter(|f| match self.cfg.group_tab { 0 => !g.faces.contains_key(&f.path), 1 => !g.birds.contains_key(&f.path) && !g.my_birds.contains_key(&f.path), _ => !g.looks.contains_key(&f.path) }).count() }
+    fn missing(&self) -> usize { let g = &self.groups; self.files.iter().filter(|f| match self.cfg.group_tab { 0 => !g.faces.contains_key(&f.path), 1 | 3 => !g.birds.contains_key(&f.path) && !g.my_birds.contains_key(&f.path), _ => !g.looks.contains_key(&f.path) }).count() }
     /// Looks at the pictures of the folder a few at a time and puts them in groups.
     pub fn groups_step(&mut self) {
         if self.groups.open.is_some() && self.filter.group.is_none() { self.groups.open = None; self.groups.stale = true; }
         if !self.groups.on || self.loading { return; } if !self.groups.read { self.read_mine(); }
-        let tab = self.cfg.group_tab; if tab == 1 && !know::have_birds() { return; } let me = (self.list_id, self.files.len(), tab);
+        let tab = self.cfg.group_tab; if !have(tab) { return; } let me = (self.list_id, self.files.len(), tab);
         if self.groups.known_for != Some(me) {
             if self.groups.loading || !self.groups.busy.is_empty() { return; } self.groups.loading = true; self.groups.known_for = Some(me); let g = &self.groups;
-            let v: Vec<(PathBuf, String)> = self.files.iter().filter(|f| match tab { 0 => !g.faces.contains_key(&f.path), 1 => !g.birds.contains_key(&f.path), _ => false }).map(|f| (f.path.clone(), f.key())).collect(); let s = self.work.store.clone();
-            self.work.later(move || { let (mut a, mut b) = (vec![], vec![]); for (p, k) in v { if tab == 0 { if let Some(x) = s.faces(&k) { a.push((p, Arc::new(x))); } } else if let Some(x) = s.bird(&k) { b.push((p, Some(Arc::new(x)))); } } (a, b) }, |a, (f, b)| { let g = &mut a.groups; g.loading = false; g.faces.extend(f); g.birds.extend(b); g.stale = true; });
+            let v: Vec<(PathBuf, String)> = self.files.iter().filter(|f| match tab { 0 => !g.faces.contains_key(&f.path), 1 | 3 => !g.birds.contains_key(&f.path), _ => false }).map(|f| (f.path.clone(), f.key())).collect(); let s = self.work.store.clone();
+            self.work.later(move || { let (mut a, mut b) = (vec![], vec![]); for (p, k) in v { if tab == 0 { if let Some(x) = s.faces(&k) { a.push((p, Arc::new(x))); } } else if let Some(x) = s.bird(&k).filter(done) { b.push((p, Some(Arc::new(x)))); } } (a, b) }, |a, (f, b)| { let g = &mut a.groups; g.loading = false; g.faces.extend(f); g.birds.extend(b); g.stale = true; });
             return;
         }
         if self.groups.loading { return; }
         let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2); let many = if tab == 2 { cores.clamp(2, 8) } else { (cores * 2 / 3).clamp(1, 12) };
         while self.groups.busy.len() < many {
-            let g = &self.groups; let Some(f) = self.files.iter().find(|f| !g.busy.contains(&f.path) && match tab { 0 => !g.faces.contains_key(&f.path), 1 => !g.birds.contains_key(&f.path) && !g.my_birds.contains_key(&f.path), _ => !g.looks.contains_key(&f.path) }) else { break };
+            let g = &self.groups; let Some(f) = self.files.iter().find(|f| !g.busy.contains(&f.path) && match tab { 0 => !g.faces.contains_key(&f.path), 1 | 3 => !g.birds.contains_key(&f.path) && !g.my_birds.contains_key(&f.path), _ => !g.looks.contains_key(&f.path) }) else { break };
             let (p, q, k) = (f.path.clone(), f.path.clone(), f.key()); let s = self.work.store.clone(); self.groups.busy.insert(p.clone());
             let bad = |p: &Path, e: String| store::log(&format!("{}: {e}", p.display()));
             match tab {
                 0 => self.work.later(move || { let r = std::panic::catch_unwind(|| know::faces(&p)).unwrap_or_else(|_| Err("error".into())).unwrap_or_else(|e| { bad(&p, e); vec![] }); s.put_faces(&k, &r); r.into_iter().map(|x| x.0).collect::<Vec<_>>() }, move |a, r| { let g = &mut a.groups; g.busy.remove(&q); g.faces.insert(q, Arc::new(r)); g.stale = true; }),
-                1 => self.work.later(move || look_at(&s, &p, &k), move |a, r| { if let Err(e) = &r { bad(&q, e.clone()); } let g = &mut a.groups; g.busy.remove(&q); g.birds.insert(q, r.ok().map(|x| Arc::new(x.0))); g.stale = true; }),
+                1 | 3 => self.work.later(move || look_at(&s, &p, &k, 0), move |a, r| { if let Err(e) = &r { bad(&q, e.clone()); } let g = &mut a.groups; g.busy.remove(&q); g.birds.insert(q, r.ok().map(|x| Arc::new(x.0))); g.stale = true; }),
                 _ => self.work.later(move || { let x = s.thumb(&k).and_then(|j| decode::open_bytes(&j, "jpg", 0, false).ok()).map(|s| s.pic).or_else(|| { let x = decode::thumbnail(&p, super::work::THUMB).ok()?.0; if let Ok(j) = crate::save::jpeg(&x, 86) { s.put_thumb(&k, &j); } Some(x) }); x.map(|x| know::glance(&x)).unwrap_or_default() }, move |a, r| { let g = &mut a.groups; g.busy.remove(&q); g.looks.insert(q, Arc::new(r)); g.stale = true; }),
             }
         }
@@ -142,7 +149,7 @@ impl App {
     // ---------- the cards ----------
     pub fn group_cards(&mut self, ui: &mut egui::Ui) {
         egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| { ui.set_width(ui.available_width()); self.group_head(ui); });
-        let tab = self.cfg.group_tab; if tab == 1 && !know::have_birds() { ui.add_space(40.0); ui.vertical_centered(|ui| no_file(ui)); return; }
+        let tab = self.cfg.group_tab; if !have(tab) { ui.add_space(40.0); ui.vertical_centered(|ui| no_file(ui)); return; }
         if self.groups.list.is_empty() { let r = ui.available_rect_before_wrap(); ui.painter().text(r.center(), Align2::CENTER_CENTER, if self.files.is_empty() && !self.loading { t("No pictures in this folder.") } else { t("Looking at the pictures ...") }, FontId::proportional(17.0), style::soft(ui)); return; }
         let list = std::mem::take(&mut self.groups.list); let side = self.cfg.thumb.clamp(130.0, 300.0); let pad = 12.0; let w = ui.available_width() - 16.0; let cols = (((w - pad) / (side + pad)).floor() as usize).max(1); let cw = (w - pad) / cols as f32 - pad; let ph = if tab == 2 { cw * 0.7 } else { cw }; let rh = ph + 58.0 + pad; let mut open = None; let mut need = vec![]; let v = ui.visuals().clone();
         egui::ScrollArea::vertical().auto_shrink(false).id_salt(("cards", tab, &self.dir)).show_viewport(ui, |ui, vp| {
@@ -152,7 +159,7 @@ impl App {
                 // more cards behind it: this is a group
                 if g.files.len() > 1 { p.rect_filled(r.translate(vec2(4.0, 4.0)).with_max_y(r.top() + ph + 4.0), 10.0, v.widgets.inactive.bg_fill); }
                 p.rect_filled(r, 10.0, if e.hovered() { v.widgets.hovered.bg_fill } else { v.panel_fill }); let q = Rect::from_min_size(r.min, vec2(cw, ph)).shrink(5.0);
-                match self.cover(g) { Some(x) => { let s = x.size_vec2(); let (a, b) = (q.width() / q.height(), s.x / s.y); let uv = if b > a { vec2(a / b, 1.0) } else { vec2(1.0, b / a) }; p.add(egui::epaint::RectShape::filled(q, 8.0, Color32::WHITE).with_texture(x.id(), Rect::from_center_size(pos2(0.5, 0.5), uv))); } None => { if let Some((c, _)) = &g.cover { need.push(c.clone()); } p.rect_filled(q, 8.0, v.extreme_bg_color); p.text(q.center(), Align2::CENTER_CENTER, if g.rest { ic::IMAGES } else { [ic::USER, ic::BIRD, ic::IMAGES][tab as usize] }, FontId::proportional(38.0), style::soft(ui)); } }
+                match self.cover(g) { Some(x) => { let s = x.size_vec2(); let (a, b) = (q.width() / q.height(), s.x / s.y); let uv = if b > a { vec2(a / b, 1.0) } else { vec2(1.0, b / a) }; p.add(egui::epaint::RectShape::filled(q, 8.0, Color32::WHITE).with_texture(x.id(), Rect::from_center_size(pos2(0.5, 0.5), uv))); } None => { if let Some((c, _)) = &g.cover { need.push(c.clone()); } p.rect_filled(q, 8.0, v.extreme_bg_color); p.text(q.center(), Align2::CENTER_CENTER, if g.rest { ic::IMAGES } else { [ic::USER, ic::BIRD, ic::IMAGES, ic::PAW_PRINT][tab as usize] }, FontId::proportional(38.0), style::soft(ui)); } }
                 let n = p.layout_no_wrap(g.files.len().to_string(), FontId::new(13.0, egui::FontFamily::Name("bold".into())), Color32::WHITE); let bw = Rect::from_min_size(q.right_top() + vec2(-n.size().x - 20.0, 6.0), n.size() + vec2(14.0, 5.0)); p.rect_filled(bw, 9.0, Color32::from_black_alpha(170)); p.galley(bw.min + vec2(7.0, 2.5), n, Color32::WHITE);
                 if g.named && !g.rest { p.text(q.left_top() + vec2(14.0, 15.0), Align2::CENTER_CENTER, ic::CHECK_CIRCLE, FontId::proportional(20.0), Color32::WHITE); }
                 let line = |s: &str, y: f32, f: FontId, c: Color32| { let mut j = egui::text::LayoutJob::simple_singleline(s.into(), f, c); j.wrap = egui::text::TextWrapping::truncate_at_width(cw - 18.0); let g = p.layout_job(j); p.galley(pos2(r.left() + 9.0, r.top() + ph + y), g, c); };
@@ -165,22 +172,22 @@ impl App {
     fn group_head(&mut self, ui: &mut egui::Ui) {
         let old = (self.cfg.group_tab, self.cfg.shots_how, self.cfg.country.clone(), self.cfg.once); let mut close = false; let mut deep = false; let mut write = false;
         ui.horizontal_wrapped(|ui| {
-            for (i, (c, n)) in [(ic::USERS, t("People")), (ic::BIRD, t("Birds")), (ic::IMAGES, t("Similar shots"))].into_iter().enumerate() { let on = self.cfg.group_tab == i as u8; let b = egui::Button::new(style::bold(format!("{c}  {n}")).size(15.5).color(if on { Color32::WHITE } else { ui.visuals().text_color() })).min_size(vec2(0.0, 34.0)); if ui.add(if on { b.fill(style::accent(ui)) } else { b }).clicked() { self.cfg.group_tab = i as u8; } }
+            for (i, c, n) in [(0u8, ic::USERS, t("People")), (1, ic::BIRD, t("Birds")), (3, ic::PAW_PRINT, t("Other animals")), (2, ic::IMAGES, t("Similar shots"))] { let on = self.cfg.group_tab == i; let b = egui::Button::new(style::bold(format!("{c}  {n}")).size(15.5).color(if on { Color32::WHITE } else { ui.visuals().text_color() })).min_size(vec2(0.0, 34.0)); if ui.add(if on { b.fill(style::accent(ui)) } else { b }).clicked() { self.cfg.group_tab = i; } }
             ui.separator();
-            match self.cfg.group_tab { 0 => { ui.checkbox(&mut self.cfg.once, t("Also faces seen only once")); } 1 => self.country_box(ui), _ => { let l = [t("One burst"), t("Same scene"), t("Loose")]; for (i, n) in l.into_iter().enumerate() { ui.selectable_value(&mut self.cfg.shots_how, i as u8, n); } } }
+            match self.cfg.group_tab { 0 => { ui.checkbox(&mut self.cfg.once, t("Also faces seen only once")); } 1 | 3 => self.country_box(ui), _ => { let l = [t("One burst"), t("Same scene"), t("Loose")]; for (i, n) in l.into_iter().enumerate() { ui.selectable_value(&mut self.cfg.shots_how, i as u8, n); } } }
             deep = ui.checkbox(&mut self.cfg.deep, t("Show pictures from subfolders too")).changed();
             if ui.button(format!("{} {}", ic::X, t("Close the groups"))).on_hover_text("U, Esc").clicked() { close = true; }
             // last, so that the other buttons never change their place
-            if self.cfg.group_tab == 1 && self.groups.list.iter().any(|g| g.bird.is_some()) { ui.separator(); if ui.button(format!("{} {}", ic::HASH, t("Write all names as keywords"))).clicked() { write = true; } }
+            if wild(self.cfg.group_tab) && self.groups.list.iter().any(|g| g.bird.is_some()) { ui.separator(); if ui.button(format!("{} {}", ic::HASH, t("Write all names as keywords"))).clicked() { write = true; } }
         });
-        let (all, left) = (self.files.len(), self.missing()); if left > 0 && all > 0 && !(self.cfg.group_tab == 1 && !know::have_birds()) { ui.horizontal(|ui| { ui.add(egui::ProgressBar::new((all - left) as f32 / all as f32).desired_width(260.0).desired_height(8.0)); ui.label(RichText::new(format!("{} {} / {all}", t("Looking at the pictures ..."), all - left)).small()); }); }
+        let (all, left) = (self.files.len(), self.missing()); if left > 0 && all > 0 && have(self.cfg.group_tab) { ui.horizontal(|ui| { ui.add(egui::ProgressBar::new((all - left) as f32 / all as f32).desired_width(260.0).desired_height(8.0)); ui.label(RichText::new(format!("{} {} / {all}", t("Looking at the pictures ..."), all - left)).small()); }); }
         else if self.cfg.group_tab == 0 { ui.label(RichText::new(t("Click a face and write the name once. The app then finds this person in other folders too. Names stay on this computer.")).small().weak()); }
         if old.0 != self.cfg.group_tab { self.groups.list.clear(); self.groups.made = None; } if old != (self.cfg.group_tab, self.cfg.shots_how, self.cfg.country.clone(), self.cfg.once) { self.groups.stale = true; self.groups.made = None; }
         if deep { self.refresh(); } if close { self.toggle_groups(); } if write { self.dlg = Some(Dialog::More(More::AllNames(self.groups.list.iter().filter_map(|g| Some((g.bird?, g.files.clone()))).collect()))); }
     }
     pub fn country_box(&mut self, ui: &mut egui::Ui) {
-        let Some(b) = know::birds() else { return }; let now = self.country(); let n = b.countries().find(|c| c.0 == now).map(|c| c.1.to_string()).unwrap_or_else(|| t("Whole world").into());
-        egui::ComboBox::from_id_salt("country").width(130.0).height(420.0).selected_text(if self.cfg.country.is_none() { RichText::new(format!("{} {n}?", ic::GLOBE)).color(ui.visuals().warn_fg_color) } else { RichText::new(format!("{} {n}", ic::GLOBE)) }).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| { let id = egui::Id::new("country-find"); let mut q: String = ui.data(|d| d.get_temp(id)).unwrap_or_default(); ui.add(egui::TextEdit::singleline(&mut q).hint_text(t("Find a country")).desired_width(170.0)); let f = know::plain(&q); ui.data_mut(|d| d.insert_temp(id, q)); let was = self.cfg.country.clone(); let mut l: Vec<(&str, &str)> = b.countries().collect(); l.sort_by_key(|c| (c.0 != lang::region(), c.1)); if ui.selectable_label(now.is_empty(), t("Whole world")).clicked() { self.cfg.country = Some(String::new()); } for (c, n) in l { if know::plain(n).contains(&f) && ui.selectable_label(now == c, n).clicked() { self.cfg.country = Some(c.into()); } } if self.cfg.country != was { ui.data_mut(|d| d.insert_temp(id, String::new())); ui.close(); } }).response.on_hover_text(t("Birds that live in this country in the month of the photo are preferred"));
+        let Some(b) = know::names() else { return }; let now = self.country(); let n = b.countries().find(|c| c.0 == now).map(|c| c.1.to_string()).unwrap_or_else(|| t("Whole world").into());
+        egui::ComboBox::from_id_salt("country").width(130.0).height(420.0).selected_text(if self.cfg.country.is_none() { RichText::new(format!("{} {n}?", ic::GLOBE)).color(ui.visuals().warn_fg_color) } else { RichText::new(format!("{} {n}", ic::GLOBE)) }).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| { let id = egui::Id::new("country-find"); let mut q: String = ui.data(|d| d.get_temp(id)).unwrap_or_default(); ui.add(egui::TextEdit::singleline(&mut q).hint_text(t("Find a country")).desired_width(170.0)); let f = know::plain(&q); ui.data_mut(|d| d.insert_temp(id, q)); let was = self.cfg.country.clone(); let mut l: Vec<(&str, &str)> = b.countries().collect(); l.sort_by_key(|c| (c.0 != lang::region(), c.1)); if ui.selectable_label(now.is_empty(), t("Whole world")).clicked() { self.cfg.country = Some(String::new()); } for (c, n) in l { if know::plain(n).contains(&f) && ui.selectable_label(now == c, n).clicked() { self.cfg.country = Some(c.into()); } } if self.cfg.country != was { ui.data_mut(|d| d.insert_temp(id, String::new())); ui.close(); } }).response.on_hover_text(t("Birds and animals that live in this country are preferred, birds also by the month of the photo"));
     }
 
     // ---------- one group ----------
@@ -194,9 +201,9 @@ impl App {
                 // people who are known already
                 if !g.named || e.has_focus() { let mut l: Vec<(&String, usize)> = know::count(self.groups.mine.values().map(|x| &x.0).filter(|x| !x.is_empty() && !x.starts_with('!'))).into_iter().collect(); l.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0))); let q = know::plain(&n); let l: Vec<String> = l.into_iter().map(|x| x.0.clone()).filter(|x| *x != g.title && (q.is_empty() || know::plain(x).contains(&q))).take(6).collect(); for x in l { if ui.button(&x).clicked() { save = Some(x); } } }
                 ui.separator(); if ui.button(format!("{} {}", ic::USER_MINUS, t("Not this person"))).on_hover_text(t("Takes the selected pictures out of this group")).clicked() { act = 1; } if !g.named && ui.button(format!("{} {}", ic::EYE_SLASH, t("Do not show this face"))).clicked() { act = 2; } if g.named && ui.button(format!("{} {}", ic::HASH, t("Write the name as a keyword"))).clicked() { act = 3; }
-            } else if tab == 1 {
+            } else if wild(tab) {
                 ui.label(style::bold(&g.title).size(16.0)); ui.label(RichText::new(&g.sub).weak()); ui.separator();
-                if ui.button(format!("{} {}", ic::BIRD, if g.bird.is_some() { t("Another name") } else { t("Name of the bird") })).on_hover_text("N").clicked() { act = 4; } if g.bird.is_some() && !g.named && ui.button(format!("{} {}", ic::CHECK, t("The name is right"))).clicked() { act = 5; } if g.bird.is_some() && ui.button(format!("{} {}", ic::HASH, t("Write the name as a keyword"))).clicked() { act = 3; }
+                if ui.button(format!("{} {}", ic::BIRD, if g.bird.is_some() { t("Another name") } else { t("Name of the bird or animal") })).on_hover_text("N").clicked() { act = 4; } if g.bird.is_some() && !g.named && ui.button(format!("{} {}", ic::CHECK, t("The name is right"))).clicked() { act = 5; } if g.bird.is_some() && ui.button(format!("{} {}", ic::HASH, t("Write the name as a keyword"))).clicked() { act = 3; }
             } else { ui.label(style::bold(&g.title).size(16.0)); if tab == 2 && !g.rest { ui.label(RichText::new(&g.sub).weak()); ui.separator(); if ui.button(format!("{} {}", ic::CROSSHAIR, t("Show the sharpest"))).on_hover_text(t("Measures all pictures of this group and goes to the one where the subject is sharpest")).clicked() { act = 6; } if ui.button(format!("{} {}", ic::COLUMNS, t("Compare"))).on_hover_text("C").clicked() { act = 7; } } }
         });
         if back { self.close_group(); } if let Some(n) = save { self.name_person(&g, &n); }
@@ -230,43 +237,44 @@ impl App {
         if !self.groups.read { self.read_mine(); } self.dlg = Some(Dialog::More(More::Bird(Box::new(Ask::new(v, p)))));
     }
     /// Remembers the name of the bird in these files and writes it as keywords.
-    pub fn name_birds(&mut self, v: &[PathBuf], id: u16, write: bool) {
-        if !self.groups.read { self.read_mine(); } let Some(b) = know::birds() else { return }; let c = self.country(); let mut drop: Vec<String> = vec![];
+    pub fn name_birds(&mut self, v: &[PathBuf], id: u32, write: bool) {
+        if !self.groups.read { self.read_mine(); } let Some(b) = know::names() else { return }; let c = self.country(); let mut drop: Vec<String> = vec![];
         for p in v { if let Some(o) = self.groups.my_birds.insert(p.clone(), id) { if o != id { let n = b.name(o, &c); drop.extend([n.en, n.vi.clone(), n.sci, names(&b.name(o, &c)).0]); } } self.work.store.set_bird(p, Some(id)); } drop.retain(|x| !x.is_empty()); drop.sort(); drop.dedup();
         self.groups.stale = true; self.groups.made = None; let add = self.bird_words(&b, id); if write { drop.retain(|x| !add.contains(x)); self.change_words(v, &add, &drop); } self.say(format!("{}: {}", names(&b.name(id, &c)).0, count_text(v.len())));
     }
-    fn bird_words(&self, b: &Birds, id: u16) -> Vec<String> { let n = b.name(id, &self.country()); let w = self.cfg.bird_words; let mut v = vec![]; if w & 2 != 0 && !n.vi.is_empty() { let mut c = n.vi.chars(); v.push(c.next().unwrap().to_uppercase().collect::<String>() + c.as_str()); } if w & 1 != 0 || (v.is_empty() && w & 4 == 0) { v.push(n.en); } if w & 4 != 0 { v.push(n.sci); } v }
+    pub(super) fn bird_words(&self, b: &Names, id: u32) -> Vec<String> { let n = b.name(id, &self.country()); let w = self.cfg.bird_words; let mut v = vec![]; if w & 2 != 0 && !n.vi.is_empty() { let mut c = n.vi.chars(); v.push(c.next().unwrap().to_uppercase().collect::<String>() + c.as_str()); } if w & 1 != 0 || (v.is_empty() && w & 4 == 0) { v.push(n.en); } if w & 4 != 0 { v.push(n.sci); } v }
     /// Writes the names of groups as keywords, without saying that every single one was checked.
-    pub fn write_names(&mut self, l: Vec<(u16, Vec<PathBuf>)>) { let Some(b) = know::birds() else { return }; let mut n = 0; for (i, v) in &l { let w = self.bird_words(&b, *i); self.change_words(v, &w, &[]); n += v.len(); } self.say(format!("{}: {}", t("Names written as keywords"), count_text(n))); }
+    pub fn write_names(&mut self, l: Vec<(u32, Vec<PathBuf>)>) { let Some(b) = know::names() else { return }; let mut n = 0; for (i, v) in &l { let w = self.bird_words(&b, *i); self.change_words(v, &w, &[]); n += v.len(); } self.say(format!("{}: {}", t("Names written as keywords"), count_text(n))); }
 
     pub fn bird_window(&mut self, ui: &mut egui::Ui, d: &mut Ask, keep: &mut bool) {
-        super::dialogs::title(ui, t("Name of the bird")); if !know::have_birds() { no_file(ui); ui.add_space(8.0); if ui.button(t("Close")).clicked() { *keep = false; } return; }
-        if !d.asked { d.asked = true; d.old = self.groups.my_birds.get(&d.p).copied(); if let Some(f) = self.file(&d.p) { let (p, k, s) = (d.p.clone(), f.key(), self.work.store.clone()); let q = p.clone(); self.work.later(move || look_at(&s, &p, &k), move |a, r| { let r = match r { Ok((s, j)) => { a.groups.birds.insert(q.clone(), Some(Arc::new(s.clone()))); (Ok(s), Some(j)) } Err(e) => (Err(e), None) }; if let Some(Dialog::More(More::Bird(d))) = &mut a.dlg { if d.p == q { d.seen = Some(r.0); d.pic = r.1; } } }); } }
-        let country = self.country(); let mo = self.file(&d.p).and_then(|f| f.info.as_ref()).map(|i| month(i.taken)).unwrap_or(0); let mut pick = None; let c = ui.ctx().clone(); let b = know::birds();
+        super::dialogs::title(ui, t("Name of the bird or animal")); if !know::have_birds() { no_file(ui); ui.add_space(8.0); if ui.button(t("Close")).clicked() { *keep = false; } return; }
+        if !d.asked { d.asked = true; d.old = self.groups.my_birds.get(&d.p).copied(); if let Some(f) = self.file(&d.p) { let (p, k, s) = (d.p.clone(), f.key(), self.work.store.clone()); let (q, want) = (p.clone(), d.want); self.work.later(move || look_at(&s, &p, &k, want), move |a, r| { let r = match r { Ok((s, j)) => { a.groups.birds.insert(q.clone(), Some(Arc::new(s.clone()))); (Ok(s), Some(j)) } Err(e) => (Err(e), None) }; if let Some(Dialog::More(More::Bird(d))) = &mut a.dlg { if d.p == q && d.want == want { d.seen = Some(r.0); d.pic = r.1; } } }); } }
+        let country = self.country(); let mo = self.file(&d.p).and_then(|f| f.info.as_ref()).map(|i| month(i.taken)).unwrap_or(0); let mut pick = None; let c = ui.ctx().clone(); let b = know::names();
         ui.horizontal_top(|ui| {
             // the bird that was looked at
-            let id = egui::Id::new(("bird", &d.p)); let tx: Option<TextureHandle> = c.data(|x| x.get_temp(id)); let tx = tx.or_else(|| { let s = decode::open_bytes(d.pic.as_ref()?, "jpg", 0, false).ok()?; let x = super::view::texture(&c, &s.pic, super::view::smooth()); c.data_mut(|m| m.insert_temp(id, x.clone())); Some(x) }).or_else(|| self.thumb(&d.p));
+            let id = egui::Id::new(("bird", &d.p, d.want)); let tx: Option<TextureHandle> = c.data(|x| x.get_temp(id)); let tx = tx.or_else(|| { let s = decode::open_bytes(d.pic.as_ref()?, "jpg", 0, false).ok()?; let x = super::view::texture(&c, &s.pic, super::view::smooth()); c.data_mut(|m| m.insert_temp(id, x.clone())); Some(x) }).or_else(|| self.thumb(&d.p));
             ui.vertical(|ui| { ui.set_width(250.0); let (r, _) = ui.allocate_exact_size(vec2(250.0, 250.0), Sense::hover()); ui.painter().rect_filled(r, 10.0, ui.visuals().extreme_bg_color); if let Some(x) = tx { let s = x.size_vec2(); let k = (250.0 / s.x).min(250.0 / s.y); ui.painter().add(egui::epaint::RectShape::filled(Rect::from_center_size(r.center(), s * k), 10.0, Color32::WHITE).with_texture(x.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)))); }
-                ui.add(egui::Label::new(RichText::new(d.p.file_name().unwrap_or_default().to_string_lossy()).small().weak()).truncate()); if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui); });
+                ui.add(egui::Label::new(RichText::new(d.p.file_name().unwrap_or_default().to_string_lossy()).small().weak()).truncate()); if self.cfg.country.is_none() { ui.label(RichText::new(t("In which country was this photo taken?")).color(ui.visuals().warn_fg_color)); } self.country_box(ui);
+                if know::have_animals() { let was = d.want; let now = if d.want > 0 { d.want } else { match &d.seen { Some(Ok(s)) if s.bird => 1, Some(Ok(s)) if s.animal => 2, _ => 0 } }; ui.horizontal(|ui| { for (k, c, n) in [(1u8, ic::BIRD, t("Bird")), (2, ic::PAW_PRINT, t("Other animal"))] { if ui.add_enabled(d.seen.is_some(), egui::Button::new(format!("{c} {n}")).selected(now == k)).on_hover_text(t("Wrong? Say what it is and the picture is looked at again")).clicked() && now != k { d.want = k; } } }); if d.want != was { d.asked = false; d.seen = None; d.pic = None; } } });
             ui.vertical(|ui| { ui.set_width(ui.available_width());
                 match (&d.seen, &b) {
-                    (None, _) => { ui.add_space(90.0); ui.horizontal(|ui| { ui.spinner(); ui.label(t("Looking at the bird ...")); }); } (Some(Err(e)), _) => { ui.label(RichText::new(e).color(Color32::from_rgb(235, 100, 100))); }
+                    (None, _) => { ui.add_space(90.0); ui.horizontal(|ui| { ui.spinner(); ui.label(t("Looking at the picture ...")); }); } (Some(Err(e)), _) => { ui.label(RichText::new(e).color(Color32::from_rgb(235, 100, 100))); }
                     (Some(Ok(s)), Some(b)) => {
-                        let l = b.rank(s, &country, mo); if !s.bird { ui.label(RichText::new(format!("{}  {}", ic::WARNING, t("No bird was recognized in this picture. These names are only a guess."))).color(ui.visuals().warn_fg_color)); }
+                        let l = b.rank(s, &country, mo); if !s.bird && !s.animal { ui.label(RichText::new(format!("{}  {}", ic::WARNING, t("No bird or animal was recognized in this picture. These names are only a guess."))).color(ui.visuals().warn_fg_color)); }
                         else if l.first().is_some_and(|x| x.1 < SURE) { ui.label(RichText::new(format!("{}  {}", ic::QUESTION, t("Not sure. Please compare with other photos."))).color(ui.visuals().warn_fg_color)); }
                         for (i, (id, k)) in l.iter().take(4).enumerate() {
                             let n = b.name(*id, &country); let (a, z) = names(&n); let on = d.old == Some(*id); let (r, e) = ui.allocate_exact_size(vec2(ui.available_width(), 54.0), Sense::click()); let v = ui.visuals(); let p = ui.painter(); p.rect_filled(r, 9.0, if e.hovered() { v.widgets.hovered.bg_fill } else { v.widgets.inactive.weak_bg_fill }); p.rect_filled(Rect::from_min_size(r.min, vec2(r.width() * k.clamp(0.0, 1.0), r.height())), 9.0, style::accent(ui).gamma_multiply(0.45)); if on || i == 0 { p.rect_stroke(r, 9.0, Stroke::new(1.5_f32, v.hyperlink_color), StrokeKind::Inside); }
                             p.text(r.left_top() + vec2(12.0, 17.0), Align2::LEFT_CENTER, format!("{}   {a}{}", i + 1, if on { format!("  {}", ic::CHECK) } else { String::new() }), FontId::new(16.0, egui::FontFamily::Name("bold".into())), v.text_color()); p.text(r.left_top() + vec2(35.0, 38.0), Align2::LEFT_CENTER, z, FontId::proportional(12.5), style::soft(ui)); p.text(r.right_center() - vec2(12.0, 0.0), Align2::RIGHT_CENTER, format!("{:.0} %", k * 100.0), FontId::proportional(15.0), v.text_color());
-                            e.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &a)); if e.on_hover_text(t("Click: this is the bird")).clicked() || (d.q.is_empty() && !c.wants_keyboard_input() && ui.input(|x| x.key_pressed([Key::Num1, Key::Num2, Key::Num3, Key::Num4][i]))) { pick = Some(*id); }
+                            e.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &a)); if e.on_hover_text(t("Click: this is the right name")).clicked() || (d.q.is_empty() && !c.wants_keyboard_input() && ui.input(|x| x.key_pressed([Key::Num1, Key::Num2, Key::Num3, Key::Num4][i]))) { pick = Some(*id); }
                         }
-                        ui.horizontal_wrapped(|ui| { let best = d.old.or(l.first().map(|x| x.0)); if let Some(n) = best.map(|i| b.name(i, &country)).filter(|n| !n.code.is_empty()) { if ui.button(format!("{} {}", ic::IMAGES, t("Photos of this bird"))).on_hover_text("ebird.org").clicked() { let _ = sys::open(format!("https://ebird.org/species/{}", n.code).as_ref()); } }
-                            if ui.button(format!("{} Google Lens", ic::MAGNIFYING_GLASS)).on_hover_text(t("Copies the bird and opens Google. Click the camera sign there and press Ctrl+V.")).clicked() { if let Some(s) = d.pic.as_ref().and_then(|j| decode::open_bytes(j, "jpg", 0, false).ok()) { #[cfg(windows)] { sys::clip::set(&[], false, Some(&s.pic)); } #[cfg(not(windows))] c.copy_image(egui::ColorImage::from_rgba_unmultiplied([s.pic.w, s.pic.h], &s.pic.px)); let _ = sys::open("https://www.google.com/imghp".as_ref()); self.say(t("The bird is copied. Click the camera sign on the page and press Ctrl+V.")); } } });
-                    } _ => { ui.label(t("The bird names could not be loaded.")); }
+                        ui.horizontal_wrapped(|ui| { let best = d.old.or(l.first().map(|x| x.0)); if let Some(n) = best.map(|i| b.name(i, &country)).filter(|n| n.id >= know::ZOO || !n.code.is_empty()) { if ui.button(format!("{} {}", ic::IMAGES, t("Photos of this animal"))).on_hover_text(if n.id < know::ZOO { "ebird.org" } else { "inaturalist.org" }).clicked() { let _ = sys::open((if n.id < know::ZOO { format!("https://ebird.org/species/{}", n.code) } else { format!("https://www.inaturalist.org/taxa/{}", n.sci.replace(' ', "-")) }).as_ref()); } }
+                            if ui.button(format!("{} Google Lens", ic::MAGNIFYING_GLASS)).on_hover_text(t("Copies the animal and opens Google. Click the camera sign there and press Ctrl+V.")).clicked() { if let Some(s) = d.pic.as_ref().and_then(|j| decode::open_bytes(j, "jpg", 0, false).ok()) { #[cfg(windows)] { sys::clip::set(&[], false, Some(&s.pic)); } #[cfg(not(windows))] c.copy_image(egui::ColorImage::from_rgba_unmultiplied([s.pic.w, s.pic.h], &s.pic.px)); let _ = sys::open("https://www.google.com/imghp".as_ref()); self.say(t("The picture of the animal is copied. Click the camera sign on the page and press Ctrl+V.")); } } });
+                    } _ => { ui.label(t("The names could not be loaded.")); }
                 }
             });
         });
-        ui.add_space(4.0); ui.separator(); let e = ui.add(egui::TextEdit::singleline(&mut d.q).hint_text(t("Another bird: write a part of its name")).desired_width(f32::INFINITY).margin(egui::Margin::symmetric(10, 7))); let _ = e;
-        if let (Some(b), true) = (&b, d.q.trim().len() > 1) { let l = b.find(&d.q, &country, mo); if l.is_empty() { ui.label(RichText::new(t("No bird has this name.")).weak()); } ui.horizontal_wrapped(|ui| for n in l { let (a, z) = names(&n); if ui.button(a).on_hover_text(z).clicked() { pick = Some(n.id); } }); }
+        ui.add_space(4.0); ui.separator(); let e = ui.add(egui::TextEdit::singleline(&mut d.q).hint_text(t("Another name: write a part of it")).desired_width(f32::INFINITY).margin(egui::Margin::symmetric(10, 7))); let _ = e;
+        if let (Some(b), true) = (&b, d.q.trim().len() > 1) { let l = b.find(&d.q, &country, mo); if l.is_empty() { ui.label(RichText::new(t("No bird or animal has this name.")).weak()); } ui.horizontal_wrapped(|ui| for n in l { let (a, z) = names(&n); if ui.button(a).on_hover_text(z).clicked() { pick = Some(n.id); } }); }
         let w = &mut self.cfg.bird_words; ui.horizontal_wrapped(|ui| { ui.label(RichText::new(t("Written as keywords:")).weak()); for (k, n) in [(2u8, "Tiếng Việt"), (1, "English"), (4, "Latin")] { let mut on = *w & k != 0; if ui.checkbox(&mut on, n).changed() { *w ^= k; } } });
         if d.files.len() > 1 { let mut all = d.files.len() > 1; if ui.checkbox(&mut all, format!("{} ({})", t("The same name for all selected pictures"), d.files.len())).changed() { d.files = vec![d.p.clone()]; } }
         ui.add_space(6.0); ui.horizontal(|ui| { if ui.add(egui::Button::new(t("Close")).min_size(vec2(90.0, 34.0))).clicked() { *keep = false; } if let Some(o) = d.old { let n = b.as_ref().map(|b| names(&b.name(o, &country)).0).unwrap_or_default(); if ui.button(format!("{} {}: {n}", ic::X, t("Take the name away"))).clicked() { let drop = b.as_ref().map(|b| { let n = b.name(o, &country); let u = names(&n).0; vec![n.en, n.vi, n.sci, u] }).unwrap_or_default(); for p in &d.files { self.groups.my_birds.remove(p); self.work.store.set_bird(p, None); } let v = d.files.clone(); self.change_words(&v, &[], &drop); self.groups.stale = true; *keep = false; } } });
@@ -274,5 +282,5 @@ impl App {
     }
 }
 /// What is known about the bird in a file, or a first look at it.
-fn look_at(s: &store::Store, p: &Path, k: &str) -> Result<(Seen, Vec<u8>), String> { if let (Some(x), Some(j)) = (s.bird(k), s.bird_pic(k)) { return Ok((x, j)); } let b = know::birds().ok_or_else(|| t("The bird names could not be loaded.").to_string())?; let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| b.look(p))).unwrap_or_else(|_| Err("error".into()))?; s.put_bird(k, &r.0, &r.1); Ok(r) }
-fn no_file(ui: &mut egui::Ui) { ui.label(style::bold(t("The file with the bird names is missing.")).size(16.0)); ui.add(egui::Label::new(format!("{} {}", know::BIRD_FILE, t("belongs in the same folder as the program."))).wrap()); if ui.button(format!("{} {}", ic::GITHUB_LOGO, t("Get the file"))).on_hover_text(MORE_BIRDS).clicked() { let _ = sys::open(MORE_BIRDS.as_ref()); } }
+pub(super) fn look_at(s: &store::Store, p: &Path, k: &str, want: u8) -> Result<(Seen, Vec<u8>), String> { if want == 0 { if let (Some(x), Some(j)) = (s.bird(k).filter(done), s.bird_pic(k)) { return Ok((x, j)); } } let b = know::names().ok_or_else(|| t("The names could not be loaded.").to_string())?; let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| b.look(p, want))).unwrap_or_else(|_| Err("error".into()))?; s.put_bird(k, &r.0, &r.1); Ok(r) }
+fn no_file(ui: &mut egui::Ui) { ui.label(style::bold(t("A file with names is missing.")).size(16.0)); ui.add(egui::Label::new(format!("{} {}", if know::have_birds() { know::ANIMAL_FILE } else { know::BIRD_FILE }, t("belongs in the same folder as the program."))).wrap()); if ui.button(format!("{} {}", ic::GITHUB_LOGO, t("Get the file"))).on_hover_text(MORE_BIRDS).clicked() { let _ = sys::open(MORE_BIRDS.as_ref()); } }

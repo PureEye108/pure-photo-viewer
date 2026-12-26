@@ -1,16 +1,14 @@
 //! More windows: first start, about, photos from a card, slide show as a web page, printing and others.
-use super::{dialogs::{count, folder_pick, title, Dialog}, style::{self, ic}, App};
+use super::{dialogs::{count, title}, style::{self, ic}, App};
 use crate::{batch, decode, extra, lang::{self, t}, save, sys};
 use eframe::egui::{self, vec2, RichText, ScrollArea};
 use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 
 pub enum More {
-    Welcome, About, Import(Box<Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
+    Welcome, About, Import(Box<super::import::Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
     /// keywords of these files, and what is being typed
-    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople, AllNames(Vec<(u16, Vec<PathBuf>)>),
+    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople, AllNames(Vec<(u32, Vec<PathBuf>)>),
 }
-#[derive(Default)]
-pub struct Card { from: Option<PathBuf>, cards: Vec<PathBuf>, asked: bool, files: Vec<PathBuf>, counted: Option<(PathBuf, bool)>, counting: bool, first: crate::meta::Info }
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub struct Paper { pub size: usize, pub each: usize, pub names: bool, pub margin: f32 }
@@ -32,8 +30,7 @@ fn link(ui: &mut egui::Ui, i: &str, text: &str, url: &str) { if ui.add(egui::But
 pub const SITE: &str = "https://pureeye.art"; const CODE: &str = "https://github.com/PureEye108/pure-photo-viewer";
 
 impl App {
-    pub fn start_import(&mut self) { self.dlg = Some(Dialog::More(More::Import(Default::default()))); }
-    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 620.0, More::Drop(..) => 560.0, More::Bird(_) => 700.0, _ => 500.0 } }
+    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 800.0, More::Drop(..) => 560.0, More::Bird(_) => 700.0, _ => 500.0 } }
     pub fn more(&mut self, ui: &mut egui::Ui, d: &mut More, high: f32) -> bool {
         let mut keep = true;
         match d {
@@ -64,22 +61,7 @@ impl App {
                 });
                 ui.add_space(8.0); if ui.button(t("Close")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) { keep = false; }
             }
-            More::Import(c) => {
-                title(ui, t("Photos from a card or camera"));
-                if !c.asked { c.asked = true; if let Some(d) = self.dir.as_ref().and_then(|d| d.ancestors().find(|q| q.file_name().is_some_and(|n| n.eq_ignore_ascii_case("DCIM")))) { c.from = d.parent().map(|p| p.to_path_buf()); } self.work.later(sys::cards, |a, v| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { if c.from.is_none() { c.from = v.first().cloned(); } c.cards = v; }); }
-                ui.horizontal(|ui| { ui.label(t("From")); if let Some(f) = &c.from { ui.label(style::bold(f.display().to_string())); } for d in &c.cards { if c.from.as_ref() != Some(d) && ui.button(d.display().to_string()).clicked() { c.from = Some(d.clone()); } } if ui.button(format!("{}  {}", ic::FOLDER_OPEN, t("Choose folder"))).clicked() { if let Some(d) = rfd::FileDialog::new().pick_folder() { c.from = Some(d); } } });
-                if c.from.is_none() { ui.label(RichText::new(t("No memory card was found. Put it in, or choose the folder with the photos.")).weak()); if ui.button(t("Look again")).clicked() { c.asked = false; } }
-                let o = &mut self.cfg.import; let want = c.from.clone().map(|f| (f, o.videos));
-                if want.is_some() && c.counted != want && !c.counting { c.counting = true; let (f, v) = want.clone().unwrap(); let k = want.clone(); self.work.later(move || { let l = extra::on_card(&f, v); let i = l.iter().find(|p| decode::is_picture(p)).map(|p| extra::dated(p)).unwrap_or_default(); (l, i) }, move |a, (l, i)| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { c.first = i; c.files = l; c.counted = k; c.counting = false; }); }
-                if c.counting { ui.horizontal(|ui| { ui.spinner(); ui.label(t("Reading the folder ...")); }); } else if c.from.is_some() { ui.label(format!("{} {}", c.files.len(), t("files found"))); }
-                ui.separator(); ui.horizontal(|ui| { ui.label(t("To")); }); folder_pick(ui, &mut o.to); if o.to.is_none() { ui.label(RichText::new(t("Choose where the photos are kept.")).weak()); }
-                ui.horizontal(|ui| { ui.label(t("New folders")); egui::ComboBox::from_id_salt("sub").width(250.0).selected_text(o.sub.clone()).show_ui(ui, |ui| for s in ["", "{date}", "{year}/{date}", "{year}/{month}", "{year}/{month}/{day}", "{camera}/{date}"] { ui.selectable_value(&mut o.sub, s.to_string(), if s.is_empty() { t("No new folders") } else { s }); }); ui.add(egui::TextEdit::singleline(&mut o.sub).desired_width(170.0)); });
-                ui.horizontal(|ui| { ui.label(t("New name")); ui.add(egui::TextEdit::singleline(&mut o.name).desired_width(250.0)).on_hover_text("{name} {nnn} {date} {time} {year} {month} {day} {camera}"); ui.label(t("Number from")); ui.add(egui::DragValue::new(&mut o.start)); });
-                if let (Some(f), Some(to)) = (c.files.first(), &o.to) { let f = c.files.iter().find(|p| decode::is_picture(p)).unwrap_or(f); let mut ex = to.clone(); for q in o.sub.split(['/', '\\']).filter(|q| !q.trim().is_empty()) { ex.push(batch::new_name(q, f, o.start, &c.first)); } ex.push(format!("{}.{}", batch::new_name(&o.name, f, o.start, &c.first), f.extension().unwrap_or_default().to_string_lossy())); ui.label(RichText::new(format!("{}: {}", t("For example"), ex.display())).small().weak()); }
-                ui.checkbox(&mut o.videos, t("Copy films too")); ui.checkbox(&mut o.open, t("Show the new photos afterwards")); ui.label(RichText::new(t("Photos that were copied before are skipped. Nothing on the card is changed or deleted.")).weak());
-                let ready = !c.counting && !c.files.is_empty() && o.to.is_some();
-                if buttons(ui, t("Copy"), ready, &mut keep) { let (v, o) = (std::mem::take(&mut c.files), self.cfg.import.clone()); let (show, root) = (o.open, o.to.clone()); self.long(t("Copying"), move |p| extra::import(&v, &o, p), move |a, r| match r { Ok((n, same)) => { a.say(format!("{}: {}   {}: {same}", t("Copied"), n.len(), t("Skipped"))); if let (true, Some(d)) = (show, n.last().and_then(|p| p.parent())) { let one = n.iter().all(|p| p.parent() == Some(d)); a.cfg.sort = super::Sort::Name; a.go(if one { d.to_path_buf() } else { root.unwrap_or_else(|| d.to_path_buf()) }); } } Err(e) => a.fail(e) }); }
-            }
+            More::Import(c) => self.import_window(ui, c, high, &mut keep),
             More::Mail(v, side) => {
                 title(ui, t("Small copies for e-mail")); ui.label(count(v)); ui.horizontal(|ui| { ui.label(t("Long side")); for s in [1024, 1600, 2048, 3000] { ui.selectable_value(side, s, format!("{s} px")); } });
                 ui.add(egui::Label::new(RichText::new(t("The app makes small JPEG copies, opens their folder and a new e-mail. Drag the pictures from the folder into the e-mail or a chat.")).weak()).wrap());

@@ -38,19 +38,23 @@ struct Head { names: Vec<(String, String, String, String)>, countries: Vec<(Stri
 /// The file `bird-names.ppv`: names of 10,964 birds, where and in which month they are seen, and the network.
 pub struct Birds { h: Head, seen: Vec<u8>, net: Net }
 #[derive(Clone, Debug, PartialEq)]
-pub struct Name { pub id: u16, pub en: String, pub sci: String, pub vi: String, pub code: String }
+pub struct Name { pub id: u32, pub en: String, pub sci: String, pub vi: String, pub code: String }
 /// What was found in one picture. The list has the best birds of the whole world, so that another country can be chosen later.
 #[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Seen { /// was a bird recognized, or is this only the middle of the picture
-    pub bird: bool, pub at: Part, pub best: Vec<(u16, f32)> }
+pub struct Seen { /// was a bird recognized
+    pub bird: bool, /// another animal; when both are false the names are only a guess
+    #[serde(default)] pub animal: bool, pub at: Part, pub best: Vec<(u32, f32)>, /// the file with the animals was there
+    #[serde(default)] pub full: bool }
 pub const BIRD_FILE: &str = "bird-names.ppv";
-pub fn bird_places() -> Vec<PathBuf> { let mut v = vec![]; if let Some(d) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.to_path_buf())) { v.push(d.join(BIRD_FILE)); v.push(d.join("data").join(BIRD_FILE)); v.push(d.join("../Resources").join(BIRD_FILE)); } v.push(crate::store::data_dir().join(BIRD_FILE)); v }
+pub const ANIMAL_FILE: &str = "animal-names.ppv";
+fn places(name: &str) -> Vec<PathBuf> { let mut v = vec![]; if let Some(d) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.to_path_buf())) { v.push(d.join(name)); v.push(d.join("data").join(name)); v.push(d.join("../Resources").join(name)); } v.push(crate::store::data_dir().join(name)); v }
 /// The bird names, loaded at the first use. Nothing when the file is missing; a file that is added later is found.
-pub fn birds() -> Option<Arc<Birds>> {
+fn birds() -> Option<Arc<Birds>> {
     static B: Mutex<Option<Arc<Birds>>> = Mutex::new(None);
-    let mut b = B.lock().unwrap_or_else(|e| e.into_inner()); if b.is_none() { *b = bird_places().into_iter().find(|p| p.is_file()).and_then(|p| match Birds::read(&p) { Some(b) => Some(Arc::new(b)), None => { crate::store::log(&format!("{}: not a good bird file", p.display())); None } }); } b.clone()
+    let mut b = B.lock().unwrap_or_else(|e| e.into_inner()); if b.is_none() { *b = places(BIRD_FILE).into_iter().find(|p| p.is_file()).and_then(|p| match Birds::read(&p) { Some(b) => Some(Arc::new(b)), None => { crate::store::log(&format!("{}: not a good bird file", p.display())); None } }); } b.clone()
 }
-pub fn have_birds() -> bool { bird_places().iter().any(|p| p.is_file()) }
+pub fn have_birds() -> bool { places(BIRD_FILE).iter().any(|p| p.is_file()) }
+pub fn have_animals() -> bool { places(ANIMAL_FILE).iter().any(|p| p.is_file()) }
 /// Counts how much one bird is expected: natural logarithm of its share of all birds seen.
 const NEVER: f32 = -19.6; const RARE: f32 = -15.0; const HELP: f32 = 0.4;
 impl Birds {
@@ -59,50 +63,120 @@ impl Birds {
         let a = n(8)?; let h: Head = serde_json::from_slice(d.get(12..12 + a)?).ok()?; let i = 12 + a; let s = n(i)?; let seen = d.get(i + 4..i + 4 + s)?.to_vec(); if h.countries.iter().any(|c| c.2 + c.3 * 14 > s) { return None; }
         Some(Birds { h, seen, net: load(d.get(i + 4 + s..)?, [2, 3, 224, 224])? })
     }
-    /// Code and English name of all countries.
-    pub fn countries(&self) -> impl Iterator<Item = (&str, &str)> { self.h.countries.iter().map(|c| (c.0.as_str(), c.1.as_str())) }
-    pub fn name(&self, id: u16, country: &str) -> Name {
+    pub fn name(&self, id: u32, country: &str) -> Name {
         let e = (String::new(), String::new(), String::new(), String::new()); let n = self.h.names.get(id as usize).unwrap_or(&e); let mut r = Name { id, en: n.0.clone(), sci: n.1.clone(), vi: n.2.clone(), code: n.3.clone() };
         if let Some(x) = self.h.renamed.iter().find(|x| x.0 == id as usize && x.3.iter().any(|c| c == country)) { r.en = x.1.clone(); r.sci = x.2.clone(); } r
     }
     /// Birds whose name in any language contains all the words.
     pub fn find(&self, q: &str, country: &str, month: usize) -> Vec<Name> {
         let q = plain(q); if q.len() < 2 { return vec![]; } let l = self.country(country);
-        let mut v: Vec<(f32, Name)> = (0..self.h.names.len() as u16).map(|i| self.name(i, country)).filter(|n| { let s = plain(&format!("{} {} {}", n.en, n.sci, n.vi)); q.split_whitespace().all(|w| s.contains(w)) }).map(|n| (self.share(l, n.id, month), n)).collect();
+        let mut v: Vec<(f32, Name)> = (0..self.h.names.len() as u32).map(|i| self.name(i, country)).filter(|n| { let s = plain(&format!("{} {} {}", n.en, n.sci, n.vi)); q.split_whitespace().all(|w| s.contains(w)) }).map(|n| (self.share(l, n.id, month), n)).collect();
         v.sort_by(|a, b| b.0.total_cmp(&a.0)); v.truncate(12); v.into_iter().map(|x| x.1).collect()
     }
     fn country(&self, c: &str) -> Option<&[u8]> { self.h.countries.iter().find(|x| x.0 == c).map(|x| &self.seen[x.2..x.2 + x.3 * 14]) }
-    fn share(&self, c: Option<&[u8]>, id: u16, month: usize) -> f32 {
+    fn share(&self, c: Option<&[u8]>, id: u32, month: usize) -> f32 {
+        let id = id as u16;
         let Some(c) = c else { return 0.0 }; let n = c.len() / 14; let at = |i: usize| u16::from_le_bytes([c[i * 2], c[i * 2 + 1]]); let (mut a, mut b) = (0, n); while a < b { let m = (a + b) / 2; if at(m) < id { a = m + 1; } else { b = m; } }
         if a < n && at(a) == id { let t = &c[n * 2 + a * 12..][..12]; let q = if (1..=12).contains(&month) { t[month - 1] } else { *t.iter().max().unwrap() }; if q > 0 { return q as f32 / 12.0 - 20.7; } }
         if self.h.soft.contains(&id) { RARE } else { NEVER }
     }
     /// The birds of a picture with their probability, for one country (or the whole world: "") and month (0: not known).
-    pub fn rank(&self, s: &Seen, country: &str, month: usize) -> Vec<(u16, f32)> {
-        let l = self.country(country); let mut v: Vec<(u16, f32)> = s.best.iter().map(|(i, z)| (*i, z + HELP * self.share(l, *i, month))).collect(); v.sort_by(|a, b| b.1.total_cmp(&a.1));
-        let Some(top) = v.first().map(|x| x.1) else { return v }; let sum: f32 = v.iter().map(|x| (x.1 - top).exp()).sum(); for x in &mut v { x.1 = (x.1 - top).exp() / sum; } v
+    fn rank(&self, s: &Seen, country: &str, month: usize) -> Vec<(u32, f32)> {
+        let l = self.country(country); let mut v: Vec<(u32, f32)> = s.best.iter().map(|(i, z)| (*i, z + HELP * self.share(l, *i, month))).collect(); v.sort_by(|a, b| b.1.total_cmp(&a.1)); share_out(&mut v); v
     }
     /// Several shots of the same moment help each other: the middle of their results.
-    pub fn agree(v: &[&Seen]) -> Seen {
-        let mut m: HashMap<u16, (f32, usize)> = HashMap::new(); let low: f32 = v.iter().filter_map(|s| s.best.last()).map(|x| x.1).fold(-12.0, f32::min); for s in v { for (i, z) in &s.best { let e = m.entry(*i).or_default(); e.0 += z; e.1 += 1; } }
-        let n = v.len().max(1) as f32; let mut best: Vec<(u16, f32)> = m.into_iter().map(|(i, (z, k))| (i, (z + (n - k as f32) * low) / n)).collect(); best.sort_by(|a, b| b.1.total_cmp(&a.1)); Seen { bird: true, at: Part::default(), best }
+    fn agree(v: &[&Seen]) -> Seen {
+        let mut m: HashMap<u32, (f32, usize)> = HashMap::new(); let low: f32 = v.iter().filter_map(|s| s.best.last()).map(|x| x.1).fold(-12.0, f32::min); for s in v { for (i, z) in &s.best { let e = m.entry(*i).or_default(); e.0 += z; e.1 += 1; } }
+        let n = v.len().max(1) as f32; let mut best: Vec<(u32, f32)> = m.into_iter().map(|(i, (z, k))| (i, (z + (n - k as f32) * low) / n)).collect(); best.sort_by(|a, b| b.1.total_cmp(&a.1)); Seen { bird: v.iter().any(|s| s.bird), animal: v.iter().any(|s| s.animal), best, ..Default::default() }
     }
-    fn classify(&self, c: &Pic) -> Option<Vec<(u16, f32)>> {
+    fn classify(&self, c: &Pic) -> Option<Vec<(u32, f32)>> {
         const N: usize = 224; let c = c.resized_with(N, N, fast_image_resize::FilterType::Box); let mut d = vec![0f32; 2 * 3 * N * N];
         for y in 0..N { for x in 0..N { let q = &c.px[(y * N + x) * 4..]; for k in 0..3 { let v = (q[k] as f32 / 255.0 - [0.485, 0.456, 0.406][k]) / [0.229, 0.224, 0.225][k]; d[(k * N + y) * N + x] = v; d[((3 + k) * N + y) * N + N - 1 - x] = v; } } }
         let o = run(&self.net, [2, 3, N, N], &d)?; let o = o.first()?; let n = o.len() / 2; let m = n.min(self.h.names.len());
-        let mut v: Vec<(u16, f32)> = (0..m).map(|i| (i as u16, (o[i] + o[n + i]) / 1.8)).collect(); let top = v.iter().map(|x| x.1).fold(f32::MIN, f32::max); let s = v.iter().map(|x| (x.1 - top).exp()).sum::<f32>().ln() + top; for x in &mut v { x.1 -= s; }
+        let mut v: Vec<(u32, f32)> = (0..m).map(|i| (i as u32, (o[i] + o[n + i]) / 1.8)).collect(); let top = v.iter().map(|x| x.1).fold(f32::MIN, f32::max); let s = v.iter().map(|x| (x.1 - top).exp()).sum::<f32>().ln() + top; for x in &mut v { x.1 -= s; }
         v.sort_by(|a, b| b.1.total_cmp(&a.1)); v.truncate(120); Some(v)
     }
-    /// Looks at the main bird of a file. Also returns a small picture of it.
-    pub fn look(&self, p: &Path) -> Result<(Seen, Vec<u8>), String> {
+}
+
+// ---------- other animals ----------
+#[derive(serde::Deserialize)]
+struct Zoo { names: Vec<(String, String, String)>, /// what is no animal: the first ones are birds
+    birds: usize, others: usize, countries: Vec<(String, String, usize, usize)> }
+/// The file `animal-names.ppv`: names of animals, 768 numbers for each that say how it looks, where it lives, and the network that turns a picture into such numbers.
+pub struct Animals { h: Zoo, d: decode::Map, v: usize, seen: usize, net: Net }
+/// The numbers of animals begin here, those of birds below.
+pub const ZOO: u32 = 100_000; const DIM: usize = 768;
+impl Animals {
+    fn read(p: &Path) -> Option<Animals> {
+        let d = decode::map(p).ok()?; let n = |i: usize| Some(u32::from_le_bytes(d.get(i..i + 4)?.try_into().ok()?) as usize); if d.get(..8)? != b"PPVZOO01" { return None; }
+        let a = n(8)?; let h: Zoo = serde_json::from_slice(d.get(12..12 + a)?).ok()?; let seen = 16 + a; let s = n(12 + a)?; let v = seen + s; let e = v + (h.names.len() + h.birds + h.others) * DIM; if h.countries.iter().any(|c| c.2 + c.3 * 4 > s) { return None; }
+        let net = load(d.get(e..)?, [1, 3, 224, 224])?; Some(Animals { h, v, seen, net, d })
+    }
+    fn name(&self, id: u32) -> Name { let e = (String::new(), String::new(), String::new()); let n = self.h.names.get((id - ZOO) as usize).unwrap_or(&e); Name { id, en: if n.0.is_empty() { n.1.clone() } else { n.0.clone() }, sci: n.1.clone(), vi: n.2.clone(), code: String::new() } }
+    fn country(&self, c: &str) -> Option<HashMap<u32, f32>> { let x = self.h.countries.iter().find(|x| x.0 == c)?; let b = &self.d[self.seen + x.2..][..x.3 * 4]; Some(b.chunks_exact(4).map(|q| (u16::from_le_bytes([q[0], q[1]]) as u32, u16::from_le_bytes([q[2], q[3]]) as f32 / -2000.0)).collect()) }
+    fn rank(&self, s: &Seen, country: &str) -> Vec<(u32, f32)> {
+        let l = self.country(country); let mut v: Vec<(u32, f32)> = s.best.iter().map(|(i, z)| (*i, z + l.as_ref().map(|l| l.get(&(i - ZOO)).copied().unwrap_or(-20.0) * 0.5).unwrap_or(0.0))).collect(); v.sort_by(|a, b| b.1.total_cmp(&a.1)); share_out(&mut v); v
+    }
+    /// The nearest animals, and what the picture shows: 0 an animal, 1 a bird, 2 something else.
+    fn classify(&self, c: &Pic) -> Option<(Vec<(u32, f32)>, u8)> {
+        use rayon::prelude::*; const N: usize = 224; let c = c.resized_with(N, N, fast_image_resize::FilterType::Box); let mut d = vec![0f32; 3 * N * N];
+        for (i, q) in c.px.chunks_exact(4).enumerate() { for k in 0..3 { d[k * N * N + i] = (q[k] as f32 / 255.0 - [0.48145466, 0.4578275, 0.40821073][k]) / [0.26862954, 0.261_302_6, 0.275_777_1][k]; } }
+        let o = run(&self.net, [1, 3, N, N], &d)?; let x = unit(o.into_iter().next().filter(|x| x.len() == DIM)?); let m = self.h.names.len();
+        let mut v: Vec<(u32, f32)> = self.d[self.v..self.v + (m + self.h.birds + self.h.others) * DIM].par_chunks_exact(DIM).enumerate().map(|(i, r)| { let (mut s, mut n) = (0.0, 0.0); for (a, b) in r.iter().zip(&x) { let a = *a as i8 as f32; s += a * b; n += a * a; } (i as u32, 100.0 * s / n.sqrt().max(1.0)) }).collect();
+        let best = |v: &[(u32, f32)]| v.iter().map(|x| x.1).fold(f32::MIN, f32::max); let (a, b, z) = (best(&v[..m]), best(&v[m..m + self.h.birds]), best(&v[m + self.h.birds..])); let what = if a >= b && a >= z { 0 } else if b >= z { 1 } else { 2 };
+        v.truncate(m); v.sort_by(|a, b| b.1.total_cmp(&a.1)); v.truncate(150); for x in &mut v { x.0 += ZOO; } Some((v, what))
+    }
+}
+fn share_out(v: &mut [(u32, f32)]) { let Some(top) = v.first().map(|x| x.1) else { return }; let sum: f32 = v.iter().map(|x| (x.1 - top).exp()).sum(); for x in v { x.1 = (x.1 - top).exp() / sum; } }
+fn animals() -> Option<Arc<Animals>> {
+    static B: Mutex<Option<Arc<Animals>>> = Mutex::new(None);
+    let mut b = B.lock().unwrap_or_else(|e| e.into_inner()); if b.is_none() { *b = places(ANIMAL_FILE).into_iter().find(|p| p.is_file()).and_then(|p| match Animals::read(&p) { Some(b) => Some(Arc::new(b)), None => { crate::store::log(&format!("{}: not a good animal file", p.display())); None } }); } b.clone()
+}
+
+/// Birds and other animals together. The animals are loaded only when they are needed, because they are large.
+pub struct Names { b: Arc<Birds> }
+pub fn names() -> Option<Names> { Some(Names { b: birds()? }) }
+impl Names {
+    /// Code and English name of all countries.
+    pub fn countries(&self) -> impl Iterator<Item = (&str, &str)> { self.b.h.countries.iter().map(|c| (c.0.as_str(), c.1.as_str())) }
+    pub fn name(&self, id: u32, country: &str) -> Name { if id >= ZOO { animals().map(|a| a.name(id)).unwrap_or(Name { id, en: String::new(), sci: String::new(), vi: String::new(), code: String::new() }) } else { self.b.name(id, country) } }
+    pub fn rank(&self, s: &Seen, country: &str, month: usize) -> Vec<(u32, f32)> { if s.best.first().is_some_and(|x| x.0 >= ZOO) { animals().map(|a| a.rank(s, country)).unwrap_or_default() } else { self.b.rank(s, country, month) } }
+    pub fn agree(&self, v: &[&Seen]) -> Seen { Birds::agree(v) }
+    pub fn find(&self, q: &str, country: &str, month: usize) -> Vec<Name> {
+        let mut v = self.b.find(q, country, month); let w = plain(q); if w.len() < 2 { return v; } let Some(a) = have_animals().then(animals).flatten() else { return v }; let l = a.country(country).unwrap_or_default();
+        let mut z: Vec<(f32, u32)> = a.h.names.iter().enumerate().filter(|(_, n)| { let s = plain(&format!("{} {} {}", n.0, n.1, n.2)); w.split_whitespace().all(|x| s.contains(x)) }).map(|(i, _)| (l.get(&(i as u32)).copied().unwrap_or(-20.0), i as u32)).collect(); z.sort_by(|a, b| b.0.total_cmp(&a.0));
+        v.truncate(7); v.extend(z.into_iter().take(5).map(|x| a.name(x.1 + ZOO))); v
+    }
+    /// Looks at the main bird or animal of a file. Also returns a small picture of it. `want`: 0 whatever it is, 1 a bird, 2 another animal.
+    pub fn look(&self, p: &Path, want: u8) -> Result<(Seen, Vec<u8>), String> {
         // half the size is enough to find the bird, and much faster
-        let af = focus::read(p).spots.first().copied(); let mut pic = decode::open(p, 4000, false)?.pic; let q = af.and_then(|a| subject::quick_bird(&pic, a)); let s = q.or_else(|| { let s = subject::main(&pic, af); s.filter(|s| s.kind == Kind::Bird).or_else(|| subject::small_bird(&pic, af)).or(s) });
-        // no bird: the place where the camera focused, or the middle
-        let part = |s: subject::Subject| Part { x: s.x - s.w / 2.0, y: s.y - s.h / 2.0, w: s.w, h: s.h }; let (bird, at) = match s { Some(s) => (s.kind == Kind::Bird, part(s)), None => { let (x, y) = af.map(|s| (s.x, s.y)).unwrap_or((0.5, 0.5)); let w = if af.is_some() { 0.25 } else { 0.6 }; (false, Part { x: (x - w / 2.0).max(0.0), y: (y - w / 2.0).max(0.0), w, h: w }) } };
+        let af = focus::read(p).spots.first().copied(); let mut pic = decode::open(p, 4000, false)?.pic; let zoo = have_animals();
+        let mut s = if want == 2 { None } else { af.and_then(|a| subject::quick_bird(&pic, a)) }; if s.is_none() { s = subject::main(&pic, af); }
+        let part = |s: &subject::Subject| Part { x: s.x - s.w / 2.0, y: s.y - s.h / 2.0, w: s.w, h: s.h };
+        // nothing found: the place where the camera focused, or the middle
+        let middle = { let (x, y) = af.map(|s| (s.x, s.y)).unwrap_or((0.5, 0.5)); let w = if af.is_some() { 0.3 } else { 0.62 }; Part { x: (x - w / 2.0).clamp(0.0, 1.0 - w), y: (y - w / 2.0).clamp(0.0, 1.0 - w), w, h: w } };
+        let mut kept: Option<(Vec<(u32, f32)>, u8, Part)> = None;
+        // a person: no names of animals, and no long search. The user can still ask for a bird or an animal
+        if let (Some(m), 0) = (s.filter(|s| s.kind == Kind::Person), want) { return Ok((Seen { at: part(&m), full: true, ..Default::default() }, small(&pic, part(&m), 1.1, 320))); }
+        // birds that are hard to see
+        let mut weak = false; if s.is_none() && want != 2 { s = subject::small_bird(&pic, af); weak = true; }
+        if !s.is_some_and(|s| s.kind == Kind::Bird) || want == 2 {
+            if zoo && want != 1 {
+                let at = s.as_ref().filter(|s| s.kind != Kind::Person).map(part).unwrap_or(middle); let a = animals().ok_or("the animal names could not be loaded")?; let (l, what) = a.classify(&square(&pic, at, 1.12)).ok_or("the network failed")?;
+                let (beast, man) = (s.is_some_and(|s| s.kind == Kind::Animal), s.is_some_and(|s| s.kind == Kind::Person)); if want == 2 || (what == 0 && !man) || (beast && what != 1) { return Ok((Seen { bird: false, animal: what == 0 || beast, at, best: l, full: true }, small(&pic, at, 1.25, 320))); }
+                if what == 1 && !man { weak = true; s = Some(subject::Subject { kind: Kind::Bird, x: at.x + at.w / 2.0, y: at.y + at.h / 2.0, w: at.w, h: at.h, sure: 0.3 }); } else { kept = Some((l, what, at)); }
+            }
+            if want != 2 && !s.is_some_and(|s| s.kind == Kind::Bird) { s = s.and_then(|_| subject::small_bird(&pic, af)); }
+        }
+        let (bird, at) = match &s { Some(s) => (true, part(s)), None => (false, middle) }; let tiny = small(&pic, at, 1.3, 320);
+        if !bird && want == 0 { if let Some((l, _, at)) = kept { return Ok((Seen { bird: false, animal: false, at, best: l, full: true }, small(&pic, at, 1.25, 320))); } }
         // a small bird is cut out of the full picture
         if (at.w * pic.w as f32).max(at.h * pic.h as f32) < 230.0 && pic.w.max(pic.h) > 3000 { if let Ok(f) = decode::open(p, 0, false) { if f.pic.w > pic.w { pic = f.pic; } } }
-        let best = self.classify(&square(&pic, at, 1.12)).ok_or("the network failed")?; Ok((Seen { bird, at, best }, small(&pic, at, 1.3, 320)))
+        let c = square(&pic, at, 1.12); let best = self.b.classify(&c).ok_or("the network failed")?;
+        // it looks like a bird, but like none in particular: perhaps a monkey in a tree, a butterfly or only leaves
+        let p = best.first().map(|x| x.1.exp()).unwrap_or(0.0); let mut bird = bird;
+        if bird && want == 0 && zoo && (weak || p < 0.5) { match animals().and_then(|a| a.classify(&c)) { Some((l, 0)) => return Ok((Seen { bird: false, animal: true, at, best: l, full: true }, tiny)), Some((_, 2)) => bird = false, _ => if weak && p < 0.25 { bird = false; } } }
+        Ok((Seen { bird, animal: false, at, best, full: zoo }, if tiny.is_empty() { small(&pic, at, 1.3, 320) } else { tiny }))
     }
 }
 /// Small letters without accents, so that "hong" finds "Hồng".

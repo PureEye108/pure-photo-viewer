@@ -87,14 +87,15 @@ Mọi việc được tính ngay trên máy của bạn. Điểm lấy nét đư
 
 ## Nhóm ảnh và tên chim
 
-**Tên loài chim.** Nhấn **N**. Ứng dụng nhìn con chim và đưa ra các tên có khả năng nhất kèm phần trăm. Nhấp vào tên đúng (hoặc nhấn 1 đến 4): tên được ghi thành từ khóa để sau này tìm lại. Nếu không có tên đúng, viết một phần tên vào ô bên dưới. Chọn quốc gia một lần; ứng dụng còn dựa vào tháng chụp ảnh. *Ảnh của loài này* mở eBird để so sánh. *Google Lens* sao chép hình con chim và mở Google: chỉ khi đó mới có dữ liệu rời khỏi máy bạn.
+**Tên loài chim hoặc thú.** Nhấn **N**. Ứng dụng nhìn con vật và đưa ra các tên có khả năng nhất kèm phần trăm. Nhấp vào tên đúng (hoặc nhấn 1 đến 4): tên được ghi thành từ khóa để sau này tìm lại. Nếu không có tên đúng, viết một phần tên vào ô bên dưới. Chọn quốc gia một lần; ứng dụng còn dựa vào tháng chụp ảnh. *Ảnh của loài này* mở eBird để so sánh. *Google Lens* sao chép hình con chim và mở Google: chỉ khi đó mới có dữ liệu rời khỏi máy bạn.
 
-Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Cần có tệp `bird-names.ppv` trong cùng thư mục với chương trình.
+Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Với khoảng 58.000 loài khác, tên đầu tiên đúng ở 7 trên 10 ảnh thử khó; côn trùng là khó nhất. Nếu ứng dụng nhầm thú thành chim, nhấn *Loài khác*. Cần có hai tệp `bird-names.ppv` và `animal-names.ppv` trong cùng thư mục với chương trình.
 
 **Nhóm ảnh.** Nhấn **U** để xem thư mục theo nhóm. Esc để quay lại.
 
 - *Người*: mỗi thẻ là một người. Nhấp vào và viết tên. Từ đó ứng dụng nhận ra người này ở cả các thư mục khác. Nếu một người nằm ở hai nhóm, đặt cùng một tên cho cả hai. *Không phải người này* bỏ các ảnh đang chọn ra khỏi nhóm. Tên và khuôn mặt chỉ lưu trên máy này; *Cài đặt > Quên tất cả khuôn mặt và tên* sẽ xóa hết.
 - *Chim*: mỗi thẻ là một loài. *Ghi tất cả tên thành từ khóa* ghi tên vào mọi ảnh.
+- *Thú và loài khác*: tương tự cho thú, bò sát, ếch nhái, cá, bướm và côn trùng khác, cả chó và mèo.
 - *Ảnh giống nhau*: mỗi thẻ là một loạt chụp hoặc một cảnh. *Hiện ảnh nét nhất* đo mọi ảnh và chuyển đến ảnh nét nhất.
 
 Lần đầu xem một thư mục sẽ mất một lúc (khoảng một giây mỗi ảnh). Lần sau có ngay.
@@ -127,7 +128,14 @@ Bấm **Đổi tên** để đặt tên mới. Bạn thấy trước kết quả
 
 Menu *Tạo* có bảng ảnh nhỏ, dải ảnh, PDF, GIF động, TIFF nhiều trang, và trình chiếu thành một tệp chạy được trong mọi trình duyệt web. *Tách tập tin nhiều trang* lưu từng trang của GIF hoặc TIFF thành ảnh riêng. Menu *Công cụ* tìm các ảnh giống nhau và sửa ngày giờ khi đồng hồ máy ảnh bị sai.
 
-**Chép ảnh từ thẻ nhớ**: *Tệp, Chép ảnh từ thẻ nhớ hoặc máy ảnh* chép ảnh vào các thư mục mới, ví dụ mỗi ngày một thư mục, và có thể đặt tên mới. Ảnh đã chép trước đây được bỏ qua. Không có gì trên thẻ bị thay đổi hay xóa.
+**Nhập ảnh từ máy ảnh** (trên thanh menu, hoặc **Ctrl+Shift+I**). Một cửa sổ, bốn bước:
+
+1. *Thẻ nào?* Ứng dụng tự tìm thẻ nhớ. Bạn cũng có thể chọn một thư mục bất kỳ. Máy ảnh nối bằng dây chỉ hiện khi nó xuất hiện như một ổ đĩa; dùng đầu đọc thẻ thì luôn được.
+2. *Chép những gì?* RAW, JPEG, video, hoặc kết hợp tùy ý. Con số cho biết có bao nhiêu tệp.
+3. *Chép vào đâu?* Chọn thư mục, viết tên chuyến đi nếu muốn, và chọn thứ tự thư mục, ví dụ *Năm ▸ Tháng ▸ Tên chim – Tên chuyến đi*. Dòng ví dụ bên dưới cho thấy kết quả. Nếu đã có thư mục mang tên Việt, Anh hoặc Latin của loài chim đó, ứng dụng dùng lại thư mục ấy.
+4. *Xem tên chim trước* hoặc *Chỉ chép ảnh*. Khi xem tên trước, ứng dụng nhìn ảnh trong thẻ (mỗi loạt chụp chỉ vài ảnh) và hiện mỗi loài một dòng. Loài chưa chắc nằm trên cùng: nhấp vào tên đúng, hoặc *Tên khác*. Sau đó nhấn *Nhập ảnh*. Tên cũng có thể được ghi thành từ khóa vào ảnh đã chép.
+
+Ảnh đã chép vào cùng chỗ trước đó được bỏ qua. Không có gì trong thẻ bị sửa hay xóa. Hãy xem lại ảnh đã chép trước khi định dạng thẻ.
 
 **Sao chép, cắt và dán** tệp bằng **Ctrl+C**, **Ctrl+X** và **Ctrl+V**. Trên Windows dùng được cả với Explorer. *In* (**Ctrl+P**) đặt 1 đến 12 ảnh trên một trang.
 

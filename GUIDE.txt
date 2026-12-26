@@ -20,7 +20,8 @@ THE MOST IMPORTANT KEYS
   Ctrl+1 to 5    show only these stars         Esc         show all again
   F6             next layout                   Shift+O     focus point or area
   Ctrl+Enter     one picture in the window     G           write keywords (tags)
-  N              name of the bird              U           groups: people, birds, shots
+  N              name of the bird or animal    U           groups: people, birds, animals, shots
+  Ctrl+Shift+I   import from camera
 
   In full screen, move the mouse to an edge:
   top = pictures, left = tools, right = information, bottom = control bar.
@@ -29,9 +30,15 @@ GROUPS (key U)
   People:         click a face, write the name once. The app then finds this
                   person in other folders too.
   Birds:          one card for each kind of bird. "Another name" corrects it.
+  Other animals:  the same for monkeys, squirrels, snakes, butterflies, dogs ...
   Similar shots:  one card for each burst or scene. "Show the sharpest" finds the best.
-  The bird names need the file bird-names.ppv in the same folder as the app.
-  Names are suggestions: young birds and small waders are often wrong.
+  Names need the files bird-names.ppv and animal-names.ppv in the same folder as the app.
+  Names are suggestions: young birds, small waders and insects are often wrong.
+
+IMPORT FROM CAMERA (menu at the top)
+  1 the card   2 RAW, JPEG, videos   3 where to, trip name, order of folders
+  4 "Check the names first" shows every kind of bird before copying, or "Just import".
+  Nothing on the card is changed or deleted.
   Everything stays on this computer.
 
 STARS
@@ -66,7 +73,8 @@ PHÍM QUAN TRỌNG NHẤT
   Ctrl+1 đến 5     chỉ hiện ảnh số sao này     Esc         hiện lại tất cả
   F6               bố cục kế tiếp              Shift+O     điểm nét hoặc vùng nét
   Ctrl+Enter       một ảnh trong cửa sổ        G           viết từ khóa (tag)
-  N                tên loài chim               U           nhóm: người, chim, ảnh giống
+  N                tên loài chim hoặc thú       U           nhóm: người, chim, thú, ảnh giống
+  Ctrl+Shift+I     nhập ảnh từ máy ảnh
 
   Khi xem toàn màn hình, đưa chuột sát mép:
   trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.
@@ -75,7 +83,13 @@ NHÓM ẢNH (phím U)
   Người:           nhấp vào khuôn mặt, viết tên một lần. Sau đó phần mềm tìm ra
                    người này ở cả các thư mục khác.
   Chim:            mỗi thẻ là một loài. "Tên khác" để sửa tên.
+  Thú và loài khác: khỉ, voọc, sóc, rắn, bướm, chó ...
   Ảnh giống nhau:  mỗi thẻ là một loạt chụp. "Hiện ảnh nét nhất" tìm ảnh nét nhất.
-  Tên chim cần tệp bird-names.ppv nằm cùng thư mục với phần mềm.
-  Tên chỉ là gợi ý: chim non và chim choắt nhỏ hay bị nhầm.
+  Tên cần hai tệp bird-names.ppv và animal-names.ppv nằm cùng thư mục với phần mềm.
+  Tên chỉ là gợi ý: chim non, chim choắt nhỏ và côn trùng hay bị nhầm.
+
+NHẬP ẢNH TỪ MÁY ẢNH (trên thanh menu)
+  1 chọn thẻ   2 RAW, JPEG, video   3 chép vào đâu, tên chuyến đi, thứ tự thư mục
+  4 "Xem tên chim trước" hiện từng loài trước khi chép, hoặc "Chỉ chép ảnh".
+  Không có gì trong thẻ bị sửa hay xóa.
   Mọi thứ đều ở trên máy này.

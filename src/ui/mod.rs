@@ -1,5 +1,5 @@
 //! The window: browser, full view, comparing, slide show. Editing is in `edit.rs`, other windows in `dialogs.rs`.
-mod browse; mod dialogs; mod edit; mod full; mod groups; mod layout; mod more; pub mod style; mod view; mod work;
+mod browse; mod dialogs; mod edit; mod full; mod groups; mod import; mod layout; mod more; pub mod style; mod view; mod work;
 pub use work::local as local_time;
 use crate::{batch, decode, extra, lang, lang::t, meta, save, store::{self, Store}, sys};
 use eframe::egui::{self, Color32, Key, Modifiers, TextureHandle};
@@ -329,6 +329,7 @@ impl App {
             if k(Key::S) { self.start_slides(); }
             if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::I)) || ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Enter)) { self.file_properties(); }
             if k(Key::I) { self.cfg.facts = !self.cfg.facts; } if c(Key::H) { self.cfg.hist = !self.cfg.hist; }
+            if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::I)) { self.start_import(); }
             if k(Key::G) { self.edit_words(); } if k(Key::N) { self.ask_bird(false); }
             if k(Key::W) { self.reveal(); } if k(Key::F7) { self.shuffle(); }
             if c(Key::P) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Print(v))); } }

@@ -1,13 +1,33 @@
 //! More jobs with many files: photos from a memory card, a slide show as a web page, files with several pages, small copies for e-mail.
 use crate::{batch::{new_name, Progress}, decode::{self, Pic}, meta, save};
-use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
-pub struct Import { pub to: Option<PathBuf>, /// folders that are made inside, may contain /
-    pub sub: String, pub name: String, pub start: usize, pub videos: bool, pub open: bool }
-impl Default for Import { fn default() -> Self { Import { to: None, sub: "{date}".into(), name: "{name}".into(), start: 1, videos: true, open: true } } }
+pub struct Import { pub to: Option<PathBuf>, /// folders that are made inside, may contain /, {bird} and {trip}
+    pub order: String, pub name: String, pub start: usize, pub raw: bool, pub jpeg: bool, pub videos: bool, pub open: bool, pub trip: String, /// look at the birds before copying
+    pub check: bool, /// write the names as keywords into the copies
+    pub words: bool, /// language of the folder names: 0 that of the app, 1 English, 2 Vietnamese, 3 Latin
+    pub tongue: u8 }
+impl Default for Import { fn default() -> Self { Import { to: None, order: "{year}/{month}/{bird} - {trip}".into(), name: "{name}".into(), start: 1, raw: true, jpeg: true, videos: true, open: true, trip: String::new(), check: true, words: true, tongue: 0 } } }
+impl Import { pub fn wants(&self, p: &Path) -> bool { [self.raw, self.jpeg, self.videos][kind(p)] } }
+/// What is written for {bird}, other names of it, and the keywords for the copy.
+#[derive(Clone, Default, Debug)]
+pub struct Label { pub name: String, pub also: Vec<String>, pub words: Vec<String> }
 const VIDEO: [&str; 9] = ["mov", "mp4", "avi", "mts", "m2ts", "m4v", "mxf", "nev", "3gp"];
+/// 0 RAW, 1 another picture, 2 a film.
+pub fn kind(p: &Path) -> usize { if VIDEO.contains(&decode::ext(p).as_str()) { 2 } else if decode::is_raw(p) { 0 } else { 1 } }
+/// The folder for a file. A folder that already has another name of the same bird is used again.
+pub fn folder(o: &Import, f: &Path, n: usize, i: &meta::Info, b: Option<&Label>, seen: &mut HashMap<(PathBuf, String), String>) -> PathBuf {
+    let safe = |s: &str| s.replace(['/', '\\'], "-").replace('{', "(").replace('}', ")"); let trip = safe(o.trip.trim()); let mut d = o.to.clone().unwrap_or_default();
+    for part in o.order.split(['/', '\\']).filter(|s| !s.trim().is_empty()) {
+        let make = |bird: &str| -> String { let s = part.replace("{trip}", &trip).replace("{bird}", &safe(bird)); if s == part { return new_name(part, f, n, i); } let s = s.trim_matches(|c: char| c.is_whitespace() || "-_,".contains(c)); if s.is_empty() { String::new() } else { new_name(s, f, n, i) } };
+        let mut s = make(b.map(|b| b.name.as_str()).unwrap_or_default()); if s.is_empty() { continue; }
+        if let (true, Some(b)) = (part.contains("{bird}"), b) { s = seen.entry((d.clone(), s.clone())).or_insert_with(|| { if d.join(&s).is_dir() { return s.clone(); } let want: Vec<String> = b.also.iter().filter(|a| !a.is_empty()).map(|a| crate::know::plain(&make(a))).collect(); std::fs::read_dir(&d).ok().and_then(|r| r.flatten().filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().into_owned()).find(|x| want.contains(&crate::know::plain(x)))).unwrap_or(s.clone()) }).clone(); }
+        d.push(s);
+    }
+    d
+}
 
 /// All photos (and films) below a folder. Small preview files of the camera are left out.
 pub fn on_card(d: &Path, videos: bool) -> Vec<PathBuf> {
@@ -23,20 +43,22 @@ pub fn on_card(d: &Path, videos: bool) -> Vec<PathBuf> {
     }
     v.sort(); v
 }
+/// Was this file copied before? A copy that got stars or keywords later has another size, but the same date of the picture.
+fn same_file(a: &Path, b: &Path, m: &std::fs::Metadata) -> bool { let Ok(x) = std::fs::metadata(b) else { return false }; x.len() == m.len() || (kind(a) == 1 && x.len().abs_diff(m.len()) < 200_000 && { let (i, j) = (meta::read(a), meta::read(b)); i.taken != 0 && i.taken == j.taken && i.model == j.model && (i.w, i.h) == (j.w, j.h) }) }
 /// What is known about a file; without a date inside, the date of the file is used.
 pub fn dated(f: &Path) -> meta::Info { let mut i = if decode::is_picture(f) { meta::read(f) } else { Default::default() }; if i.taken == 0 { i.taken = std::fs::metadata(f).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| crate::ui::local_time(d.as_secs() as i64)).unwrap_or(0); } i }
-/// Copies photos from a card. The card is never changed. Files that are already there with the same name and size are skipped. Returns new files and the number of skipped ones.
-pub fn import(files: &[PathBuf], o: &Import, pr: &Progress) -> Result<(Vec<PathBuf>, usize), String> {
-    let to = o.to.clone().ok_or("no folder")?; pr.all.store(files.len(), SeqCst); let (mut new, mut same) = (vec![], 0);
+/// Copies photos from a card. The card is never changed. Files that are already there with the same name and size are skipped. Returns old and new names and the number of skipped ones.
+pub fn import(files: &[PathBuf], o: &Import, birds: &HashMap<PathBuf, Label>, inside: bool, pr: &Progress) -> Result<(Vec<(PathBuf, PathBuf)>, usize), String> {
+    if o.to.is_none() { return Err("no folder".into()); } let mut seen = HashMap::new(); pr.all.store(files.len(), SeqCst); let (mut new, mut same) = (vec![], 0);
     for (n, f) in files.iter().enumerate() {
         if pr.stop.load(SeqCst) { break; }
         *pr.note.lock().unwrap() = f.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let r = (|| -> Result<Option<PathBuf>, String> {
             let e = |x: std::io::Error| x.to_string(); let m = std::fs::metadata(f).map_err(e)?;
             let i = dated(f);
-            let mut d = to.clone(); for part in o.sub.split(['/', '\\']).filter(|s| !s.trim().is_empty()) { d.push(new_name(part, f, n + o.start, &i)); }
-            let ext = f.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default(); let mut t = d.join(format!("{}{ext}", new_name(&o.name, f, n + o.start, &i)));
-            if std::fs::metadata(&t).is_ok_and(|x| x.len() == m.len()) { return Ok(None); }
+            let bird = birds.get(f); let d = folder(o, f, n + o.start, &i, bird, &mut seen); let name = o.name.replace("{trip}", &o.trip).replace("{bird}", bird.map(|b| b.name.as_str()).unwrap_or_default());
+            let ext = f.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default(); let mut t = d.join(format!("{}{ext}", new_name(&name, f, n + o.start, &i)));
+            if same_file(f, &t, &m) { return Ok(None); }
             t = save::free_name(&t); std::fs::create_dir_all(&d).map_err(e)?;
             let part = t.with_file_name(format!("{}.part", t.file_name().unwrap_or_default().to_string_lossy()));
             let done = std::fs::copy(f, &part).map_err(e).and_then(|k| if k == m.len() { Ok(()) } else { Err("the copy is not complete".to_string()) });
@@ -44,9 +66,10 @@ pub fn import(files: &[PathBuf], o: &Import, pr: &Progress) -> Result<(Vec<PathB
             if let Ok(q) = m.modified() { let _ = std::fs::File::options().write(true).open(&part).and_then(|f| f.set_modified(q)); }
             std::fs::rename(&part, &t).map_err(e)?;
             if decode::is_raw(f) { for (s, q) in meta::sidecars(f).into_iter().zip(meta::sidecars(&t)) { if s.exists() && !q.exists() { let _ = std::fs::copy(&s, &q); } } }
+            if let Some(b) = bird.filter(|b| !b.words.is_empty() && kind(f) < 2) { let mut w = meta::read(&t).words; for x in &b.words { if !w.iter().any(|k| k.to_lowercase() == x.to_lowercase()) { w.push(x.clone()); } } if let Err(x) = meta::write_words(&t, &w, inside) { pr.errors.lock().unwrap().push(format!("{}: {x}", t.display())); } }
             Ok(Some(t))
         })();
-        match r { Ok(Some(t)) => new.push(t), Ok(None) => same += 1, Err(x) => pr.errors.lock().unwrap().push(format!("{}: {x}", f.display())) }
+        match r { Ok(Some(t)) => new.push((f.clone(), t)), Ok(None) => same += 1, Err(x) => pr.errors.lock().unwrap().push(format!("{}: {x}", f.display())) }
         pr.done.fetch_add(1, SeqCst);
     }
     Ok((new, same))
@@ -134,11 +157,16 @@ mod tests {
     fn card_is_copied_once() {
         let d = dir("card"); let c = d.join("card/DCIM/100"); std::fs::create_dir_all(&c).unwrap(); pic(&c.join("a.jpg"), 10); pic(&c.join("b.jpg"), 200); std::fs::write(c.join("film.mp4"), "x").unwrap(); std::fs::write(c.join("note.txt"), "x").unwrap();
         let v = on_card(&d.join("card"), true); assert_eq!(v.len(), 3); assert_eq!(on_card(&d.join("card"), false).len(), 2);
-        let o = Import { to: Some(d.join("new")), sub: "{year}/{date}".into(), ..Default::default() };
-        let (n, s) = import(&v, &o, &Default::default()).unwrap(); assert_eq!((n.len(), s), (3, 0)); assert!(n[0].exists()); assert_eq!(n[0].strip_prefix(d.join("new")).unwrap().components().count(), 3);
-        let (n, s) = import(&v, &o, &Default::default()).unwrap(); assert_eq!((n.len(), s), (0, 3)); assert_eq!(on_card(&d.join("card"), true).len(), 3);
+        let o = Import { to: Some(d.join("new")), order: "{year}/{date}".into(), ..Default::default() }; let no = HashMap::new(); let go = |v: &[PathBuf], o: &Import, b: &HashMap<PathBuf, Label>| { let (n, s) = import(v, o, b, true, &Default::default()).unwrap(); (n.into_iter().map(|x| x.1).collect::<Vec<_>>(), s) };
+        let (n, s) = go(&v, &o, &no); assert_eq!((n.len(), s), (3, 0)); assert!(n[0].exists()); assert_eq!(n[0].strip_prefix(d.join("new")).unwrap().components().count(), 3);
+        let (n, s) = go(&v, &o, &no); assert_eq!((n.len(), s), (0, 3)); assert_eq!(on_card(&d.join("card"), true).len(), 3);
         // the same name with other contents must not be lost
-        pic(&c.join("a.jpg"), 11); std::fs::write(c.join("a.jpg"), [std::fs::read(c.join("a.jpg")).unwrap(), vec![0]].concat()).unwrap(); let (n, s) = import(&v, &o, &Default::default()).unwrap(); assert_eq!((n.len(), s), (1, 2)); assert!(n[0].to_string_lossy().contains("a (2)"));
+        pic(&c.join("a.jpg"), 11); std::fs::write(c.join("a.jpg"), [std::fs::read(c.join("a.jpg")).unwrap(), vec![0]].concat()).unwrap(); let (n, s) = go(&v, &o, &no); assert_eq!((n.len(), s), (1, 2)); assert!(n[0].to_string_lossy().contains("a (2)"));
+        // folders with the name of the bird; a folder with another name of the same bird is found again
+        let o = Import { order: "{bird} - {trip}".into(), trip: "Đà Nẵng 12/2026".into(), ..o }; std::fs::create_dir_all(d.join("new/common kingfisher - Đà Nẵng 12-2026")).unwrap();
+        let b: HashMap<PathBuf, Label> = [(v[0].clone(), Label { name: "Bồng chanh".into(), also: vec!["Common Kingfisher".into()], words: vec!["Bồng chanh".into()] }), (v[1].clone(), Label { name: "Sả đầu nâu".into(), ..Default::default() })].into();
+        let (n, _) = go(&v, &o, &b); let f = |i: usize| n[i].parent().unwrap().file_name().unwrap().to_string_lossy().into_owned(); assert_eq!([f(0), f(1), f(2)], ["common kingfisher - Đà Nẵng 12-2026", "Sả đầu nâu - Đà Nẵng 12-2026", "Đà Nẵng 12-2026"].map(String::from)); assert_eq!(meta::read(&n[0]).words, ["Bồng chanh"]); assert!(meta::read(&v[0]).words.is_empty());
+        let mut o = Import { order: "{year}/{bird}/{trip}".into(), trip: String::new(), ..o }; assert_eq!(folder(&o, &v[0], 1, &dated(&v[0]), None, &mut HashMap::new()).strip_prefix(d.join("new")).unwrap().components().count(), 1); o.raw = false; assert!(!o.wants(Path::new("a.NEF")) && o.wants(Path::new("a.jpg")) && o.wants(Path::new("a.MOV")));
         std::fs::remove_dir_all(d).unwrap();
     }
     #[test]

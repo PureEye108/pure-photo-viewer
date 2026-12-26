@@ -28,6 +28,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT; ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::NONE;
             ui.menu_button(t("File"), |ui| self.file_menu(ui));
+            if ui.button(style::bold(format!("{}  {}", ic::DOWNLOAD_SIMPLE, t("Import from camera")))).on_hover_text("Ctrl+Shift+I").clicked() { self.start_import(); }
             ui.menu_button(t("View"), |ui| {
                 ui.menu_button(format!("{}   {}", ic::LAYOUT, t("Layout")), |ui| self.layout_menu(ui));
                 ui.menu_button(format!("{}   {}", ic::FUNNEL, t("Show only")), |ui| self.filter_menu(ui));
@@ -78,13 +79,12 @@ impl App {
         let one = !self.targets().is_empty();
         if !short {
         if item(ui, ic::FOLDER_OPEN, t("Open a folder"), "Ctrl+O") { self.pick_folder(); }
-        if item(ui, ic::DOWNLOAD_SIMPLE, t("Photos from a card or camera"), "") { self.start_import(); }
         if self.mode == Mode::Browse { if let Some(d) = self.dir.clone() { if item(ui, ic::FOLDER_PLUS, t("New folder"), "Ctrl+Shift+N") { self.dlg = Some(Dialog::Name(d, t("New folder").into(), false)); } } }
         ui.separator();
         }
         ui.add_enabled_ui(one, |ui| {
             if item(ui, ic::SLIDERS, t("Edit"), "E") { self.start_edit(); }
-            if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); } if item(ui, ic::BIRD, t("Name of the bird"), "N") { self.ask_bird(false); }
+            if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); } if item(ui, ic::BIRD, t("Name of the bird or animal"), "N") { self.ask_bird(false); }
             if item(ui, ic::FLOPPY_DISK, t("Save as another format"), "") { self.dlg = Some(Dialog::convert(self.targets())); }
             ui.menu_button(format!("{}   {}", ic::ARROW_SQUARE_OUT, t("Open with")), |ui| { for (i, p) in self.programs().into_iter().enumerate() { if item(ui, ic::ARROW_SQUARE_OUT, &sys::program_name(&p), if i == 0 { "Ctrl+E" } else { "" }) { self.open_in(&p); } } if item(ui, ic::PLUS, t("Add a program"), "") { self.add_program(); } });
             if item(ui, ic::FOLDER_SIMPLE, t("Show in the file manager"), "W") { self.reveal(); }
@@ -144,9 +144,8 @@ impl App {
     pub fn tools_menu(&mut self, ui: &mut egui::Ui) {
         if item(ui, ic::STACK, t("Convert many pictures"), "") { self.dlg = Some(Dialog::convert(self.targets())); }
         if item(ui, ic::TEXTBOX, t("Rename many files"), "") { self.dlg = Some(Dialog::rename(self.targets())); }
-        if item(ui, ic::USERS_THREE, t("Groups: people, birds, similar shots"), "U") { self.toggle_groups(); }
+        if item(ui, ic::USERS_THREE, t("Groups: people, birds, animals, similar shots"), "U") { self.toggle_groups(); }
         if item(ui, ic::IMAGES, t("Find similar pictures"), "") { self.find_similar(); }
-        if item(ui, ic::DOWNLOAD_SIMPLE, t("Photos from a card or camera"), "") { self.start_import(); }
         if item(ui, ic::SCAN, t("Scan a picture"), "") { if let Err(e) = sys::scan() { self.fail(e); } }
         ui.separator();
         if item(ui, ic::ARROW_COUNTER_CLOCKWISE, t("Turn left without loss"), "L") { self.turn(8); }
@@ -162,13 +161,13 @@ impl App {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             let some = !self.shown.is_empty();
-            if tool(ui, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", false) { self.pick_folder(); } let g = self.groups.on; if tool(ui, ic::USERS_THREE, t("Groups"), "U", g) { self.toggle_groups(); }
+            if tool(ui, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", false) { self.pick_folder(); } if tool(ui, ic::DOWNLOAD_SIMPLE, t("Import"), t("Photos from a card or camera"), false) { self.start_import(); } let g = self.groups.on; if tool(ui, ic::USERS_THREE, t("Groups"), "U", g) { self.toggle_groups(); }
             ui.add_enabled_ui(some, |ui| {
                 if tool(ui, ic::ARROWS_OUT, t("Full screen"), "Enter", false) { self.set_mode(Mode::Full); }
                 if tool(ui, ic::COLUMNS, t("Compare"), "C", false) { self.start_compare(); }
                 if tool(ui, ic::PLAY, t("Slide show"), "S", false) { self.start_slides(); }
                 ui.separator();
-                if tool(ui, ic::BIRD, t("Bird name"), "N", false) { self.ask_bird(false); }
+                if tool(ui, ic::BIRD, t("Animal name"), "N", false) { self.ask_bird(false); }
                 if tool(ui, ic::SLIDERS, t("Edit"), "E", false) { self.start_edit(); }
                 let (n, h) = match self.programs().first() { Some(p) => (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), format!("{} (Ctrl+E)", sys::program_name(p))), None => (t("Open with").to_string(), "Ctrl+E".to_string()) };
                 if tool(ui, ic::ARROW_SQUARE_OUT, &n, &h, false) { self.open_outside(); }
