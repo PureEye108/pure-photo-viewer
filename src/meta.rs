@@ -150,6 +150,8 @@ pub struct Info {
     pub rating: i8,
     /// 0 none, 1 red, 2 yellow, 3 green, 4 blue, 5 purple
     pub label: u8,
+    /// keywords written by the user, like "heron"
+    #[serde(default)] pub words: Vec<String>,
 }
 pub const LABELS: [&str; 6] = ["", "Red", "Yellow", "Green", "Blue", "Purple"];
 
@@ -198,6 +200,26 @@ fn stars(x: &str) -> (Option<i8>, Option<u8>) {
     (r, l)
 }
 
+fn plain(s: &str) -> String { s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&#39;", "'").replace("&amp;", "&") }
+fn escaped(s: &str) -> String { s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;") }
+/// Keywords (dc:subject), or nothing if the text has no such list.
+fn words(x: &str) -> Option<Vec<String>> {
+    let a = x.find("<dc:subject")?; let e = &x[a..]; let head = e.find('>')?; if e[..head].ends_with('/') { return Some(vec![]); } let e = &e[head..e.find("</dc:subject>")?];
+    let mut v: Vec<String> = vec![]; for p in e.split("<rdf:li").skip(1) { if let Some(t) = p.split_once('>').and_then(|t| t.1.split("</rdf:li>").next()) { let t = plain(t.trim()); if !t.is_empty() && !v.contains(&t) { v.push(t); } } } Some(v)
+}
+/// Writes the keywords and leaves everything else as it was. Lightroom, Bridge and digiKam read the same list.
+fn set_words(x: &str, v: &[String]) -> String {
+    let mut x = x.to_string();
+    if let Some(a) = x.find("<dc:subject") { let n = x[a..].find("</dc:subject>").map(|n| n + 13).or_else(|| x[a..].find("/>").map(|n| n + 2)); if let Some(n) = n { x.replace_range(a..a + n, ""); } }
+    if v.is_empty() { return x; }
+    if !x.contains("<rdf:Description") { x = xmp_set(&xmp_set("", "xmp:Rating", Some("0")), "xmp:Rating", None); }
+    let a = x.find("<rdf:Description").unwrap(); let Some(n) = x[a..].find('>') else { return x }; let end = a + n;
+    // <rdf:Description ... /> has no room inside: open it
+    let list = format!("\n   <dc:subject>\n    <rdf:Bag>\n{}    </rdf:Bag>\n   </dc:subject>", v.iter().map(|w| format!("     <rdf:li>{}</rdf:li>\n", escaped(w))).collect::<String>());
+    if x[..end].ends_with('/') { x.replace_range(end - 1..=end, &format!(">{list}\n  </rdf:Description>")); } else { x.insert_str(end + 1, &list); }
+    if !x[..end].contains("xmlns:dc=") { x.insert_str(a + "<rdf:Description".len(), " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""); }
+    x
+}
 /// Reads the information of one file. Only small parts of the file are read, so this is quick.
 pub fn read(p: &Path) -> Info {
     let mut i = Info::default();
@@ -222,11 +244,11 @@ pub fn read(p: &Path) -> Info {
                 if let Ok(e) = exif::Reader::new().continue_on_error(true).read_from_container(&mut std::io::Cursor::new(&d[..])).or_else(|e| e.distill_partial_result(|_| {})) { exif_fields(&mut i, &e); }
                 if let Some(a) = find(&d[..d.len().min(4_000_000)], b"<x:xmpmeta") { if let Some(b) = find(&d[a..d.len().min(a + 1_000_000)], b"</x:xmpmeta>") { x = Some(String::from_utf8_lossy(&d[a..a + b]).into_owned()); } }
             }
-            if let Some(x) = x { let (r, l) = stars(&x); i.rating = r.unwrap_or(i.rating); i.label = l.unwrap_or(0); }
+            if let Some(x) = x { i.words = words(&x).unwrap_or_default(); let (r, l) = stars(&x); i.rating = r.unwrap_or(i.rating); i.label = l.unwrap_or(0); }
         }));
     }
     if !decode::is_jpeg(p) || sidecars(p)[1].exists() {
-        for s in sidecars(p) { if decode::is_jpeg(p) && s == sidecars(p)[0] { continue; } if let Ok(x) = std::fs::read_to_string(&s) { let (r, l) = stars(&x); if let Some(r) = r { i.rating = r; } if let Some(l) = l { i.label = l; } } }
+        for s in sidecars(p) { if decode::is_jpeg(p) && s == sidecars(p)[0] { continue; } if let Ok(x) = std::fs::read_to_string(&s) { let (r, l) = stars(&x); if let Some(r) = r { i.rating = r; } if let Some(l) = l { i.label = l; } if let Some(w) = words(&x) { i.words = w; } } }
     }
     i
 }
@@ -291,12 +313,16 @@ pub fn with_rating(d: &[u8], rating: i8, label: u8) -> Result<Vec<u8>, String> {
 fn set_stars(x: &str, rating: i8, label: u8) -> String { let x = xmp_set(x, "xmp:Label", (label > 0).then(|| LABELS[label.min(5) as usize])); xmp_set(&x, "xmp:Rating", Some(&rating.to_string())) }
 
 /// Saves stars and label. JPEG: inside the file (or beside it, if wished). All others: in a small .xmp file beside the picture.
-pub fn write_rating(p: &Path, rating: i8, label: u8, jpeg_inside: bool) -> Result<(), String> {
-    let set = |x: &str| set_stars(x, rating, label);
+pub fn write_rating(p: &Path, rating: i8, label: u8, jpeg_inside: bool) -> Result<(), String> { change_xmp(p, jpeg_inside, |x| set_stars(x, rating, label)) }
+/// Saves the keywords in the same place.
+pub fn write_words(p: &Path, v: &[String], jpeg_inside: bool) -> Result<(), String> { change_xmp(p, jpeg_inside, |x| set_words(x, v)) }
+fn change_xmp(p: &Path, jpeg_inside: bool, set: impl Fn(&str) -> String) -> Result<(), String> {
+    // one after the other: two quick changes of the same file must not overwrite each other
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(()); let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let side = &sidecars(p)[1];
     if decode::is_jpeg(p) && jpeg_inside {
-        let d = std::fs::read(p).map_err(|e| e.to_string())?;
-        replace_file(p, &with_rating(&d, rating, label)?, true)?;
+        let d = std::fs::read(p).map_err(|e| e.to_string())?; let x = JpegParts::read(&d).xmp.unwrap_or_default();
+        replace_file(p, &edit_jpeg(&d, &JpegEdit { xmp: Some(Some(set(&x))), ..Default::default() })?, true)?;
         // an older file beside the picture must not disagree
         if let Ok(x) = std::fs::read_to_string(side) { replace_file(side, set(&x).as_bytes(), false)?; }
         return Ok(());
@@ -323,6 +349,17 @@ pub fn line(i: &Info) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn keywords() {
+        let v = |s: &str| s.split(',').map(|x| x.to_string()).collect::<Vec<_>>();
+        let a = set_words("", &v("Diệc xám,a & b <c>")); assert_eq!(words(&a).unwrap(), v("Diệc xám,a & b <c>")); assert_eq!(words(&set_words(&a, &v("x"))).unwrap(), v("x")); assert_eq!(words(&set_words(&a, &[])), None);
+        // stars and keywords do not disturb each other, also in a list that Lightroom wrote
+        let b = set_stars(&a, 4, 2); assert_eq!(stars(&b), (Some(4), Some(2))); assert_eq!(words(&b).unwrap().len(), 2); assert_eq!(stars(&set_words(&b, &v("y,z"))), (Some(4), Some(2)));
+        let l = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='r'><rdf:Description rdf:about='' xmlns:crs='c' crs:Exposure='1'/></rdf:RDF></x:xmpmeta>"; let c = set_words(l, &v("egret")); assert!(c.contains("crs:Exposure='1'") && c.contains("</rdf:Description>") && !c.contains("/>")); assert_eq!(words(&c).unwrap(), v("egret"));
+        let f = std::env::temp_dir().join(format!("ppv-kw-{}.jpg", std::process::id())); std::fs::write(&f, crate::save::jpeg(&decode::Pic::new(32, 32, [9, 9, 9, 255]), 90).unwrap()).unwrap();
+        write_rating(&f, 3, 1, true).unwrap(); write_words(&f, &v("cò trắng,bay"), true).unwrap(); write_rating(&f, 5, 1, true).unwrap(); let i = read(&f); assert_eq!((i.rating, i.label, i.words), (5, 1, v("cò trắng,bay"))); decode::open(&f, 0, false).unwrap(); std::fs::remove_file(f).unwrap();
+        let n = std::env::temp_dir().join(format!("ppv-kw-{}.nef", std::process::id())); write_words(&n, &v("q"), true).unwrap(); write_rating(&n, 2, 0, true).unwrap(); let i = read(&n); assert_eq!((i.rating, i.words), (2, v("q"))); std::fs::remove_file(n.with_extension("xmp")).unwrap();
+    }
     #[test]
     fn dates_move() {
         let d = "2026:12:31 23:30:00"; let mut e = b"II*\0\x08\0\0\0\x02\0".to_vec();

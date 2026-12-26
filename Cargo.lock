@@ -3385,6 +3385,7 @@ dependencies = [
  "memmap2",
  "moxcms 0.7.11",
  "psd",
+ "raw-window-handle",
  "rayon",
  "resvg",
  "rfd",

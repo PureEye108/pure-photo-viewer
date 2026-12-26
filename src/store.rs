@@ -31,7 +31,7 @@ impl Store {
             c.busy_timeout(std::time::Duration::from_secs(4))?;
             c.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=OFF;
                 CREATE TABLE IF NOT EXISTS thumb(k TEXT PRIMARY KEY, j BLOB, used INTEGER);
-                CREATE TABLE IF NOT EXISTS info(k TEXT PRIMARY KEY, j TEXT);
+                DROP TABLE IF EXISTS info; CREATE TABLE IF NOT EXISTS info2(k TEXT PRIMARY KEY, j TEXT);
                 CREATE TABLE IF NOT EXISTS sharp1(k TEXT PRIMARY KEY, j TEXT);
                 CREATE TABLE IF NOT EXISTS tag(p TEXT PRIMARY KEY);
                 CREATE TABLE IF NOT EXISTS own(d TEXT PRIMARY KEY, j TEXT);")?;
@@ -44,8 +44,8 @@ impl Store {
     fn db(&self) -> std::sync::MutexGuard<'_, Connection> { self.db.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn thumb(&self, k: &str) -> Option<Vec<u8>> { self.db().prepare_cached("SELECT j FROM thumb WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()? }
     pub fn put_thumb(&self, k: &str, j: &[u8]) { let _ = self.db().execute("INSERT OR REPLACE INTO thumb VALUES(?,?,strftime('%s','now'))", params![k, j]); }
-    pub fn info(&self, k: &str) -> Option<Info> { let t: String = self.db().prepare_cached("SELECT j FROM info WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
-    pub fn put_info(&self, k: &str, i: &Info) { let _ = self.db().execute("INSERT OR REPLACE INTO info VALUES(?,?)", params![k, serde_json::to_string(i).unwrap_or_default()]); }
+    pub fn info(&self, k: &str) -> Option<Info> { let t: String = self.db().prepare_cached("SELECT j FROM info2 WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
+    pub fn put_info(&self, k: &str, i: &Info) { let _ = self.db().execute("INSERT OR REPLACE INTO info2 VALUES(?,?)", params![k, serde_json::to_string(i).unwrap_or_default()]); }
     /// Result of the focus check, made once for every file.
     pub fn sharp(&self, k: &str) -> Option<crate::focus::Short> { let t: String = self.db().prepare_cached("SELECT j FROM sharp1 WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
     pub fn put_sharp(&self, k: &str, s: &crate::focus::Short) { let _ = self.db().execute("INSERT OR REPLACE INTO sharp1 VALUES(?,?)", params![k, serde_json::to_string(s).unwrap_or_default()]); }
@@ -55,7 +55,7 @@ impl Store {
     pub fn own(&self, d: &Path) -> Option<Vec<String>> { let t: String = self.db().query_row("SELECT j FROM own WHERE d=?", [d.to_string_lossy()], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
     pub fn put_own(&self, d: &Path, v: Option<&[String]>) { let _ = match v { Some(v) => self.db().execute("INSERT OR REPLACE INTO own VALUES(?,?)", params![d.to_string_lossy(), serde_json::to_string(v).unwrap_or_default()]), None => self.db().execute("DELETE FROM own WHERE d=?", [d.to_string_lossy()]) }; }
     pub fn size(&self) -> u64 { ["cache-1.db", "cache-1.db-wal"].iter().filter_map(|f| std::fs::metadata(data_dir().join(f)).ok()).map(|m| m.len()).sum() }
-    pub fn clear(&self) { let _ = self.db().execute_batch("DELETE FROM thumb; DELETE FROM info; DELETE FROM sharp1; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"); }
+    pub fn clear(&self) { let _ = self.db().execute_batch("DELETE FROM thumb; DELETE FROM info2; DELETE FROM sharp1; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"); }
     /// Keeps the store below about 1 GB by dropping the oldest thumbnails.
     pub fn trim(&self) { if self.size() > 1_000_000_000 { let _ = self.db().execute_batch("DELETE FROM thumb WHERE rowid IN (SELECT rowid FROM thumb ORDER BY used LIMIT (SELECT count(*)/3 FROM thumb)); VACUUM;"); } }
 }

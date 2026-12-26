@@ -123,6 +123,22 @@ mod reg {
     pub fn drop_tree(key: &str) { let k = wide(key); /* SAFETY: null-terminated */ unsafe { RegDeleteTreeW(USER, k.as_ptr()); } }
     pub fn drop_value(key: &str, name: &str) { let (k, n) = (wide(key), wide(name)); /* SAFETY: null-terminated */ unsafe { RegDeleteKeyValueW(USER, k.as_ptr(), n.as_ptr()); } }
 }
+/// The logo in the taskbar. The window library sometimes gives it to another, hidden window, so it is set here for the right one.
+#[cfg(windows)]
+pub fn window_icon(hwnd: isize) {
+    use std::ffi::c_void;
+    #[link(name = "user32")] extern "system" { fn LoadImageW(i: *mut c_void, n: *const u16, t: u32, w: i32, h: i32, f: u32) -> *mut c_void; fn SendMessageW(h: isize, m: u32, w: usize, l: isize) -> isize; fn GetSystemMetrics(i: i32) -> i32; }
+    #[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(n: *const u16) -> *mut c_void; }
+    // SAFETY: number 1 is the icon that build.rs puts into the program; the icons live as long as the program.
+    unsafe { let me = GetModuleHandleW(std::ptr::null()); for (which, k) in [(1usize, 11), (0, 49)] { let n = GetSystemMetrics(k); let n = if which == 1 { (n * 2).min(256) } else { n }; let i = LoadImageW(me, 1 as *const u16, 1, n, n, 0); if !i.is_null() { SendMessageW(hwnd, 0x80, which, i as isize); } } }
+}
+/// One place in the taskbar for all windows of this program.
+pub fn taskbar_name() {
+    #[cfg(windows)] {
+        #[link(name = "shell32")] extern "system" { fn SetCurrentProcessExplicitAppUserModelID(n: *const u16) -> i32; }
+        let n = reg::wide("PureEye.PurePhotoViewer"); /* SAFETY: null-terminated */ unsafe { SetCurrentProcessExplicitAppUserModelID(n.as_ptr()); }
+    }
+}
 /// Tells the system that this program can open pictures. It does not take over any file type by itself: the user chooses that in the system's own window.
 pub fn associate(on: bool) -> Result<(), String> {
     #[cfg(windows)] {

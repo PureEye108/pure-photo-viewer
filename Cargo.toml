@@ -31,6 +31,7 @@ rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "a
 rodio = { version = "0.20", default-features = false, features = ["mp3", "flac", "wav", "vorbis"] }
 tract-onnx = "0.23"
 tiff = "0.11"
+raw-window-handle = "0.6"
 base64 = "0.22"
 
 [target.'cfg(unix)'.dependencies]

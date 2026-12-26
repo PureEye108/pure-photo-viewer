@@ -84,6 +84,7 @@ impl App {
         }
         ui.add_enabled_ui(one, |ui| {
             if item(ui, ic::SLIDERS, t("Edit"), "E") { self.start_edit(); }
+            if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); }
             if item(ui, ic::FLOPPY_DISK, t("Save as another format"), "") { self.dlg = Some(Dialog::convert(self.targets())); }
             ui.menu_button(format!("{}   {}", ic::ARROW_SQUARE_OUT, t("Open with")), |ui| { for (i, p) in self.programs().into_iter().enumerate() { if item(ui, ic::ARROW_SQUARE_OUT, &sys::program_name(&p), if i == 0 { "Ctrl+E" } else { "" }) { self.open_in(&p); } } if item(ui, ic::PLUS, t("Add a program"), "") { self.add_program(); } });
             if item(ui, ic::FOLDER_SIMPLE, t("Show in the file manager"), "W") { self.reveal(); }
@@ -113,6 +114,7 @@ impl App {
         for l in 0..=5u8 { ui.horizontal(|ui| { let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover()); if l > 0 { style::label_dot(ui.painter(), r, l); } let k = if (1..=4).contains(&l) { (l + 5).to_string() } else { String::new() }; if ui.add(egui::Button::new(style::label_name(l)).shortcut_text(k).fill(Color32::TRANSPARENT).min_size(vec2(130.0, 0.0))).clicked() { self.rate(None, Some(l)); ui.close(); } }); }
         ui.separator();
         if item(ui, ic::TAG, t("Tag or untag"), "T") { self.toggle_tag(); }
+        if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); }
     }
     pub fn filter_menu(&mut self, ui: &mut egui::Ui) {
         ui.set_min_width(250.0); let f = self.filter.clone(); let tick = |on: bool, i: &'static str| if on { ic::CHECK } else { i };
@@ -180,7 +182,7 @@ impl App {
                 if tool(ui, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), false) { self.dlg = Some(Dialog::Sheet(self.targets())); }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let e = ui.add(egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
+                let e = ui.add(egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search name or keyword"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
                 if e.changed() { self.refilter(); }
                 if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::F)) { e.request_focus(); }
             });
@@ -222,6 +224,14 @@ impl App {
                 ui.label(style::bold(t("Only pictures where the subject is")).small()); for n in [0u8, 1, 2, 3, 4] { ui.selectable_value(&mut f.sharp, n, how[n as usize]); }
                 ui.separator(); ui.label(style::bold(t("Subject")).small()); for (i, n) in who.iter().enumerate() { if ui.selectable_label(f.who == i as u8, *n).clicked() { f.who = i as u8; if f.sharp == 0 || f.sharp == 4 { f.sharp = 1; } } }
             }).response.on_hover_text(t("Recognizes birds, animals and people on this computer and shows those that are sharp"));
+            if ui.available_size_before_wrap().x < 130.0 { ui.end_row(); }
+            let show = if self.filter.words.is_empty() { format!("{} {}", ic::HASH, t("Keywords")) } else { format!("{} {}", ic::HASH, self.filter.words.join(" + ")) }; let mut deep = false; let mut change = None;
+            egui::ComboBox::from_id_salt("words").width(70.0).height(420.0).selected_text(show).show_ui(ui, |ui| {
+                ui.set_min_width(230.0); let l = self.words_here(); if l.is_empty() { ui.label(RichText::new(t("No keywords here yet. Press G to write some.")).weak()); }
+                for (w, n) in l { let on = self.filter.words.contains(&w); if ui.selectable_label(on, format!("{}  {w}   ({n})", if on { ic::CHECK } else { ic::HASH })).clicked() { change = Some((w, on)); } }
+                ui.separator(); deep = ui.checkbox(&mut self.cfg.deep, t("Show pictures from subfolders too")).changed();
+            }).response.on_hover_text(t("Shows only pictures with this keyword"));
+            if let Some((w, on)) = change { if on { self.filter.words.retain(|x| *x != w); } else { self.filter.words.push(w); } } if deep { self.refresh(); }
             if self.filter != Filter::default() && ui.button(format!("{} {}", ic::X, t("Show all"))).clicked() { self.filter = Filter::default(); }
             ui.separator();
             let name = |s: Sort| match s { Sort::Name => t("Name"), Sort::Taken => t("Date taken"), Sort::Changed => t("File date"), Sort::Size => t("File size"), Sort::Kind => t("Kind"), Sort::Stars => t("Stars"), Sort::Pixels => t("Pixels"), Sort::Own => t("My own order"), Sort::Mixed => t("Mixed order") };
@@ -244,7 +254,7 @@ impl App {
                 let i = f.info.clone().unwrap_or_default();
                 if let Some(s) = style::stars(ui, i.rating, 16.0) { self.rate(Some(s), None); }
                 ui.separator();
-                let mut v = vec![f.name.clone()]; if i.w > 0 { v.push(format!("{} × {}", i.w, i.h)); } v.push(style::bytes(f.size)); v.push(meta::date_text(f.when())); let l = style::shot_line(&i); if !l.is_empty() { v.push(l); }
+                let mut v = vec![f.name.clone()]; if i.w > 0 { v.push(format!("{} × {}", i.w, i.h)); } v.push(style::bytes(f.size)); v.push(meta::date_text(f.when())); let l = style::shot_line(&i); if !l.is_empty() { v.push(l); } if !i.words.is_empty() { v.push(i.words.iter().map(|w| format!("#{w}")).collect::<Vec<_>>().join(" ")); }
                 ui.add(egui::Label::new(v.join("   |   ")).truncate());
             }
             let n = self.unmeasured(); if n > 0 { ui.separator(); ui.spinner(); ui.label(format!("{} {} / {}", t("Checking the focus"), self.files.len() - n, self.files.len())); }

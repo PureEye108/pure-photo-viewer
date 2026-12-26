@@ -45,6 +45,10 @@ You can also click the stars in the bar above the pictures. *Show all* brings ev
 
 ![Only pictures with four stars or more](img/en-best.jpg)
 
+**Keywords.** Press **G** to write your own words for a photo, for example *heron, flying*. Enter saves them; Enter without a word goes to the next photo. Words you used before can be added with one click, and a click on a word of the photo takes it away. If you choose many photos first, all of them get the word.
+
+To find photos, type the word in the search box, or choose it in *Keywords* above the pictures. The number shows how many photos have it. Tick *Show pictures from subfolders too* to search all folders below this one. The words are kept in the same place as the stars, so Lightroom, Bridge and digiKam can read them.
+
 ## 3. Full screen
 
 Press **Enter** or double-click. Arrow keys, Space or the mouse wheel go on. **Esc** goes back.

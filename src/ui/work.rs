@@ -65,7 +65,7 @@ impl Work {
             if f.info.is_none() {
                 let i = self.store.info(&k);
                 // stars can change in the small file beside the picture, so that file is always read
-                let i = match i { Some(i) if decode::is_jpeg(&f.path) => i, Some(i) if !meta::sidecars(&f.path).iter().any(|s| s.exists()) && i.rating == 0 && i.label == 0 => i, _ => { let i = meta::read(&f.path); self.store.put_info(&k, &i); i } };
+                let i = match i { Some(i) if decode::is_jpeg(&f.path) => i, Some(i) if !meta::sidecars(&f.path).iter().any(|s| s.exists()) && i.rating == 0 && i.label == 0 && i.words.is_empty() => i, _ => { let i = meta::read(&f.path); self.store.put_info(&k, &i); i } };
                 self.send(Msg::Info(f.path.clone(), i));
             }
             if thumb {

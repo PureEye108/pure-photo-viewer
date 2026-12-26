@@ -533,3 +533,14 @@ The arrow keys go from picture to picture. F or Esc: side by side again.|Phím m
 All pictures zoom and move together; with Ctrl or the right mouse button only one. F shows one on the whole screen. Rate with 0 to 5.|Mọi ảnh phóng và di chuyển cùng nhau; giữ Ctrl hoặc chuột phải thì chỉ một ảnh. F: một ảnh cả màn hình. Chấm sao bằng phím 0 đến 5.|Toutes les images bougent ensemble ; avec Ctrl ou le bouton droit, une seule. F : une image sur tout l'écran. Notez avec 0 à 5.|Todas las fotos se mueven juntas; con Ctrl o el botón derecho, solo una. F: una en toda la pantalla. Puntúe con 0 a 5.|Alle Bilder bewegen sich gemeinsam; mit Strg oder rechter Maustaste nur eines. F zeigt eines ganz groß. Bewerten mit 0 bis 5.
 Also move the date inside JPEG pictures (when the clock of the camera was wrong)|Dời cả ngày giờ bên trong ảnh JPEG (khi đồng hồ máy ảnh bị sai)|Décaler aussi la date dans les JPEG (si l'horloge de l'appareil était fausse)|Mover también la fecha dentro de los JPEG (si el reloj de la cámara estaba mal)|Auch das Datum in JPEG-Bildern verschieben (wenn die Kamerauhr falsch ging)
 days|ngày|jours|días|Tage
+Keywords|Từ khóa (tag)|Mots-clés|Palabras clave|Stichwörter
+Keywords: write and remove|Từ khóa (tag): viết và bỏ|Mots-clés : écrire et enlever|Palabras clave: escribir y quitar|Stichwörter: schreiben und entfernen
+Search name or keyword|Tìm tên hoặc từ khóa|Chercher nom ou mot-clé|Buscar nombre o palabra clave|Name oder Stichwort suchen
+The keywords could not be saved.|Không lưu được từ khóa.|Les mots-clés n'ont pas pu être enregistrés.|No se pudieron guardar las palabras clave.|Die Stichwörter konnten nicht gespeichert werden.
+No keywords here yet. Press G to write some.|Ở đây chưa có từ khóa. Nhấn G để viết.|Pas encore de mots-clés ici. Appuyez sur G pour en écrire.|Aquí no hay palabras clave. Pulse G para escribir.|Hier gibt es noch keine Stichwörter. Drücken Sie G.
+Shows only pictures with this keyword|Chỉ hiện ảnh có từ khóa này|Montre seulement les images avec ce mot-clé|Muestra solo fotos con esta palabra clave|Zeigt nur Bilder mit diesem Stichwort
+Write a word, then Enter. Several: with commas.|Viết một từ rồi nhấn Enter. Nhiều từ: cách nhau bằng dấu phẩy.|Écrivez un mot, puis Entrée. Plusieurs : avec des virgules.|Escriba una palabra y pulse Intro. Varias: con comas.|Wort schreiben, dann Enter. Mehrere: mit Komma.
+No keywords yet|Chưa có từ khóa|Pas encore de mots-clés|Sin palabras clave|Noch keine Stichwörter
+Click to take it away|Nhấp để bỏ|Cliquez pour l'enlever|Haga clic para quitarla|Klicken zum Entfernen
+Used before|Đã dùng trước đây|Déjà utilisés|Usadas antes|Schon benutzt
+Enter without a word: next picture|Enter khi ô trống: ảnh kế tiếp|Entrée sans mot : image suivante|Intro sin palabra: siguiente foto|Enter ohne Wort: nächstes Bild

@@ -6,6 +6,8 @@ use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 
 pub enum More {
     Welcome, About, Import(Box<Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
+    /// keywords of these files, and what is being typed
+    Words(Vec<PathBuf>, String),
 }
 #[derive(Default)]
 pub struct Card { from: Option<PathBuf>, cards: Vec<PathBuf>, asked: bool, files: Vec<PathBuf>, counted: Option<(PathBuf, bool)>, counting: bool, first: crate::meta::Info }
@@ -123,9 +125,27 @@ impl App {
                 ui.add(egui::Label::new(RichText::new(t("The app makes a PDF and opens it. Print it from there.")).weak()).wrap());
                 if buttons(ui, t("Print"), true, &mut keep) { let (v, o) = (std::mem::take(v), self.cfg.paper.clone()); self.long(t("Print"), move |p| -> Result<PathBuf, String> { let d = pages(&v, &o, p)?; let f = std::env::temp_dir().join("pure-photo-viewer-print.pdf"); std::fs::write(&f, d).map_err(|e| e.to_string())?; Ok(f) }, |a, r| if let Err(e) = r.and_then(|f| sys::open(f.as_os_str())) { a.fail(e) }); }
             }
+            More::Words(v, new) => {
+                title(ui, t("Keywords")); let one = v.len() == 1;
+                ui.horizontal(|ui| { if one { if let Some(x) = self.thumb(&v[0]) { let s = x.size_vec2(); let k = (150.0 / s.x).min(104.0 / s.y); ui.image((x.id(), s * k)); } } ui.vertical(|ui| { ui.add(egui::Label::new(style::bold(count(v))).truncate()); if one { ui.label(RichText::new(format!("{} / {}", self.shown.iter().position(|i| self.files[*i].path == v[0]).map(|i| i + 1).unwrap_or(0), self.shown.len())).weak()); } }); });
+                ui.add_space(4.0); let id = egui::Id::new("word-field"); let (enter, tab) = ui.input(|i| (i.key_pressed(egui::Key::Enter), i.modifiers.command));
+                let e = ui.add(egui::TextEdit::singleline(new).id(id).hint_text(t("Write a word, then Enter. Several: with commas.")).desired_width(f32::INFINITY).margin(egui::Margin::symmetric(10, 8)));
+                let (mut add, mut drop, mut step): (Vec<String>, Vec<String>, isize) = (vec![], vec![], 0);
+                if enter && !tab { if new.trim().is_empty() { if one { step = 1; } else { keep = false; } } else { add = new.split(',').map(|w| w.trim().trim_start_matches('#').trim().to_string()).filter(|w| !w.is_empty()).collect(); new.clear(); } }
+                if !e.has_focus() || enter { e.request_focus(); }
+                // what the files have now
+                let mut have: Vec<(String, usize)> = vec![]; for p in v.iter() { if let Some(i) = self.file(p).and_then(|f| f.info.as_ref()) { for w in &i.words { match have.iter_mut().find(|x| x.0 == *w) { Some(x) => x.1 += 1, None => have.push((w.clone(), 1)) } } } }
+                ui.add_space(4.0); ui.horizontal_wrapped(|ui| { if have.is_empty() { ui.label(RichText::new(t("No keywords yet")).weak()); } for (w, n) in &have { let s = if one { format!("#{w}  {}", ic::X) } else { format!("#{w} ({n})  {}", ic::X) }; if ui.add(egui::Button::new(style::bold(s).color(egui::Color32::WHITE)).fill(style::accent(ui))).on_hover_text(t("Click to take it away")).clicked() { drop.push(w.clone()); } } });
+                // words that were used before, one click adds them
+                let q = new.trim().to_lowercase(); let mut more: Vec<String> = self.cfg.words.clone(); for (w, _) in self.words_here() { if !more.contains(&w) { more.push(w); } } more.retain(|w| !have.iter().any(|h| h.0 == *w && h.1 == v.len()) && (q.is_empty() || w.to_lowercase().contains(&q)));
+                if !more.is_empty() { ui.separator(); ui.label(RichText::new(t("Used before")).small().weak()); ScrollArea::vertical().max_height(150.0).auto_shrink([false, true]).show(ui, |ui| ui.horizontal_wrapped(|ui| for w in more.iter().take(60) { if ui.button(format!("#{w}")).clicked() { add.push(w.clone()); new.clear(); } })); }
+                if !add.is_empty() || !drop.is_empty() { self.change_words(v, &add, &drop); }
+                ui.add_space(8.0); ui.horizontal(|ui| { if one { if style::icon(ui, ic::ARROW_LEFT, t("Previous picture"), false).clicked() { step = -1; } if style::icon(ui, ic::ARROW_RIGHT, t("Next picture"), false).clicked() { step = 1; } ui.label(RichText::new(t("Enter without a word: next picture")).small().weak()); } if style::primary(ui, t("Done")).clicked() { keep = false; } });
+                if step != 0 { let a = self.cfg.around; self.cfg.around = false; self.step(step); self.cfg.around = a; if let Some(p) = self.current() { *v = vec![p]; } }
+            }
             More::Reset => {
                 title(ui, t("All settings as at the first start?")); ui.add(egui::Label::new(RichText::new(t("Favorites, programs and your own presets stay. No photo is changed.")).weak()).wrap());
-                if buttons(ui, t("Reset"), true, &mut keep) { let o = self.cfg.clone(); self.cfg = super::Cfg { lang: o.lang, asked: true, favs: o.favs, programs: o.programs, presets: o.presets, targets: o.targets, last: o.last, history: o.history, start: o.start, music: o.music, import: o.import, ..Default::default() }; style::apply(ui.ctx(), self.cfg.theme, self.cfg.scale); self.refilter(); self.scroll_to = true; }
+                if buttons(ui, t("Reset"), true, &mut keep) { let o = self.cfg.clone(); self.cfg = super::Cfg { lang: o.lang, asked: true, favs: o.favs, programs: o.programs, presets: o.presets, targets: o.targets, last: o.last, history: o.history, start: o.start, music: o.music, words: o.words, import: o.import, ..Default::default() }; style::apply(ui.ctx(), self.cfg.theme, self.cfg.scale); self.refilter(); self.scroll_to = true; }
             }
         }
         keep

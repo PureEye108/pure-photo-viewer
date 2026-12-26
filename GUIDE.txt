@@ -19,7 +19,7 @@ THE MOST IMPORTANT KEYS
   S              slide show                    F1          all keys
   Ctrl+1 to 5    show only these stars         Esc         show all again
   F6             next layout                   Shift+O     focus point or area
-  Ctrl+Enter     one picture in the window
+  Ctrl+Enter     one picture in the window     G           write keywords (tags)
 
   In full screen, move the mouse to an edge:
   top = pictures, left = tools, right = information, bottom = control bar.
@@ -55,7 +55,7 @@ PHÍM QUAN TRỌNG NHẤT
   S                trình chiếu                 F1          mọi phím
   Ctrl+1 đến 5     chỉ hiện ảnh số sao này     Esc         hiện lại tất cả
   F6               bố cục kế tiếp              Shift+O     điểm nét hoặc vùng nét
-  Ctrl+Enter       một ảnh trong cửa sổ
+  Ctrl+Enter       một ảnh trong cửa sổ        G           viết từ khóa (tag)
 
   Khi xem toàn màn hình, đưa chuột sát mép:
   trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.

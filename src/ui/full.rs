@@ -165,6 +165,7 @@ impl App {
             let mut s = format!("{}   {} / {}", f.name, self.cur + 1, self.shown.len()); if decode::is_raw(p) { s += if dev { "   RAW" } else { "   RAW (JPEG)" }; }
             sh(v.left_top() + vec2(18.0, 24.0), Align2::LEFT_CENTER, &s, 17.0, Color32::WHITE);
             sh(v.left_top() + vec2(18.0, 48.0), Align2::LEFT_CENTER, &[style::shot_line(&i), meta::date_text(f.when()), l.map(|l| format!("{:.0} × {:.0}   {:.0} %", l.size.x, l.size.y, l.scale * 100.0)).unwrap_or_default()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join("   ·   "), 14.0, Color32::from_gray(225));
+            if !i.words.is_empty() { sh(v.left_top() + vec2(18.0, 70.0), Align2::LEFT_CENTER, &i.words.iter().map(|w| format!("#{w}")).collect::<Vec<_>>().join("  "), 14.0, Color32::from_gray(225)); }
             if let Some(h) = self.views.get(p, self.cfg.develop).and_then(|e| e.hist.as_deref()) { style::draw_histogram(pt, Rect::from_min_size(pos2(v.right() - 218.0, v.top() + 14.0), vec2(204.0, 100.0)), h); }
         }
     }
@@ -230,6 +231,7 @@ impl App {
         if let Some(r) = r { ui.add(egui::Label::new(Self::sharp_text(&r)).wrap()); }
         if style::icon_sized(ui, ic::CROSSHAIR, t("Focus check: is it sharp, and where? (O)"), self.sharp_mode > 0, 34.0).clicked() { self.next_sharp_mode(); }
         if let Some((a, b)) = i.gps { if ui.button(format!("{} {a:.5}, {b:.5}", ic::MAP_PIN)).on_hover_text(t("Show on a map in the web browser")).clicked() { let _ = crate::sys::open(format!("https://www.openstreetmap.org/?mlat={a:.6}&mlon={b:.6}#map=15/{a:.6}/{b:.6}").as_ref()); } }
+        ui.add_space(4.0); ui.horizontal_wrapped(|ui| { for w in &i.words { ui.label(RichText::new(format!("#{w}")).color(ui.visuals().hyperlink_color)); } if ui.button(format!("{} {}", ic::HASH, t("Keywords"))).on_hover_text("G").clicked() { self.edit_words(); } });
         if ui.button(format!("{} {}", ic::INFO, t("All information"))).clicked() { self.dlg = Some(Dialog::info(f.path)); }
     }
     fn bar(&mut self, ui: &mut egui::Ui, slides: bool) {
@@ -248,7 +250,7 @@ impl App {
                 ui.separator();
                 if b(ui, ic::ARROW_COUNTER_CLOCKWISE, format!("{} (L)", t("Turn left without loss")), false) { self.turn(8); } if b(ui, ic::ARROW_CLOCKWISE, format!("{} (R)", t("Turn right without loss")), false) { self.turn(6); }
                 if b(ui, ic::SLIDERS, format!("{} (E)", t("Edit")), false) { self.start_edit(); } if b(ui, ic::ARROW_SQUARE_OUT, self.outside_hint(), false) { self.open_outside(); } if b(ui, ic::COLUMNS, format!("{} (C)", t("Compare")), false) { self.start_compare(); } if b(ui, ic::PLAY, format!("{} (S)", t("Slide show")), false) { self.start_slides(); }
-                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } let c = style::icon_sized(ui, ic::CROSSHAIR, &format!("{}\n{}", t("Focus check: is it sharp, and where? (O)"), t("Right click: point or area")), self.sharp_mode > 0, n); if c.clicked() { self.next_sharp_mode(); } c.context_menu(|ui| self.focus_menu(ui)); if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
+                if b(ui, ic::APERTURE, t("Develop RAW from the sensor data (D)").into(), self.cfg.develop) { self.cfg.develop = !self.cfg.develop; } let c = style::icon_sized(ui, ic::CROSSHAIR, &format!("{}\n{}", t("Focus check: is it sharp, and where? (O)"), t("Right click: point or area")), self.sharp_mode > 0, n); if c.clicked() { self.next_sharp_mode(); } c.context_menu(|ui| self.focus_menu(ui)); if b(ui, ic::HASH, format!("{} (G)", t("Keywords")), false) { self.edit_words(); } if b(ui, ic::INFO, t("Information on the picture (I)").into(), self.cfg.facts) { self.cfg.facts = !self.cfg.facts; }
                 if b(ui, ic::TRASH, t("Delete").into(), false) { self.dlg = Some(Dialog::Delete(self.targets())); }
             } else { if b(ui, ic::MUSIC_NOTES, t("Slide show settings").into(), false) { self.dlg = Some(Dialog::Slides); } ui.add(egui::Slider::new(&mut self.cfg.slide_secs, 1.0..=60.0).logarithmic(true).suffix(" s")); }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| if b(ui, ic::X, t("Back to the folder (Esc)").into(), false) { self.set_mode(Mode::Browse); });

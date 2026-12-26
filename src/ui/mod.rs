@@ -25,14 +25,17 @@ pub struct Cfg {
     pub mark_spot: u8, pub mark_subject: bool, pub mark_text: bool, /// magnifier: 0 whole screen, 1 round, 2 square
     pub lens: u8, pub lens_power: f32, pub lens_size: f32, pub slide_info: bool, pub wall_how: u8,
     pub import: extra::Import, pub show: extra::Show, pub paper: more::Paper,
+    /// keywords used last
+    pub words: Vec<String>,
     pub job: batch::Job, pub presets: std::collections::BTreeMap<String, batch::Job>, pub sheet: batch::Sheet, pub save: save::SaveOpt,
 }
-impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
+impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), words: vec![], job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8, /// 0 off, 1 the subject is in focus, 2 also a little soft, 3 not in focus, 4 no subject found
     pub sharp: u8, /// 0 any subject, 1 birds, 2 other animals, 3 people
-    pub who: u8 }
+    pub who: u8, /// all these keywords
+    pub words: Vec<String> }
 impl Filter { pub fn sharp_ok(&self, s: Option<&crate::focus::Short>) -> bool {
     use crate::{focus::{verdict, Verdict::*}, subject::Kind}; if self.sharp == 0 { return true; } let Some(s) = s else { return false };
     if self.sharp == 4 { return s.kind.is_none(); }
@@ -52,7 +55,7 @@ pub struct App {
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
-    last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
+    #[cfg(windows)] hwnd: isize, last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
     /// comparing: one picture zoomed (times) and moved by itself
     alone: HashMap<PathBuf, (f32, egui::Vec2)>, solo: bool,
 }
@@ -66,7 +69,7 @@ pub fn run(start: Option<PathBuf>) -> Result<(), String> {
         persist_window: true, persistence_path: None, ..Default::default()
     };
     let _ = d3d;
-    eframe::run_native("Pure Photo Viewer", o, Box::new(move |c| Ok(Box::new(App::new(&c.egui_ctx, start))))).map_err(|e| e.to_string())
+    eframe::run_native("Pure Photo Viewer", o, Box::new(move |c| { let mut a = App::new(&c.egui_ctx, start); #[cfg(windows)] { use raw_window_handle::{HasWindowHandle, RawWindowHandle}; if let Ok(RawWindowHandle::Win32(h)) = c.window_handle().map(|h| h.as_raw()) { a.hwnd = h.hwnd.get(); } } a.frame = 0; Ok(Box::new(a)) })).map_err(|e| e.to_string())
 }
 
 /// A number for the mixed order that looks random but stays the same for a name.
@@ -88,7 +91,7 @@ impl App {
             tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
-            last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false,
+            #[cfg(windows)] hwnd: 0, last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false,
         };
         if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); }
         for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
@@ -127,7 +130,8 @@ impl App {
         let keep = self.focus_on.clone().or_else(|| self.current()).or_else(|| self.last_seen.take()); let seen = keep.clone();
         let old = self.cur;
         let f = &self.filter; let q = f.text.to_lowercase();
-        let ok = |x: &File| (q.is_empty() || q.split_whitespace().all(|w| x.name.to_lowercase().contains(w) || x.info.as_ref().is_some_and(|i| i.model.to_lowercase().contains(w) || i.lens.to_lowercase().contains(w))))
+        let ok = |x: &File| (q.is_empty() || q.split_whitespace().all(|w| x.name.to_lowercase().contains(w) || x.info.as_ref().is_some_and(|i| i.model.to_lowercase().contains(w) || i.lens.to_lowercase().contains(w) || i.words.iter().any(|k| k.to_lowercase().contains(w)))))
+            && f.words.iter().all(|w| x.info.as_ref().is_some_and(|i| i.words.contains(w)))
             && (match f.stars { 0 => true, -1 => x.stars() == -1, 9 => x.stars() == 0, n if f.exact => x.stars() == n, n => x.stars() >= n })
             && (f.labels == 0 || f.labels >> x.label() & 1 == 1) && (!f.tagged || self.tags.contains(&x.path)) && f.sharp_ok(self.shorts.get(&x.path))
             && (match f.kind { 1 => decode::RAW.contains(&x.ext.as_str()), 2 => matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), 3 => decode::PLAIN.contains(&x.ext.as_str()) && !matches!(x.ext.as_str(), "jpg" | "jpeg" | "jpe" | "jfif"), _ => true });
@@ -187,12 +191,29 @@ impl App {
         let inside = self.cfg.jpeg_inside; self.writing += 1;
         self.work.later(move || { let bad: Vec<String> = list.iter().filter_map(|(p, s, l)| meta::write_rating(p, *s, *l, inside).err().map(|e| format!("{}: {e}", p.file_name().unwrap_or_default().to_string_lossy()))).collect(); let new: Vec<File> = list.iter().filter_map(|x| File::read(&x.0)).collect(); (bad, new, list) }, |a, (bad, new, list)| {
             a.writing -= 1;
-            for f in new { if let Some(i) = a.index.get(&f.path).copied() { let old = a.files[i].key(); a.files[i].size = f.size; a.files[i].date = f.date; let k = a.files[i].key(); if k != old { if let Some(j) = a.work.store.thumb(&old) { a.work.store.put_thumb(&k, &j); } } if let Some(x) = &a.files[i].info { a.work.store.put_info(&k, x); } } }
+            a.renew(new);
             if let Some(b) = bad.first() { let n = bad.len(); let b = b.clone(); a.fail(format!("{} ({n}) {b}", t("The stars could not be saved."))); for (p, ..) in list { if let Some(i) = a.index.get(&p).copied() { a.files[i].info = Some(meta::read(&p)); } } }
         });
         if self.filter != Filter::default() || self.cfg.sort == Sort::Stars { self.stale = true; }
         if self.cfg.go_on && stars.is_some() && v.len() == 1 && matches!(self.mode, Mode::Full | Mode::Browse) { self.step(1); }
     }
+    /// Adds and removes keywords of some files.
+    pub fn change_words(&mut self, v: &[PathBuf], add: &[String], drop: &[String]) {
+        for w in add { self.cfg.words.retain(|x| x != w); self.cfg.words.insert(0, w.clone()); } self.cfg.words.truncate(40);
+        let mut list = vec![];
+        for p in v { let Some(i) = self.index.get(p).copied() else { continue }; let mut x = self.files[i].info.clone().unwrap_or_else(|| meta::read(p)); let old = x.words.clone(); x.words.retain(|w| !drop.contains(w)); for w in add { if !x.words.iter().any(|k| k.to_lowercase() == w.to_lowercase()) { x.words.push(w.clone()); } } if x.words != old { list.push((p.clone(), x.words.clone())); self.files[i].info = Some(x); } }
+        if list.is_empty() { return; } if !self.filter.words.is_empty() || !self.filter.text.is_empty() { self.stale = true; }
+        let inside = self.cfg.jpeg_inside; self.writing += 1;
+        self.work.later(move || { let bad: Vec<String> = list.iter().filter_map(|(p, w)| meta::write_words(p, w, inside).err().map(|e| format!("{}: {e}", p.file_name().unwrap_or_default().to_string_lossy()))).collect(); let new: Vec<File> = list.iter().filter_map(|x| File::read(&x.0)).collect(); (bad, new, list) }, |a, (bad, new, list)| {
+            a.writing -= 1; a.renew(new);
+            if let Some(b) = bad.first() { let s = format!("{} ({}) {b}", t("The keywords could not be saved."), bad.len()); a.fail(s); for (p, _) in list { if let Some(i) = a.index.get(&p).copied() { a.files[i].info = Some(meta::read(&p)); } } }
+        });
+    }
+    /// Files whose size or date changed because something was written into them: what is known about them stays.
+    fn renew(&mut self, new: Vec<File>) { for f in new { if let Some(i) = self.index.get(&f.path).copied() { let old = self.files[i].key(); self.files[i].size = f.size; self.files[i].date = f.date; let k = self.files[i].key(); if k != old { if let Some(j) = self.work.store.thumb(&old) { self.work.store.put_thumb(&k, &j); } } if let Some(x) = &self.files[i].info { self.work.store.put_info(&k, x); } } } }
+    /// All keywords of this folder and how many pictures have them, the most frequent first.
+    pub fn words_here(&self) -> Vec<(String, usize)> { let mut m: HashMap<&str, usize> = HashMap::new(); for f in &self.files { if let Some(i) = &f.info { for w in &i.words { *m.entry(w).or_default() += 1; } } } let mut v: Vec<(String, usize)> = m.into_iter().map(|(a, b)| (a.to_string(), b)).collect(); v.sort_by(|a, b| b.1.cmp(&a.1).then(natural(&a.0, &b.0))); v }
+    pub fn edit_words(&mut self) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Words(v, String::new()))); } }
     pub fn toggle_tag(&mut self) { let v = self.targets(); let on = !v.iter().all(|p| self.tags.contains(p)); for p in v { self.work.store.set_tag(&p, on); if on { self.tags.insert(p); } else { self.tags.remove(&p); } } if self.filter.tagged { self.stale = true; } }
     /// Takes files out of the lists after they were moved or deleted.
     pub fn gone(&mut self, v: &[PathBuf]) {
@@ -268,7 +289,7 @@ impl App {
                 },
                 Msg::Tree(p, v) => { self.tree.insert(p, Some(v)); }
                 Msg::Thumb(p, r) => { let x = r.ok().map(|p| ctx.load_texture("th", egui::ColorImage::from_rgba_unmultiplied([p.w, p.h], &p.px), view::smooth())); self.thumbs.insert(p, (x, self.frame)); }
-                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars | Sort::Pixels) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() { self.stale = true; } } },
+                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars | Sort::Pixels) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() || !self.filter.words.is_empty() { self.stale = true; } } },
                 Msg::Call(f) => f(self),
                 m => view::on_view(self, m),
             }
@@ -303,6 +324,7 @@ impl App {
             if k(Key::S) { self.start_slides(); }
             if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::I)) || ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Enter)) { self.file_properties(); }
             if k(Key::I) { self.cfg.facts = !self.cfg.facts; } if c(Key::H) { self.cfg.hist = !self.cfg.hist; }
+            if k(Key::G) { self.edit_words(); }
             if k(Key::W) { self.reveal(); } if k(Key::F7) { self.shuffle(); }
             if c(Key::P) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Print(v))); } }
             if k(Key::D) { self.cfg.develop = !self.cfg.develop; self.say(if self.cfg.develop { t("RAW files: developed from the sensor data") } else { t("RAW files: the camera's own picture") }); }
@@ -407,7 +429,7 @@ impl App {
         if self.shown.is_empty() && self.mode == Mode::Full && self.filter.sharp == old.sharp { self.filter = old; self.refilter(); self.say(t("No picture fits the filter.")); return; }
         let f = &self.filter; let mut s = vec![]; match f.stars { 0 => {} 9 => s.push(t("No stars").to_string()), -1 => s.push(t("Rejected").to_string()), n => s.push(format!("{}{}", if f.exact { "" } else { "≥ " }, "★".repeat(n as usize))) }
         for l in 1..=5u8 { if f.labels >> l & 1 == 1 { s.push(style::label_name(l).to_string()); } } if f.tagged { s.push(t("Only tagged pictures").into()); } if f.sharp == 1 { s.push(t("In focus").into()); }
-        if s.is_empty() { s.push(t("All").into()); } self.toasts.retain(|x| x.1); self.say(format!("{}:  {} / {}", s.join("  ·  "), self.shown.len(), self.files.len()));
+        s.extend(f.words.iter().cloned()); if s.is_empty() { s.push(t("All").into()); } self.toasts.retain(|x| x.1); self.say(format!("{}:  {} / {}", s.join("  ·  "), self.shown.len(), self.files.len()));
     }
     pub fn invert(&mut self) { self.sel = self.shown.iter().map(|i| &self.files[*i].path).filter(|p| !self.sel.contains(*p)).cloned().collect(); }
     pub fn reveal(&mut self) { if let Some(p) = self.targets().first().cloned().or_else(|| self.dir.clone()) { if let Err(e) = sys::reveal(&p) { self.fail(e); } } }
@@ -527,6 +549,8 @@ impl eframe::App for App {
             if self.edit.as_ref().is_some_and(|e| e.dirty()) { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); self.dlg = Some(dialogs::Dialog::Unsaved(true)); }
             else if self.writing > 0 || self.busy.is_some() { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); self.say(t("One moment: files are still being written.")); }
         }
+        // after the window library has set its own
+        #[cfg(windows)] if self.hwnd != 0 && matches!(self.shown_frames, 1 | 5) { sys::window_icon(self.hwnd); }
         self.shown_frames += 1; if self.shown_frames == 5 && std::env::var_os("PPV_TEST").is_some() { store::log("window ready"); }
         if self.shown_frames < 6 { ctx.request_repaint(); }
     }

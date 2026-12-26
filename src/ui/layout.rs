@@ -134,12 +134,12 @@ impl App {
             2 => {
                 let (x, w) = (box_.right() + 12.0, r.right() - box_.right() - 20.0); line(f.name.clone(), pos2(x, r.top() + 16.0), w, 14.0, text);
                 if r.height() > 62.0 { line([meta::date_text(f.when()), px.clone(), kind.clone(), style::bytes(f.size)].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join("  ·  "), pos2(x, r.top() + 35.0), w, 12.0, weak); }
-                if r.height() > 88.0 { line(style::shot_line(&info), pos2(x, r.top() + 53.0), w, 12.0, weak); } marks(r.right() - 10.0, sy);
+                if r.height() > 88.0 { let k = info.words.iter().map(|w| format!("#{w}")).collect::<Vec<_>>().join(" "); line(if k.is_empty() { style::shot_line(&info) } else { k }, pos2(x, r.top() + 53.0), w, 12.0, weak); } marks(r.right() - 10.0, sy);
             }
             _ => {
                 let c = |k: usize| (r.left() + col[k], col.get(k + 1).copied().unwrap_or(r.width()) - col[k] - 10.0);
                 let y = r.center().y; line(f.name.clone(), pos2(r.left() + 52.0, y), col[1] - 62.0, 13.5, text); let (x, _) = c(2); marks(x + 34.0, y);
-                for (k, s) in [(3, meta::date_text(f.when())), (4, px), (5, style::bytes(f.size)), (6, kind), (7, style::shot_line(&info))] { if k < col.len() { let (x, w) = c(k); line(s, pos2(x, y), w, 13.0, weak); } }
+                for (k, s) in [(3, meta::date_text(f.when())), (4, px), (5, style::bytes(f.size)), (6, kind), (7, { let mut s = style::shot_line(&info); for w in &info.words { s += &format!("  #{w}"); } s.trim().to_string() })] { if k < col.len() { let (x, w) = c(k); line(s, pos2(x, y), w, 13.0, weak); } }
             }
         }
         if e.clicked() || e.secondary_clicked() { if let (Some(n), true) = (hover, e.clicked()) { out.rate = Some((i, if f.stars() == n { 0 } else { n })); } else if e.clicked() || !on { out.act = Some((i, false)); } }

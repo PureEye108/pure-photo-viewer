@@ -37,6 +37,7 @@ fn main() {
     let _ = std::fs::create_dir_all(store::data_dir());
     let a: Vec<String> = std::env::args().skip(1).collect();
     if a.iter().any(|x| x.starts_with("--")) { if let Err(e) = cli(&a) { eprintln!("{e}"); std::process::exit(1); } return; }
+    sys::taskbar_name();
     let r = std::panic::catch_unwind(|| ui::run(a.first().map(PathBuf::from))).unwrap_or_else(|_| Err("The window failed.".into()));
     if let Err(e) = r {
         store::log(&e);

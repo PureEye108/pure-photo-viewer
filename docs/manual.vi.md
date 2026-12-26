@@ -45,6 +45,10 @@ Bạn cũng có thể bấm vào các ngôi sao trên thanh phía trên ảnh. *
 
 ![Chỉ ảnh từ bốn sao trở lên](img/vi-best.jpg)
 
+**Từ khóa (tag).** Nhấn **G** để viết từ của bạn cho ảnh, ví dụ *diệc, đang bay*. Enter để lưu; Enter khi ô trống để sang ảnh kế tiếp. Từ đã dùng trước đây chỉ cần bấm một lần để thêm, bấm vào từ của ảnh để bỏ. Nếu chọn nhiều ảnh trước, tất cả đều nhận từ đó.
+
+Để tìm ảnh, gõ từ vào ô tìm kiếm, hoặc chọn trong *Từ khóa (tag)* phía trên ảnh. Con số cho biết có bao nhiêu ảnh. Đánh dấu ô hiện cả ảnh trong thư mục con để tìm trong mọi thư mục bên dưới. Từ khóa được lưu cùng chỗ với số sao, nên Lightroom, Bridge và digiKam đọc được.
+
 ## 3. Xem toàn màn hình
 
 Nhấn **Enter** hoặc bấm đúp. Phím mũi tên, phím cách hoặc con lăn để sang ảnh khác. **Esc** để quay lại.
