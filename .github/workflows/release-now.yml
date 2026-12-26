@@ -1,0 +1,50 @@
+# GitHub sometimes has no free Mac for a long time. This publishes the finished files of a tagged build at once
+# and builds the missing file for Apple Macs on other Mac machines. Starts when this file changes, or by hand.
+name: release-now
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-now.yml']
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+env: { TAG: v1.4.2, GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: v1.4.2 }
+      - name: Publish what the tagged build has made
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then echo "the release is there already"; exit 0; fi
+          id=$(gh run list --workflow build.yml --branch "$TAG" --limit 1 --json databaseId --jq '.[0].databaseId'); echo "build $id"
+          gh run download "$id" --pattern 'app-*' --dir in; mkdir dist; find in -type f -exec mv {} dist/ \;
+          cd dist; for n in windows-x64 windows-arm64 macos-intel linux-x64 linux-arm64; do ls | grep -q -- "$n" || { echo "missing: $n"; exit 1; }; done
+          sha256sum * > SHA256SUMS.txt; cat SHA256SUMS.txt; cd ..
+          gh release create "$TAG" dist/* --title "Pure Photo Viewer ${TAG#v}" --notes-file RELEASE_NOTES.md
+  mac:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-26] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: { MACOSX_DEPLOYMENT_TARGET: '12.0' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: v1.4.2 }
+      - run: brew install nasm || true
+      - run: rustup toolchain install stable --profile minimal; rustup default stable; rustup target add aarch64-apple-darwin
+      - run: cargo test --release --locked --target aarch64-apple-darwin
+      - run: cargo build --release --locked --target aarch64-apple-darwin
+      - run: scripts/package.sh macos-apple aarch64-apple-darwin
+      - run: scripts/smoke.sh macos-apple
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.os }}", path: "shots/*", if-no-files-found: ignore }
+      - name: Add the file and renew the checksums
+        run: |
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q macos-apple; then echo "it is there already"; exit 0; fi
+          mkdir r; gh release download "$TAG" -p SHA256SUMS.txt -D r; cp dist/*.dmg r/; cd r
+          grep -v macos-apple SHA256SUMS.txt > s || true; shasum -a 256 *.dmg >> s; sort -k2 s > SHA256SUMS.txt; cat SHA256SUMS.txt
+          gh release upload "$TAG" *.dmg SHA256SUMS.txt --clobber
