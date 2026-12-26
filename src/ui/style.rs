@@ -30,6 +30,8 @@ pub fn fonts(ctx: &egui::Context) {
     f.families.insert(egui::FontFamily::Name("full".into()), vec!["full".into()]);
     ctx.set_fonts(f);
 }
+/// Sizes of everything on the screen.
+pub fn sizes() -> [(&'static str, f32); 6] { use crate::lang::t; [(t("Small"), 0.85), (t("Normal size"), 1.0), (t("A little larger"), 1.15), (t("Large"), 1.3), (t("Very large"), 1.5), (t("Largest"), 1.8)] }
 pub fn apply(ctx: &egui::Context, th: Theme, scale: f32) {
     use egui::{FontFamily::Proportional, TextStyle::*};
     let mut v = if th == Theme::Light { egui::Visuals::light() } else { egui::Visuals::dark() };

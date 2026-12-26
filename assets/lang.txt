@@ -292,7 +292,7 @@ Shutter|Tốc độ|Vitesse|Obturación|Belichtungszeit
 Side by side|Xếp ngang|Côte à côte|Una al lado de otra|Nebeneinander
 Similar pictures|Ảnh giống nhau|Photos similaires|Fotos parecidas|Ähnliche Bilder
 Size|Kích thước|Taille|Tamaño|Größe
-Size of text and buttons|Cỡ chữ và nút|Taille du texte et des boutons|Tamaño de texto y botones|Größe von Text und Knöpfen
+Size of text and icons|Cỡ chữ và biểu tượng|Taille du texte et des icônes|Tamaño de texto e iconos|Größe von Text und Symbolen
 Size of the thumbnails|Cỡ ảnh nhỏ|Taille des vignettes|Tamaño de las miniaturas|Größe der Vorschaubilder
 Slide from above|Trượt từ trên|Glisser depuis le haut|Deslizar desde arriba|Von oben hereinschieben
 Slide from below|Trượt từ dưới|Glisser depuis le bas|Deslizar desde abajo|Von unten hereinschieben
@@ -475,7 +475,7 @@ Source code and new versions|Mã nguồn và phiên bản mới|Code source et n
 Report a problem or a wish|Báo lỗi hoặc góp ý|Signaler un problème ou un souhait|Informar de un problema o deseo|Problem oder Wunsch melden
 Made with:|Có sử dụng:|Réalisé avec :|Hecho con:|Gemacht mit:
 Settings and saved thumbnails|Cài đặt và ảnh thu nhỏ đã lưu|Réglages et vignettes enregistrées|Ajustes y miniaturas guardadas|Einstellungen und gespeicherte Vorschaubilder
-You can change it later in the settings.|Bạn có thể đổi lại sau trong phần Cài đặt.|Vous pourrez le changer dans les réglages.|Puede cambiarlo después en los ajustes.|Sie können das später in den Einstellungen ändern.
+You can change both later in the settings.|Bạn có thể đổi cả hai sau này trong phần cài đặt.|Vous pourrez changer les deux plus tard dans les réglages.|Puede cambiar ambos más tarde en los ajustes.|Beides lässt sich später in den Einstellungen ändern.
 Photos from a card or camera|Chép ảnh từ thẻ nhớ hoặc máy ảnh|Photos d'une carte ou d'un appareil|Fotos de una tarjeta o cámara|Fotos von Karte oder Kamera
 From|Từ|De|De|Von
 To|Đến|Vers|A|Nach
@@ -642,8 +642,8 @@ Other photos|Ảnh khác|Autres photos|Otras fotos|Andere Fotos
 file|tệp|fichier|archivo|Datei
 still reading the card|đang đọc thẻ|lecture de la carte|leyendo la tarjeta|Karte wird noch gelesen
 It starts by itself as soon as the card is read.|Sẽ tự bắt đầu ngay khi đọc xong thẻ.|Cela démarre seul dès que la carte est lue.|Empieza solo en cuanto se haya leído la tarjeta.|Es startet von selbst, sobald die Karte gelesen ist.
-Copy deep|Chép đủ bộ|Copie complète|Copia completa|Alles kopieren
-Copy deep: with RAW, JPEG, edits, stars|Chép đủ bộ: kèm RAW, JPEG, ảnh đã sửa, sao|Copie complète : avec RAW, JPEG, retouches, étoiles|Copia completa: con RAW, JPEG, ediciones, estrellas|Alles kopieren: mit RAW, JPEG, Bearbeitungen, Sternen
+Group copy|Chép cả nhóm|Copie groupée|Copia en grupo|Gruppenkopie
+Group copy: with RAW, JPEG, edits, stars|Chép cả nhóm: kèm RAW, JPEG, ảnh đã sửa, sao|Copie groupée : avec RAW, JPEG, retouches, étoiles|Copia en grupo: con RAW, JPEG, ediciones, estrellas|Gruppenkopie: mit RAW, JPEG, Bearbeitungen, Sternen
 With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)|Kèm RAW, JPEG, ảnh đã sửa, sao và từ khóa (Ctrl+Shift+K)|Avec RAW, JPEG, versions retouchées, étoiles et mots-clés (Ctrl+Maj+K)|Con RAW, JPEG, versiones editadas, estrellas y palabras clave (Ctrl+Mayús+K)|Mit RAW, JPEG, bearbeiteten Versionen, Sternen und Stichwörtern (Strg+Umschalt+K)
 Copies the photos with everything that belongs to them: RAW, JPEG, edited versions, stars, keywords and settings.|Chép ảnh cùng mọi thứ đi kèm: RAW, JPEG, bản đã sửa, sao, từ khóa và thông số chỉnh sửa.|Copie les photos avec tout ce qui leur appartient : RAW, JPEG, versions retouchées, étoiles, mots-clés et réglages.|Copia las fotos con todo lo que les pertenece: RAW, JPEG, versiones editadas, estrellas, palabras clave y ajustes.|Kopiert die Fotos mit allem, was dazugehört: RAW, JPEG, bearbeitete Versionen, Sterne, Stichwörter und Einstellungen.
 Edited and exported versions|Bản đã sửa và bản xuất|Versions retouchées et exportées|Versiones editadas y exportadas|Bearbeitete und exportierte Versionen
@@ -669,3 +669,11 @@ Not copied|Không chép được|Non copié|No copiado|Nicht kopiert
 Open the folder|Mở thư mục|Ouvrir le dossier|Abrir la carpeta|Ordner öffnen
 Copy the list|Chép danh sách|Copier la liste|Copiar la lista|Liste kopieren
 The list is copied as text.|Đã chép danh sách dạng chữ.|La liste est copiée en texte.|La lista se copió como texto.|Die Liste ist als Text kopiert.
+Small|Nhỏ|Petite|Pequeño|Klein
+Normal size|Bình thường|Normale|Normal|Normal
+A little larger|Hơi lớn|Un peu plus grande|Un poco más grande|Etwas größer
+Large|Lớn|Grande|Grande|Groß
+Very large|Rất lớn|Très grande|Muy grande|Sehr groß
+Largest|Lớn nhất|La plus grande|Máximo|Am größten
+More|Thêm|Plus|Más|Mehr
+More tools|Công cụ khác|Autres outils|Más herramientas|Weitere Werkzeuge

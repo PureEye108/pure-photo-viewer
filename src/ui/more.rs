@@ -35,13 +35,23 @@ impl App {
         let mut keep = true;
         match d {
             More::Welcome => {
-                ui.vertical_centered(|ui| {
-                    ui.add_space(4.0); logo(ui, 88.0); ui.label(style::bold("Pure Photo Viewer").size(24.0)); ui.add_space(8.0);
-                    ui.label(RichText::new("Choose your language   ·   Chọn ngôn ngữ").size(16.0)); ui.add_space(10.0);
+                let high = high + 60.0; ui.set_max_height(high); ScrollArea::vertical().max_height((high - 60.0).max(140.0)).auto_shrink([false, true]).show(ui, |ui| ui.vertical_centered(|ui| {
+                    let tall = high > 480.0; ui.add_space(4.0); if tall { logo(ui, 80.0); ui.label(style::bold("Pure Photo Viewer").size(24.0)); ui.add_space(6.0); }
+                    ui.label(RichText::new(format!("{}   Choose your language   ·   Chọn ngôn ngữ", ic::TRANSLATE)).size(16.0)); ui.add_space(8.0);
                     let mut pick = |ui: &mut egui::Ui, i: usize, big: bool| { let on = self.cfg.lang == i; let s = if big { vec2(200.0, 58.0) } else { vec2(126.0, 34.0) }; let x = style::bold(lang::NAMES[i]).size(if big { 19.0 } else { 14.0 }); let b = if on { egui::Button::new(x.color(egui::Color32::WHITE)).fill(style::accent(ui)) } else { egui::Button::new(x) }; if ui.add_sized(s, b).clicked() { self.cfg.lang = i; lang::set(i); } };
                     ui.horizontal(|ui| { ui.add_space((ui.available_width() - 408.0) / 2.0); pick(ui, 1, true); pick(ui, 0, true); });
                     ui.horizontal(|ui| { ui.add_space((ui.available_width() - 394.0) / 2.0); for i in 2..lang::NAMES.len() { pick(ui, i, false); } });
-                    ui.add_space(8.0); ui.label(RichText::new(t("You can change it later in the settings.")).weak()); ui.add_space(8.0);
+                    ui.add_space(12.0); ui.label(RichText::new(format!("{}   {}", ic::TEXT_AA, t("Size of text and icons"))).size(16.0)); ui.add_space(4.0);
+                    let mut new = None;
+                    ui.horizontal(|ui| { ui.add_space((ui.available_width() - 440.0) / 2.0); for (i, k) in [1usize, 3, 4, 5].into_iter().enumerate() {
+                        let (n, x) = style::sizes()[k]; let on = (self.cfg.scale - x).abs() < 0.03; let (r, e) = ui.allocate_exact_size(vec2(104.0, 70.0), egui::Sense::click()); let v = ui.visuals(); let col = if on { egui::Color32::WHITE } else { v.text_color() };
+                        ui.painter().rect_filled(r, 8.0, if on { style::accent(ui) } else if e.hovered() { v.widgets.hovered.bg_fill } else { v.widgets.inactive.weak_bg_fill }); ui.painter().text(r.center_top() + vec2(0.0, 28.0), egui::Align2::CENTER_CENTER, "A", egui::FontId::new(17.0 + i as f32 * 7.0, egui::FontFamily::Name("bold".into())), col); ui.painter().text(r.center_bottom() - vec2(0.0, 12.0), egui::Align2::CENTER_CENTER, n, egui::FontId::proportional(12.5), col);
+                        e.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, on, n)); if e.clicked() { new = Some(x); }
+                    } });
+                    if let Some(x) = new { self.cfg.scale = x; style::apply(ui.ctx(), self.cfg.theme, x); }
+                    ui.add_space(8.0); ui.label(RichText::new(t("You can change both later in the settings.")).weak()); ui.add_space(6.0);
+                }));
+                ui.vertical_centered(|ui| {
                     if ui.add_sized(vec2(200.0, 42.0), egui::Button::new(style::bold(t("Start")).color(egui::Color32::WHITE)).fill(style::accent(ui))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) { keep = false; }
                     ui.add_space(4.0);
                 });

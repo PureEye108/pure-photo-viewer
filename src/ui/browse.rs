@@ -28,11 +28,13 @@ impl App {
         ui.horizontal(|ui| {
             ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT; ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::NONE;
             ui.menu_button(t("File"), |ui| self.file_menu(ui));
-            if ui.button(style::bold(format!("{}  {}", ic::DOWNLOAD_SIMPLE, t("Import from camera")))).on_hover_text("Ctrl+Shift+I").clicked() { self.start_import(); }
+            let narrow = ui.available_width() < 1000.0; if narrow { ui.spacing_mut().item_spacing.x = 2.0; ui.spacing_mut().button_padding.x = 7.0; }
+            if ui.button(if narrow { style::bold(ic::DOWNLOAD_SIMPLE) } else { style::bold(format!("{}  {}", ic::DOWNLOAD_SIMPLE, t("Import from camera"))) }).on_hover_text(format!("{} (Ctrl+Shift+I)", t("Import from camera"))).clicked() { self.start_import(); }
             ui.menu_button(t("View"), |ui| {
                 ui.menu_button(format!("{}   {}", ic::LAYOUT, t("Layout")), |ui| self.layout_menu(ui));
                 ui.menu_button(format!("{}   {}", ic::FUNNEL, t("Show only")), |ui| self.filter_menu(ui));
                 ui.menu_button(format!("{}   {}", ic::MAGNIFYING_GLASS, t("Zoom")), |ui| self.zoom_menu(ui));
+                ui.menu_button(format!("{}   {}", ic::TEXT_AA, t("Size of text and icons")), |ui| self.size_menu(ui));
                 ui.menu_button(format!("{}   {}", ic::CROSSHAIR, t("Focus marks")), |ui| self.focus_menu(ui));
                 ui.separator();
                 if item(ui, ic::ARROWS_OUT, t("Full screen"), "Enter") { self.set_mode(Mode::Full); }
@@ -69,10 +71,13 @@ impl App {
                 ui.separator(); if item(ui, ic::GLOBE, "pureeye.art", "") { let _ = sys::open(super::more::SITE.as_ref()); }
                 if item(ui, ic::INFO, t("About and contact"), "") { self.dlg = Some(Dialog::More(More::About)); }
             });
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::GEAR, t("Settings"), false).clicked() { self.dlg = Some(Dialog::Settings); } if style::icon(ui, ic::INFO, t("About and contact"), false).clicked() { self.dlg = Some(Dialog::More(More::About)); }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::GEAR, t("Settings"), false).clicked() { self.dlg = Some(Dialog::Settings); } ui.menu_button(RichText::new(ic::TEXT_AA).size(20.0), |ui| self.size_menu(ui)).response.on_hover_text(t("Size of text and icons")); if ui.available_width() > 60.0 && style::icon(ui, ic::INFO, t("About and contact"), false).clicked() { self.dlg = Some(Dialog::More(More::About)); }
                 if ui.available_width() < 230.0 { return; } ui.separator(); ui.spacing_mut().item_spacing.x = 2.0; for (n, (i, s)) in layouts().into_iter().enumerate().rev() { let k = if n == 5 { format!("{s}  (Ctrl+Enter)") } else { format!("{s}  (F6)") }; if style::icon_sized(ui, i, &k, self.cfg.layout == n as u8, 32.0).clicked() { self.set_layout(n as u8); } } });
         });
     }
+    /// Everything on the screen becomes larger or smaller: letters, icons and buttons.
+    pub fn size_menu(&mut self, ui: &mut egui::Ui) { let mut new = None; for (n, x) in style::sizes() { let on = (self.cfg.scale - x).abs() < 0.03; if ui.add(egui::Button::new(RichText::new(format!("A   {n}")).size(14.0 * x / self.cfg.scale.max(0.7))).selected(on).min_size(vec2(200.0, 0.0))).clicked() { new = Some(x); ui.close(); } } ui.label(RichText::new("Ctrl +    Ctrl −").weak()); if let Some(x) = new { self.set_size(ui.ctx(), x); } }
+    pub fn set_size(&mut self, c: &egui::Context, x: f32) { self.cfg.scale = x; style::apply(c, self.cfg.theme, x); self.say(format!("{}: {:.0} %", t("Size of text and icons"), x * 100.0)); }
     pub fn file_menu(&mut self, ui: &mut egui::Ui) { self.file_items(ui, false); }
     /// `short`: for the right mouse button, so that the list fits on small screens.
     pub fn file_items(&mut self, ui: &mut egui::Ui, short: bool) {
@@ -92,7 +97,7 @@ impl App {
             if item(ui, ic::CLIPBOARD_TEXT, t("Copy"), "Ctrl+C") { let c = ui.ctx().clone(); self.copy_files(&c, false); }
             if self.mode == Mode::Browse && item(ui, ic::SCISSORS, t("Cut files"), "Ctrl+X") { let c = ui.ctx().clone(); self.copy_files(&c, true); }
             if item(ui, ic::COPY, t("Copy to a folder"), "Ctrl+K") { self.dlg = Some(Dialog::Send(self.targets(), false)); }
-            if item(ui, ic::COPY_SIMPLE, t("Copy deep: with RAW, JPEG, edits, stars"), "Ctrl+Shift+K") { self.copy_deep(); }
+            if item(ui, ic::COPY_SIMPLE, t("Group copy: with RAW, JPEG, edits, stars"), "Ctrl+Shift+K") { self.copy_deep(); }
             if item(ui, ic::FOLDER_SIMPLE_PLUS, t("Move to a folder"), "Ctrl+M") { self.dlg = Some(Dialog::Send(self.targets(), true)); }
             if item(ui, ic::PENCIL_SIMPLE, t("Rename"), "F2") { self.start_rename(); }
             if item(ui, ic::TRASH, t("Delete"), "Del") { self.dlg = Some(Dialog::Delete(self.targets())); }
@@ -160,31 +165,26 @@ impl App {
     }
     fn tools(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            let some = !self.shown.is_empty();
-            if tool(ui, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", false) { self.pick_folder(); } if tool(ui, ic::DOWNLOAD_SIMPLE, t("Import"), t("Photos from a card or camera"), false) { self.start_import(); } let g = self.groups.on; if tool(ui, ic::USERS_THREE, t("Groups"), "U", g) { self.toggle_groups(); }
-            ui.add_enabled_ui(some, |ui| {
-                if tool(ui, ic::ARROWS_OUT, t("Full screen"), "Enter", false) { self.set_mode(Mode::Full); }
-                if tool(ui, ic::COLUMNS, t("Compare"), "C", false) { self.start_compare(); }
-                if tool(ui, ic::PLAY, t("Slide show"), "S", false) { self.start_slides(); }
-                ui.separator();
-                if tool(ui, ic::BIRD, t("Animal name"), "N", false) { self.ask_bird(false); }
-                if tool(ui, ic::SLIDERS, t("Edit"), "E", false) { self.start_edit(); }
-                let (n, h) = match self.programs().first() { Some(p) => (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), format!("{} (Ctrl+E)", sys::program_name(p))), None => (t("Open with").to_string(), "Ctrl+E".to_string()) };
-                if tool(ui, ic::ARROW_SQUARE_OUT, &n, &h, false) { self.open_outside(); }
-                if tool(ui, ic::ARROW_COUNTER_CLOCKWISE, t("Left"), "L", false) { self.turn(8); }
-                if tool(ui, ic::ARROW_CLOCKWISE, t("Right"), "R", false) { self.turn(6); }
-                ui.separator();
-                if tool(ui, ic::COPY, t("Copy"), "Ctrl+K", false) { self.dlg = Some(Dialog::Send(self.targets(), false)); }
-                if tool(ui, ic::COPY_SIMPLE, t("Copy deep"), t("With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)"), false) { self.copy_deep(); }
-                if tool(ui, ic::FOLDER_SIMPLE_PLUS, t("Move"), "Ctrl+M", false) { self.dlg = Some(Dialog::Send(self.targets(), true)); }
-                if tool(ui, ic::TRASH, t("Delete"), "Del", false) { let v = self.targets(); if self.cfg.ask_delete { self.dlg = Some(Dialog::Delete(v)); } else { self.delete(v); } }
-                let wide = ui.ctx().screen_rect().width(); if wide < 1270.0 { return; } ui.separator();
-                if tool(ui, ic::STACK, t("Convert"), t("Convert many pictures"), false) { self.dlg = Some(Dialog::convert(self.targets())); }
-                if tool(ui, ic::TEXTBOX, t("Rename"), "F2", false) { self.start_rename(); }
-                if wide < 1450.0 { return; }
-                if tool(ui, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), false) { self.dlg = Some(Dialog::Sheet(self.targets())); }
-            });
+            ui.spacing_mut().item_spacing.x = 2.0; let some = !self.shown.is_empty();
+            let (n, h) = match self.programs().first() { Some(p) => (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), format!("{} (Ctrl+E)", sys::program_name(p))), None => (t("Open with").to_string(), "Ctrl+E".to_string()) };
+            // number, icon, name, key, how important it is when the window is narrow (1 stays longest). Number 0 is a line
+            let line = (0u8, "", "", "", 0u8);
+            let l: Vec<(u8, &str, &str, &str, u8)> = vec![(1, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", 1), (2, ic::DOWNLOAD_SIMPLE, t("Import"), t("Photos from a card or camera"), 1), (3, ic::USERS_THREE, t("Groups"), "U", 2), (4, ic::ARROWS_OUT, t("Full screen"), "Enter", 1), (5, ic::COLUMNS, t("Compare"), "C", 2), (6, ic::PLAY, t("Slide show"), "S", 3), line,
+                (7, ic::BIRD, t("Animal name"), "N", 3), (8, ic::SLIDERS, t("Edit"), "E", 2), (9, ic::ARROW_SQUARE_OUT, &n, &h, 2), (10, ic::ARROW_COUNTER_CLOCKWISE, t("Left"), "L", 4), (11, ic::ARROW_CLOCKWISE, t("Right"), "R", 4), line,
+                (12, ic::COPY, t("Copy"), "Ctrl+K", 1), (13, ic::COPY_SIMPLE, t("Group copy"), t("With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)"), 1), (14, ic::FOLDER_SIMPLE_PLUS, t("Move"), "Ctrl+M", 3), (15, ic::TRASH, t("Delete"), "Del", 1), line, (16, ic::STACK, t("Convert"), t("Convert many pictures"), 5), (17, ic::TEXTBOX, t("Rename"), "F2", 5), (18, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), 6)];
+            let wide = |ui: &egui::Ui, n: &str| ui.painter().layout_no_wrap(n.into(), FontId::proportional(12.0), Color32::WHITE).size().x.max(38.0) + 16.0;
+            // what does not fit goes into the menu at the end, the least important first
+            let room = ui.available_width() - 190.0; let mut top = 6u8;
+            let size = |ui: &egui::Ui, top: u8| l.iter().filter(|x| x.0 == 0 || x.4 <= top).map(|x| if x.0 == 0 { 10.0 } else { wide(ui, x.2) }).sum::<f32>() + if top < 6 { wide(ui, t("More")) + 24.0 } else { 0.0 };
+            while top > 1 && size(ui, top) > room { top -= 1; }
+            let mut go = 0; let mut last_line = true;
+            for x in &l { if x.0 == 0 { if !last_line { ui.separator(); last_line = true; } continue; } if x.4 > top { continue; } last_line = false; ui.add_enabled_ui(some || x.0 < 4, |ui| if tool(ui, x.1, x.2, x.3, x.0 == 3 && self.groups.on) { go = x.0; }); }
+            if top < 6 { let r = ui.menu_button(RichText::new(format!("{}  {}", ic::DOTS_THREE, t("More"))).size(15.0), |ui| for x in l.iter().filter(|x| x.0 > 0 && x.4 > top) { ui.add_enabled_ui(some || x.0 < 4, |ui| if item(ui, x.1, x.2, if x.3.chars().count() < 10 { x.3 } else { "" }) { go = x.0; }); }); r.response.on_hover_text(t("More tools")); }
+            match go {
+                1 => self.pick_folder(), 2 => self.start_import(), 3 => self.toggle_groups(), 4 => self.set_mode(Mode::Full), 5 => self.start_compare(), 6 => self.start_slides(), 7 => self.ask_bird(false), 8 => self.start_edit(), 9 => self.open_outside(), 10 => self.turn(8), 11 => self.turn(6),
+                12 => self.dlg = Some(Dialog::Send(self.targets(), false)), 13 => self.copy_deep(), 14 => self.dlg = Some(Dialog::Send(self.targets(), true)), 15 => { let v = self.targets(); if self.cfg.ask_delete { self.dlg = Some(Dialog::Delete(v)); } else { self.delete(v); } }
+                16 => self.dlg = Some(Dialog::convert(self.targets())), 17 => self.start_rename(), 18 => self.dlg = Some(Dialog::Sheet(self.targets())), _ => {}
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let e = ui.add(egui::TextEdit::singleline(&mut self.filter.text).hint_text(format!("{}  {}", ic::MAGNIFYING_GLASS, t("Search name or keyword"))).desired_width(ui.available_width().clamp(60.0, 220.0)).margin(egui::Margin::symmetric(10, 8)));
                 if e.changed() { self.refilter(); }
@@ -201,7 +201,7 @@ impl App {
             // the path, every part can be clicked
             if let Some(d) = self.dir.clone() {
                 let parts: Vec<PathBuf> = d.ancestors().map(|p| p.to_path_buf()).collect::<Vec<_>>().into_iter().rev().collect();
-                let skip = parts.len().saturating_sub(3);
+                let skip = parts.len().saturating_sub(if ui.ctx().screen_rect().width() < 950.0 { 1 } else { 3 });
                 ui.spacing_mut().item_spacing.x = 3.0;
                 if skip > 0 { ui.label("…"); }
                 for (i, p) in parts.iter().enumerate().skip(skip) { let n = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string()); let last = i + 1 == parts.len(); if ui.add(egui::Button::new(if last { style::bold(&n) } else { RichText::new(&n) }).frame(false).truncate()).clicked() { self.go(p.clone()); } if !last { ui.label(RichText::new(ic::CARET_RIGHT).small().weak()); } }

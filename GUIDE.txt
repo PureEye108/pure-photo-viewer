@@ -21,7 +21,8 @@ THE MOST IMPORTANT KEYS
   F6             next layout                   Shift+O     focus point or area
   Ctrl+Enter     one picture in the window     G           write keywords (tags)
   N              name of the bird or animal    U           groups: people, birds, animals, shots
-  Ctrl+Shift+I   import from camera            Ctrl+Shift+K   copy deep (all files of a photo)
+  Ctrl +  Ctrl -  larger or smaller letters and icons (or the Aa button)
+  Ctrl+Shift+I   import from camera            Ctrl+Shift+K   group copy (all files of a photo)
 
   In full screen, move the mouse to an edge:
   top = pictures, left = tools, right = information, bottom = control bar.
@@ -74,7 +75,8 @@ PHÍM QUAN TRỌNG NHẤT
   F6               bố cục kế tiếp              Shift+O     điểm nét hoặc vùng nét
   Ctrl+Enter       một ảnh trong cửa sổ        G           viết từ khóa (tag)
   N                tên loài chim hoặc thú       U           nhóm: người, chim, thú, ảnh giống
-  Ctrl+Shift+I     nhập ảnh từ máy ảnh         Ctrl+Shift+K   chép đủ bộ (mọi tệp của ảnh)
+  Ctrl +  Ctrl -   chữ và biểu tượng lớn hơn hoặc nhỏ hơn (hoặc nút Aa)
+  Ctrl+Shift+I     nhập ảnh từ máy ảnh         Ctrl+Shift+K   chép cả nhóm (mọi tệp của ảnh)
 
   Khi xem toàn màn hình, đưa chuột sát mép:
   trên = các ảnh, trái = công cụ, phải = thông tin, dưới = thanh điều khiển.

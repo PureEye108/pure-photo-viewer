@@ -23,10 +23,11 @@ impl App {
         let bar = |ui: &mut egui::Ui, a: &mut App| { egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| { ui.set_width(ui.available_width()); a.filters(ui); }); };
         let l = self.cfg.layout;
         if matches!(l, 0..=3) {
-            let r = egui::SidePanel::left("left").default_width(self.cfg.left.clamp(180.0, 700.0)).width_range(180.0..=700.0).show(ctx, |ui| { ui.set_min_width(ui.available_width());
+            /* large letters or a small window: the pictures keep most of the room */ let room = ctx.screen_rect().width(); let most = if room < 950.0 { (room * 0.27).max(165.0) } else { 700.0 };
+            let r = egui::SidePanel::left(if room < 950.0 { "left2" } else { "left" }).default_width(self.cfg.left.clamp(165.0, most)).width_range(165.0..=most).show(ctx, |ui| { ui.set_min_width(ui.available_width());
                 if l == 0 { egui::TopBottomPanel::bottom("preview").resizable(true).default_height(270.0).height_range(90.0..=900.0).frame(none).show_inside(ui, |ui| self.preview(ui)); }
                 egui::CentralPanel::default().frame(none).show_inside(ui, |ui| self.folders(ui));
-            }); self.cfg.left = r.response.rect.width().round();
+            }); if room >= 950.0 { self.cfg.left = r.response.rect.width().round(); }
         }
         if self.cards() { egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.group_cards(ui)); return; }
         if self.groups.open.is_some() { egui::TopBottomPanel::top("group").frame(egui::Frame::new().fill(ctx.style().visuals.widgets.inactive.weak_bg_fill).inner_margin(egui::Margin::symmetric(10, 7))).show(ctx, |ui| self.group_bar(ui)); }
@@ -35,7 +36,7 @@ impl App {
         match l {
             1 => { let r = egui::SidePanel::right("big").frame(dark).default_width(total * self.cfg.split.clamp(0.2, 0.75)).width_range(range).show(ctx, |ui| self.big(ui)); self.cfg.split = (r.response.rect.width() / total * 1000.0).round() / 1000.0; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.grid(ui)); }
             2 => { let r = egui::SidePanel::right("list").frame(dark).default_width(total * self.cfg.split2.clamp(0.12, 0.7)).width_range(range).show(ctx, |ui| self.grid(ui)); self.cfg.split2 = (r.response.rect.width() / total * 1000.0).round() / 1000.0; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
-            3 => { if !self.shown.is_empty() || self.subfolders().is_empty() { egui::TopBottomPanel::bottom("film").resizable(true).default_height(164.0).height_range(96.0..=330.0).frame(egui::Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(8)).show(ctx, |ui| { let h = ui.available_height(); self.cols = 1; self.film(ui, h, false); }); } egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
+            3 => { if !self.shown.is_empty() || self.subfolders().is_empty() { egui::TopBottomPanel::bottom(format!("film{:.0}", self.cfg.scale * 100.0)).resizable(true).default_height(164.0).height_range(90.0..=(ctx.available_rect().height() * 0.32).clamp(90.0, 330.0)).frame(egui::Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(8)).show(ctx, |ui| { let h = ui.available_height(); self.cols = 1; self.film(ui, h, false); }); } egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
             5 => { self.cols = 1; egui::CentralPanel::default().frame(dark).show(ctx, |ui| self.big(ui)); }
             _ => { egui::CentralPanel::default().frame(dark).show(ctx, |ui| { let w = ui.max_rect().x_range(); bar(ui, self); let r = Rect::from_x_y_ranges(w, ui.available_rect_before_wrap().y_range()); ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| self.grid(ui)); }); }
         }

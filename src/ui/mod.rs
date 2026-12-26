@@ -335,6 +335,7 @@ impl App {
             if c(Key::P) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Print(v))); } }
             if k(Key::D) { self.cfg.develop = !self.cfg.develop; self.say(if self.cfg.develop { t("RAW files: developed from the sensor data") } else { t("RAW files: the camera's own picture") }); }
             if c(Key::E) { self.open_outside(); }
+            if self.mode == Mode::Browse { let up = c(Key::Plus) || c(Key::Equals) || ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Plus) || i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Equals)); let down = c(Key::Minus); if up || down { let l = style::sizes(); let x = if up { l.iter().find(|x| x.1 > self.cfg.scale + 0.02) } else { l.iter().rev().find(|x| x.1 < self.cfg.scale - 0.02) }; if let Some(x) = x { self.set_size(ctx, x.1); } } }
             if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::K)) { self.copy_deep(); }
             if c(Key::M) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), true)); } if c(Key::K) { self.dlg = Some(dialogs::Dialog::Send(self.targets(), false)); }
             if c(Key::Z) { self.undo_rename(); }
