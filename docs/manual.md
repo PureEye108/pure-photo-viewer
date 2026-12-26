@@ -1,6 +1,6 @@
 # Pure Photo Viewer: manual
 
-[Tiếng Việt](manual.vi.md) · [Watch the video, 2 minutes](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-en.mp4)
+[Tiếng Việt](manual.vi.md) · [Watch the video, 4 minutes](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-en.mp4)
 
 The first time you start the program, choose your language. You can change it later in *Settings* or in the menu *Help*.
 
@@ -79,6 +79,8 @@ Hold **Ctrl** or the right mouse button to zoom or move only one of them. **F** 
 
 Press **O** in full screen or while comparing. White corners show where the camera focused. A thin frame shows the bird, animal or person that was recognized. Below it you read the result: *in focus*, *a little soft* or *not in focus*. Press **A** to jump to that place in real size. Press **O** again to mark all sharp places in yellow, and once more to switch it off.
 
+![Focus check](img/en-focus.jpg)
+
 **Point or area**: press **Shift+O** to show the focus as the area of the camera, as a small cross, or both. The menu *View, Focus marks* also switches off the frame around the bird or the text.
 
 **Show only sharp birds, animals or people**: in the folder view, open *Focus* in the bar above the pictures and choose *In focus*. Below it you can choose birds, animals or people. The first time, every picture has to be measured; the bar at the bottom shows how far it is. The results are remembered.
@@ -89,7 +91,9 @@ Everything is worked out on your computer. The camera's focus point is read from
 
 **Name of the bird or animal.** Press **N**. The app looks at the bird or animal and shows the most likely names with a percentage. Click the right one (or press 1 to 4): the name is written as a keyword, so you can search for it. If the right bird is not in the list, write a part of its name below. Choose your country once; the app also uses the month of the photo. *Photos of this bird* opens eBird to compare. *Google Lens* copies the bird and opens Google: only then something leaves your computer.
 
-The names are suggestions. Common birds in good photos are usually right; young birds, small waders and birds in flight are often wrong. For about 58,000 other animals the first name was right in 7 of 10 difficult test photos; insects are the hardest. If the app takes an animal for a bird, press *Other animal*. The names need the files `bird-names.ppv` and `animal-names.ppv` in the same folder as the program.
+The names are suggestions. Common birds in good photos are usually right; young birds, small waders and birds in flight are often wrong. For about 58,000 other animals the first name was right in 7 of 10 difficult test photos; insects are the hardest. If the app takes an animal for a bird, press *Other animal*. Two more files are needed for the names: [bird-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/bird-names.ppv) (56 MB) and [animal-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/animal-names.ppv) (365 MB). On Windows put them beside the program. On Mac and Linux press N, then *Open the folder for these files*, and put them there.
+
+![Names of a bird](img/en-name.jpg)
 
 **Groups.** Press **U** to see the folder as groups. Esc goes back.
 
@@ -99,6 +103,8 @@ The names are suggestions. Common birds in good photos are usually right; young 
 - *Similar shots*: every card is a burst or a scene. *Show the sharpest* measures all shots and goes to the best one.
 
 The first look at a folder takes a while (about a second for each photo). The next time it is there at once.
+
+![Groups of birds](img/en-groups.jpg)
 
 ## 5. RAW files
 
@@ -130,9 +136,13 @@ The menu *Create* has contact sheet, picture strip, PDF, moving GIF, TIFF with p
 
 **Larger letters and icons**: click **Aa** at the top right, or press **Ctrl +** and **Ctrl −** in the folder view. Six sizes, up to 180 %. Tools that no longer fit are in the menu *More*. The first start asks for the language and the size.
 
+![Large text](img/en-big.jpg)
+
 **A card is put in**: while the app is running it notices a new card within a few seconds and asks *Do you want to import the photos?* If the import window is already open, it goes to the new card by itself. You can switch the question off in the settings.
 
 **Group copy** (button in the bar, or **Ctrl+Shift+K**) copies a photo with everything that belongs to it: the RAW file, the JPEG, edited and exported versions such as `_BIR4375-Edit.psd` or `500px_BIR4375.jpg`, and the files with stars, keywords and edit settings (`.xmp`, `.acr`, `.pp3`, `.dop`, Capture One, NX Studio). You can begin with any one of these files. The app looks in the same folder, the folders inside it and, if you like, the folders beside it. There the moment of the photo must be the same, because cameras use a number again after 9999. When it is done, a list shows every file, where it came from and where it is now. Nothing is replaced: if another photo with this name is already there, all files of the set get the same number.
+
+![After a group copy](img/en-gcopy.jpg)
 
 **Import from camera** (in the menu at the top, or **Ctrl+Shift+I**). One window, four steps:
 
@@ -140,6 +150,9 @@ The menu *Create* has contact sheet, picture strip, PDF, moving GIF, TIFF with p
 2. *What is copied?* RAW, JPEG, videos, or any mix of them. The numbers show how many there are.
 3. *Where to?* Choose the folder, write the name of the trip if you like, and choose the order of the folders, for example *Year ▸ Month ▸ Bird name – Trip name*. An example below shows the result. A folder that already has the English, Vietnamese or Latin name of the bird is used again (in the order *Bird name* also folders like "Duck - Indian Spot-billed Duck").
 4. *Check the names first* or *Just import*. When the names are checked, the app looks at the photos on the card (only a few of every burst) and shows one line for every kind of bird or animal. The doubtful ones come first: click the right name, or *Another name*. Then press *Import*. The names can also be written as keywords into the copies.
+
+| ![Import from camera](img/en-import.jpg) | ![Check the names](img/en-names.jpg) |
+|---|---|
 
 Photos that were copied before to the same place are skipped. Nothing on the card is changed or deleted. Look at the copies before you format the card.
 

@@ -24,7 +24,7 @@ Pure Photo Viewer itself is under the MIT licence. It was written new in Rust. N
 
 The complete list with exact versions is in `Cargo.lock`. You can rebuild the app with another version of LibRaw: replace `vendor/LibRaw` and run `cargo build --release`.
 
-Photos in the manual and videos: Peter Thomas, David Emrich, Ashim D'Silva, Benjamin Voros, Martin Adams, Nick Cooper, Nattu Adnan, Aniket Deole, Ian Beckley, Paul Carmona and Tj Holowaychuk (Unsplash and Pexels, by way of the elementary OS wallpapers); the RAW photos were taken by NASA astronauts on the International Space Station; the cat in the focus check is "Chelsea" by Stéfan van der Walt (CC0).
+Photos in the manual and videos: Peter Thomas, David Emrich, Ashim D'Silva, Benjamin Voros, Martin Adams, Nick Cooper, Nattu Adnan, Aniket Deole, Ian Beckley, Paul Carmona and Tj Holowaychuk (Unsplash and Pexels, by way of the elementary OS wallpapers); the RAW photos were taken by NASA astronauts on the International Space Station. The birds, mammals and butterflies, all photographed in Vietnam, were given to the public domain (CC0) on iNaturalist by the users russnamitz, finch_fanatic, zooillogix and dugald.
 
 Voices in the videos are computer voices made with [Piper](https://github.com/OHF-Voice/piper1-gpl): English "cori" (trained on public domain LibriVox recordings), Vietnamese "vais1000" (trained on the VAIS-1000 corpus, CC BY 4.0).
 

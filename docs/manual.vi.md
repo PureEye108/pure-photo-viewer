@@ -1,6 +1,6 @@
 # Pure Photo Viewer: hướng dẫn sử dụng
 
-[English](manual.md) · [Xem video, 2 phút](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-vi.mp4)
+[English](manual.md) · [Xem video, 4 phút](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/how-to-vi.mp4)
 
 Lần đầu mở phần mềm, hãy chọn ngôn ngữ. Sau này có thể đổi trong *Cài đặt* (bánh răng ở góc trên bên phải) hoặc trong menu *Trợ giúp*.
 
@@ -79,6 +79,8 @@ Giữ **Ctrl** hoặc nút phải chuột để chỉ phóng hoặc di chuyển 
 
 Nhấn **O** khi xem toàn màn hình hoặc khi so sánh. Bốn góc trắng cho biết máy ảnh đã lấy nét ở đâu. Khung mảnh cho biết con chim, con thú hoặc người mà phần mềm nhận ra. Bên dưới là kết quả: *nét*, *hơi mềm* hoặc *không nét*. Nhấn **A** để tới ngay chỗ đó ở cỡ thật. Nhấn **O** lần nữa để tô vàng mọi vùng nét, và lần nữa để tắt.
 
+![Kiểm tra nét](img/vi-focus.jpg)
+
 **Điểm hoặc vùng**: nhấn **Shift+O** để hiện điểm nét dạng vùng của máy ảnh, dạng dấu cộng nhỏ, hoặc cả hai. Trong menu *Xem, Dấu điểm nét* có thể tắt khung quanh chim hoặc dòng chữ.
 
 **Chỉ hiện chim, thú hoặc người nét**: trong màn hình thư mục, mở *Độ nét* trên thanh phía trên ảnh và chọn *Nét*. Bên dưới có thể chọn chim, thú hoặc người. Lần đầu phần mềm phải đo từng ảnh; thanh dưới cùng cho biết đã đo được bao nhiêu. Kết quả được nhớ lại cho lần sau.
@@ -89,7 +91,9 @@ Mọi việc được tính ngay trên máy của bạn. Điểm lấy nét đư
 
 **Tên loài chim hoặc thú.** Nhấn **N**. Ứng dụng nhìn con vật và đưa ra các tên có khả năng nhất kèm phần trăm. Nhấp vào tên đúng (hoặc nhấn 1 đến 4): tên được ghi thành từ khóa để sau này tìm lại. Nếu không có tên đúng, viết một phần tên vào ô bên dưới. Chọn quốc gia một lần; ứng dụng còn dựa vào tháng chụp ảnh. *Ảnh của loài này* mở eBird để so sánh. *Google Lens* sao chép hình con chim và mở Google: chỉ khi đó mới có dữ liệu rời khỏi máy bạn.
 
-Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Với khoảng 58.000 loài khác, tên đầu tiên đúng ở 7 trên 10 ảnh thử khó; côn trùng là khó nhất. Nếu ứng dụng nhầm thú thành chim, nhấn *Loài khác*. Cần có hai tệp `bird-names.ppv` và `animal-names.ppv` trong cùng thư mục với chương trình.
+Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; chim non, chim choắt nhỏ và chim đang bay hay bị nhầm. Với khoảng 58.000 loài khác, tên đầu tiên đúng ở 7 trên 10 ảnh thử khó; côn trùng là khó nhất. Nếu ứng dụng nhầm thú thành chim, nhấn *Loài khác*. Cần tải thêm hai tệp: [bird-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/bird-names.ppv) (56 MB) và [animal-names.ppv](https://github.com/PureEye108/pure-photo-viewer/releases/latest/download/animal-names.ppv) (365 MB). Trên Windows, đặt cạnh phần mềm. Trên Mac và Linux, nhấn N, chọn *Mở thư mục để đặt hai tệp này*, rồi đặt vào đó.
+
+![Tên loài chim](img/vi-name.jpg)
 
 **Nhóm ảnh.** Nhấn **U** để xem thư mục theo nhóm. Esc để quay lại.
 
@@ -99,6 +103,8 @@ Tên chỉ là gợi ý. Loài phổ biến trong ảnh rõ thường đúng; ch
 - *Ảnh giống nhau*: mỗi thẻ là một loạt chụp hoặc một cảnh. *Hiện ảnh nét nhất* đo mọi ảnh và chuyển đến ảnh nét nhất.
 
 Lần đầu xem một thư mục sẽ mất một lúc (khoảng một giây mỗi ảnh). Lần sau có ngay.
+
+![Nhóm chim](img/vi-groups.jpg)
 
 ## 5. Ảnh RAW
 
@@ -130,9 +136,13 @@ Menu *Tạo* có bảng ảnh nhỏ, dải ảnh, PDF, GIF động, TIFF nhiều
 
 **Chữ và biểu tượng lớn hơn**: nhấp **Aa** ở góc trên bên phải, hoặc nhấn **Ctrl +** và **Ctrl −** trong màn hình thư mục. Có sáu cỡ, tối đa 180 %. Công cụ không còn đủ chỗ nằm trong menu *Thêm*. Lần chạy đầu tiên sẽ hỏi ngôn ngữ và cỡ chữ.
 
+![Chữ lớn](img/vi-big.jpg)
+
 **Khi cắm thẻ**: trong lúc đang chạy, ứng dụng nhận ra thẻ mới sau vài giây và hỏi *Bạn có muốn nhập ảnh không?* Nếu cửa sổ nhập ảnh đang mở, nó tự chuyển sang thẻ mới. Có thể tắt câu hỏi này trong phần cài đặt.
 
 **Chép cả nhóm** (nút trên thanh công cụ, hoặc **Ctrl+Shift+K**) chép một ảnh cùng mọi thứ đi kèm: tệp RAW, JPEG, bản đã sửa và bản xuất như `_BIR4375-Edit.psd` hay `500px_BIR4375.jpg`, và các tệp chứa sao, từ khóa, thông số chỉnh sửa (`.xmp`, `.acr`, `.pp3`, `.dop`, Capture One, NX Studio). Bạn có thể bắt đầu từ bất kỳ tệp nào trong số đó. Ứng dụng tìm trong cùng thư mục, các thư mục con và, nếu bạn muốn, các thư mục bên cạnh. Ở đó thời điểm chụp phải giống nhau, vì máy ảnh dùng lại số sau 9999. Khi xong, một danh sách cho biết từng tệp, lấy từ đâu và nay nằm ở đâu. Không có gì bị ghi đè: nếu nơi đến đã có ảnh khác trùng tên, cả bộ được thêm cùng một số.
+
+![Sau khi chép cả nhóm](img/vi-gcopy.jpg)
 
 **Nhập ảnh từ máy ảnh** (trên thanh menu, hoặc **Ctrl+Shift+I**). Một cửa sổ, bốn bước:
 
@@ -140,6 +150,9 @@ Menu *Tạo* có bảng ảnh nhỏ, dải ảnh, PDF, GIF động, TIFF nhiều
 2. *Chép những gì?* RAW, JPEG, video, hoặc kết hợp tùy ý. Con số cho biết có bao nhiêu tệp.
 3. *Chép vào đâu?* Chọn thư mục, viết tên chuyến đi nếu muốn, và chọn thứ tự thư mục, ví dụ *Năm ▸ Tháng ▸ Tên chim – Tên chuyến đi*. Dòng ví dụ bên dưới cho thấy kết quả. Nếu đã có thư mục mang tên Việt, Anh hoặc Latin của loài chim đó, ứng dụng dùng lại thư mục ấy.
 4. *Xem tên chim trước* hoặc *Chỉ chép ảnh*. Khi xem tên trước, ứng dụng nhìn ảnh trong thẻ (mỗi loạt chụp chỉ vài ảnh) và hiện mỗi loài một dòng. Loài chưa chắc nằm trên cùng: nhấp vào tên đúng, hoặc *Tên khác*. Sau đó nhấn *Nhập ảnh*. Tên cũng có thể được ghi thành từ khóa vào ảnh đã chép.
+
+| ![Nhập ảnh từ máy ảnh](img/vi-import.jpg) | ![Xem lại tên](img/vi-names.jpg) |
+|---|---|
 
 Ảnh đã chép vào cùng chỗ trước đó được bỏ qua. Không có gì trong thẻ bị sửa hay xóa. Hãy xem lại ảnh đã chép trước khi định dạng thẻ.
 

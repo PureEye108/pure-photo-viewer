@@ -3,11 +3,13 @@ Chào bạn! Mình chia sẻ một phần mềm xem ảnh miễn phí: Pure Phot
 Nếu bạn hay đi chụp về với cả trăm tấm ảnh, phần mềm giúp bạn tìm ra những tấm đẹp:
 • mở nhanh cả thư mục ảnh, kể cả ảnh RAW
 • chấm sao, so sánh đến bốn ảnh cạnh nhau
-• cho biết máy ảnh lấy nét ở đâu, và có thể chỉ hiện những tấm mà chim, thú hoặc người thật sự nét
-• mở ảnh bằng Photoshop chỉ với một lần bấm
+• chỉ hiện những tấm mà chim, thú hoặc người thật sự nét
+• cho biết tên loài chim, loài thú, bằng tiếng Việt và tiếng Anh
+• chép ảnh từ thẻ nhớ vào thư mục theo ngày tháng và tên chim
+• có chữ và biểu tượng cỡ lớn cho người lớn tuổi
 
-Chạy không cần mạng, không gửi gì đi đâu. Có bản cho Windows, Mac và Linux, có tiếng Việt.
+Chạy không cần mạng, không gửi gì đi đâu. Có bản cho Windows, Mac và Linux.
 
 Tải về và xem video: https://pureeye108.github.io/pure-photo-viewer/vi.html
 
-Lần đầu mở, máy có thể cảnh báo vì phần mềm còn mới và chưa có chữ ký số. Trên Windows, chọn "More info" rồi "Run anyway". Đây là phiên bản đầu tiên, có gì chưa ổn bạn nhắn mình nhé!
+Lần đầu mở, máy có thể cảnh báo vì phần mềm chưa có chữ ký số. Trên Windows, chọn "More info" rồi "Run anyway". Có gì chưa ổn bạn nhắn mình nhé!

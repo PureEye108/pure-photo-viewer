@@ -2,12 +2,14 @@ Hi! I have a free photo viewer to share: Pure Photo Viewer. 📷
 
 If you come home with hundreds of photos, it helps you find the good ones:
 • opens a folder of photos quickly, RAW files too
-• give stars, compare up to four photos side by side
-• shows where the camera focused, and can show only the photos where the bird, animal or person is sharp
-• opens your photo in Photoshop with one click
+• give stars, and compare up to four photos side by side
+• shows only the photos where the bird, animal or person is sharp
+• tells you the name of the bird or animal, in English and Vietnamese
+• copies your memory card into folders by date and bird name
+• has large text and icons if you need them
 
-It works without the internet and sends nothing anywhere. For Windows, Mac and Linux, in English and Vietnamese.
+It works without the internet and sends nothing anywhere. For Windows, Mac and Linux.
 
 Download and video: https://pureeye108.github.io/pure-photo-viewer/
 
-Your computer may warn you the first time, because the program is new and not signed. On Windows choose "More info", then "Run anyway". It is version 1, so tell me if something doesn't work!
+Your computer may warn you the first time, because the program is not signed. On Windows choose "More info", then "Run anyway". If something doesn't work, tell me!

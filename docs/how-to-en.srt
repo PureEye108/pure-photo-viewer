@@ -1,51 +1,103 @@
 1
-00:00:00,200 --> 00:00:09,837
-Pure Photo Viewer. Look at your photos quickly, give stars, compare and edit. It is free, and it works without the internet.
+00:00:00,200 --> 00:00:10,580
+Pure Photo Viewer. Look at your photos quickly, find the sharp ones, and let it name the birds. It is free, and it works without the internet.
 
 2
-00:00:10,039 --> 00:00:17,873
-Your folders are on the left, the pictures are on the right. The slider makes the pictures larger or smaller.
+00:00:10,799 --> 00:00:21,055
+At the first start you choose your language, and the size of the text and the icons. Large text is easier for older eyes.
 
 3
-00:00:18,079 --> 00:00:27,368
-Click a picture and press one to five to give stars. The keys six to nine give a colour label. X rejects a picture.
+00:00:21,254 --> 00:00:33,620
+Your folders are on the left. The large picture is on top, and all pictures of the folder are below it. The arrow keys go to the next picture.
 
 4
-00:00:27,567 --> 00:00:32,967
-Click the stars at the top to see only your best pictures. Click again to see all of them.
+00:00:33,820 --> 00:00:44,259
+The buttons at the top right change the layout. Take the one you like.
 
 5
-00:00:33,167 --> 00:00:44,987
-Press Enter for full screen. The arrow keys or the mouse wheel show the next picture. Hold the left mouse button to see the real size.
+00:00:44,460 --> 00:00:51,151
+Press one to five to give stars. The keys six to nine give a colour label. X rejects a picture.
 
 6
-00:00:45,207 --> 00:00:56,686
-Move the mouse to an edge of the screen. Top, all pictures. Left, the tools. Right, the information. Bottom, the control bar.
+00:00:51,352 --> 00:00:56,832
+Click the stars at the top to see only your best pictures. Click again to see all of them.
 
 7
-00:00:56,887 --> 00:01:08,406
-Choose two to four pictures and press C. They zoom and move together, so you can find the sharpest one.
+00:00:57,033 --> 00:01:06,414
+Press Enter for full screen. The arrow keys or the mouse wheel show the next picture. Hold the left mouse button to see the real size.
 
 8
-00:01:08,608 --> 00:01:28,382
-Press E to edit. You can crop, change light and colour, add text, a frame, and more. Save as keeps your original picture.
+00:01:06,632 --> 00:01:17,245
+Move the mouse to an edge of the screen. Top, all pictures. Left, the tools. Right, the information. Bottom, the control bar.
 
 9
-00:01:28,583 --> 00:01:41,776
-RAW files open too, also Nikon High Efficiency files. Press D to develop the sensor data. Your stars go into a small file beside the picture. The RAW file itself is never changed.
+00:01:17,445 --> 00:01:28,766
+Is it sharp? Press O. The program finds the bird, the animal or the person, and tells you if it is in focus. A jumps to that place in real size.
 
 10
-00:01:41,983 --> 00:01:52,490
-Change the size or the format of many pictures at once, or give them all new names.
+00:01:28,966 --> 00:01:39,572
+Choose two to four pictures and press C. They zoom and move together, so you can find the best one.
 
 11
-00:01:52,703 --> 00:02:02,622
-Press S for a slide show, with your own music if you like.
+00:01:39,772 --> 00:01:52,770
+Press E to edit. Crop, change light and colour, add text, a frame, and more. Save as keeps your original picture. Control E opens the photo in Photoshop.
 
 12
-00:02:02,823 --> 00:02:11,262
-Choose your language with the wheel at the top right. The F1 key shows all shortcuts.
+00:01:52,972 --> 00:02:02,864
+RAW files open too, also Nikon High Efficiency files. Press D to develop the sensor data. The RAW file itself is never changed.
 
 13
-00:02:11,463 --> 00:02:17,594
+00:02:03,065 --> 00:02:10,156
+Put in a memory card, and the program asks if you want to import the photos.
+
+14
+00:02:10,356 --> 00:02:20,528
+Choose RAW, JPEG or videos. Choose where they go, and write the name of the trip. The folders are made for you: year, month, and the name of the bird.
+
+15
+00:02:20,728 --> 00:02:30,914
+First you check the names. When the program is not sure, it shows its best guesses, and you click the right one.
+
+16
+00:02:31,128 --> 00:02:39,847
+Then everything is copied. Nothing on the card is changed or deleted.
+
+17
+00:02:40,048 --> 00:02:50,051
+In any folder, press N for the name of a bird or an animal. Click a name, and it is saved with the photo. The name files are two extra downloads.
+
+18
+00:02:50,252 --> 00:02:59,857
+Press U to see groups: the same person, the same bird, other animals, or similar shots.
+
+19
+00:03:00,057 --> 00:03:08,907
+Press G to add your own keywords. Later you find the photo again with the search box.
+
+20
+00:03:09,107 --> 00:03:17,827
+Group copy takes everything that belongs to a photo: the RAW, the JPEG, the edited versions, the stars and the keywords.
+
+21
+00:03:18,027 --> 00:03:25,454
+Choose the folder. At the end you see which files were copied, and where.
+
+22
+00:03:25,667 --> 00:03:34,605
+Change the size or the format of many pictures at once, or give them all new names.
+
+23
+00:03:34,805 --> 00:03:42,638
+Press S for a slide show, with your own music if you like.
+
+24
+00:03:42,844 --> 00:03:52,697
+Is the text too small? Click the two letters at the top right and choose a larger size.
+
+25
+00:03:52,897 --> 00:04:00,270
+The wheel has the language and all settings. The F1 key shows all shortcuts.
+
+26
+00:04:00,469 --> 00:04:06,740
 Download it for Windows, Mac and Linux from GitHub. Enjoy your photos.

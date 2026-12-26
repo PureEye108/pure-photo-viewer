@@ -1,51 +1,103 @@
 1
-00:00:00,200 --> 00:00:06,528
-Pure Photo Viewer. Xem ảnh nhanh, chấm sao, so sánh và chỉnh sửa. Miễn phí, và chạy không cần mạng.
+00:00:00,200 --> 00:00:06,401
+Pure Photo Viewer. Xem ảnh nhanh, tìm ảnh nét, và nhận tên loài chim. Miễn phí, và chạy không cần mạng.
 
 2
-00:00:06,729 --> 00:00:14,560
-Bên trái là các thư mục, bên phải là ảnh. Kéo thanh trượt để ảnh to hơn hoặc nhỏ hơn.
+00:00:06,601 --> 00:00:16,471
+Lần đầu mở phần mềm, bạn chọn ngôn ngữ, và cỡ chữ, cỡ biểu tượng. Chữ lớn giúp người lớn tuổi dễ đọc hơn.
 
 3
-00:00:14,768 --> 00:00:23,974
-Bấm vào ảnh, rồi nhấn phím từ một đến năm để chấm sao. Phím sáu đến chín gắn nhãn màu. Phím X để loại ảnh.
+00:00:16,681 --> 00:00:28,797
+Bên trái là các thư mục. Ảnh lớn ở trên, các ảnh trong thư mục nằm thành dải ở dưới. Phím mũi tên để sang ảnh khác.
 
 4
-00:00:24,173 --> 00:00:29,225
-Bấm vào các ngôi sao ở phía trên để chỉ xem những ảnh đẹp nhất. Bấm lần nữa để xem lại tất cả.
+00:00:29,001 --> 00:00:39,431
+Các nút ở góc trên bên phải để đổi cách sắp xếp màn hình. Hãy chọn kiểu bạn thích.
 
 5
-00:00:29,424 --> 00:00:41,211
-Nhấn Enter để xem toàn màn hình. Phím mũi tên hoặc con lăn chuột để sang ảnh khác. Giữ nút trái chuột để xem cỡ thật.
+00:00:39,641 --> 00:00:46,280
+Nhấn phím từ một đến năm để chấm sao. Phím sáu đến chín gắn nhãn màu. Phím X để loại ảnh.
 
 6
-00:00:41,424 --> 00:00:52,800
-Đưa chuột sát mép màn hình. Phía trên là các ảnh, bên trái là công cụ, bên phải là thông tin, phía dưới là thanh điều khiển.
+00:00:46,481 --> 00:00:51,555
+Bấm vào các ngôi sao ở phía trên để chỉ xem những ảnh đẹp nhất. Bấm lần nữa để xem lại tất cả.
 
 7
-00:00:53,000 --> 00:01:04,321
-Chọn từ hai đến bốn ảnh rồi nhấn phím C. Các ảnh phóng to và di chuyển cùng nhau, nên dễ tìm ra ảnh nét nhất.
+00:00:51,761 --> 00:01:01,102
+Nhấn Enter để xem toàn màn hình. Phím mũi tên hoặc con lăn chuột để sang ảnh khác. Giữ nút trái chuột để xem cỡ thật.
 
 8
-00:01:04,521 --> 00:01:24,179
-Nhấn phím E để chỉnh sửa. Bạn có thể cắt ảnh, chỉnh sáng và màu, thêm chữ, thêm khung, và nhiều việc khác. Chọn lưu thành để giữ nguyên ảnh gốc.
+00:01:01,321 --> 00:01:11,677
+Đưa chuột sát mép màn hình. Phía trên là các ảnh, bên trái là công cụ, bên phải là thông tin, phía dưới là thanh điều khiển.
 
 9
-00:01:24,380 --> 00:01:34,493
-Ảnh RAW cũng mở được, kể cả loại nén High Efficiency của Nikon. Nhấn phím D để tráng từ dữ liệu cảm biến. Số sao được lưu trong một tệp nhỏ bên cạnh. Tệp RAW không bao giờ bị thay đổi.
+00:01:11,881 --> 00:01:20,794
+Ảnh có nét không? Nhấn phím O. Phần mềm tìm chim, thú hoặc người trong ảnh, rồi cho biết có nét hay không. Phím A phóng đến đúng chỗ đó.
 
 10
-00:01:34,700 --> 00:01:45,330
-Đổi cỡ, đổi định dạng nhiều ảnh cùng lúc, hoặc đặt tên mới cho tất cả.
+00:01:21,001 --> 00:01:31,362
+Chọn từ hai đến bốn ảnh rồi nhấn phím C. Các ảnh phóng to và di chuyển cùng nhau, nên dễ tìm ra ảnh đẹp nhất.
 
 11
-00:01:45,540 --> 00:01:55,404
-Nhấn phím S để trình chiếu, có thể kèm nhạc của bạn.
+00:01:31,562 --> 00:01:44,722
+Nhấn phím E để chỉnh sửa: cắt ảnh, chỉnh sáng và màu, thêm chữ, thêm khung. Chọn lưu thành để giữ ảnh gốc. Nhấn Control và E để mở ảnh bằng Photoshop.
 
 12
-00:01:55,620 --> 00:02:04,026
-Chọn ngôn ngữ bằng nút bánh răng ở góc trên bên phải. Phím F1 cho xem mọi phím tắt.
+00:01:44,923 --> 00:01:53,322
+Ảnh RAW cũng mở được, kể cả loại nén High Efficiency của Nikon. Nhấn phím D để tráng từ dữ liệu cảm biến. Tệp RAW không bao giờ bị thay đổi.
 
 13
-00:02:04,225 --> 00:02:08,720
+00:01:53,523 --> 00:02:00,574
+Cắm thẻ nhớ vào máy, phần mềm sẽ hỏi bạn có muốn nhập ảnh không.
+
+14
+00:02:00,774 --> 00:02:10,870
+Chọn ảnh RAW, JPEG hoặc video. Chọn nơi chép đến, và viết tên chuyến đi. Phần mềm tự tạo thư mục theo năm, tháng và tên chim.
+
+15
+00:02:11,070 --> 00:02:21,227
+Trước hết, bạn kiểm tra tên chim. Khi chưa chắc, phần mềm đưa ra vài tên gần đúng nhất, và bạn bấm vào tên đúng.
+
+16
+00:02:21,430 --> 00:02:30,060
+Sau đó mọi ảnh được chép vào máy. Không có gì trên thẻ bị thay đổi hay xóa.
+
+17
+00:02:30,270 --> 00:02:40,317
+Ở bất kỳ thư mục nào, nhấn phím N để xem tên chim hoặc thú. Bấm vào một tên để lưu cùng ảnh. Hai tệp tên loài được tải riêng.
+
+18
+00:02:40,516 --> 00:02:49,940
+Nhấn phím U để xem ảnh theo nhóm: cùng một người, cùng loài chim, loài thú khác, hoặc các ảnh giống nhau.
+
+19
+00:02:50,156 --> 00:02:58,947
+Nhấn phím G để thêm từ khóa của bạn. Sau này, tìm lại ảnh bằng ô tìm kiếm.
+
+20
+00:02:59,156 --> 00:03:06,116
+Chép cả nhóm sẽ lấy mọi thứ thuộc về một ảnh: tệp RAW, JPEG, các bản đã sửa, số sao và từ khóa.
+
+21
+00:03:06,316 --> 00:03:13,758
+Chọn thư mục đến. Khi xong, bạn thấy những tệp nào đã được chép, và chép vào đâu.
+
+22
+00:03:13,958 --> 00:03:22,937
+Đổi cỡ, đổi định dạng nhiều ảnh cùng lúc, hoặc đặt tên mới cho tất cả.
+
+23
+00:03:23,136 --> 00:03:30,961
+Nhấn phím S để trình chiếu, có thể kèm nhạc của bạn.
+
+24
+00:03:31,176 --> 00:03:41,109
+Chữ nhỏ quá? Bấm vào nút hai chữ A ở góc trên bên phải, rồi chọn cỡ lớn hơn.
+
+25
+00:03:41,308 --> 00:03:48,702
+Nút bánh răng có ngôn ngữ và mọi cài đặt. Phím F1 cho xem tất cả phím tắt.
+
+26
+00:03:48,908 --> 00:03:53,473
 Tải về cho Windows, Mac và Linux trên GitHub. Chúc bạn xem ảnh vui.
