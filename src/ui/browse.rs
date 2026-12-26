@@ -70,7 +70,7 @@ impl App {
                 if item(ui, ic::INFO, t("About and contact"), "") { self.dlg = Some(Dialog::More(More::About)); }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| { if style::icon(ui, ic::GEAR, t("Settings"), false).clicked() { self.dlg = Some(Dialog::Settings); } if style::icon(ui, ic::INFO, t("About and contact"), false).clicked() { self.dlg = Some(Dialog::More(More::About)); }
-                ui.separator(); ui.spacing_mut().item_spacing.x = 2.0; for (n, (i, s)) in layouts().into_iter().enumerate().rev() { let k = if n == 5 { format!("{s}  (Ctrl+Enter)") } else { format!("{s}  (F6)") }; if style::icon_sized(ui, i, &k, self.cfg.layout == n as u8, 32.0).clicked() { self.set_layout(n as u8); } } });
+                if ui.available_width() < 230.0 { return; } ui.separator(); ui.spacing_mut().item_spacing.x = 2.0; for (n, (i, s)) in layouts().into_iter().enumerate().rev() { let k = if n == 5 { format!("{s}  (Ctrl+Enter)") } else { format!("{s}  (F6)") }; if style::icon_sized(ui, i, &k, self.cfg.layout == n as u8, 32.0).clicked() { self.set_layout(n as u8); } } });
         });
     }
     pub fn file_menu(&mut self, ui: &mut egui::Ui) { self.file_items(ui, false); }

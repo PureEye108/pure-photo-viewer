@@ -1,4 +1,4 @@
-New in 1.2:
+New in 1.3:
 
 - **Import from camera**, in the main menu: choose the card, RAW, JPEG or videos, a trip name and the order of the folders (year / month / bird name - trip). Check the names of the birds before copying, or just import.
 - **Names of other animals**: about 58,000 kinds of mammals, reptiles, frogs, fish and insects, also in the groups. Needs the file `animal-names.ppv`.
