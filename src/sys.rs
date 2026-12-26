@@ -203,7 +203,8 @@ pub mod clip {
     }
     pub fn clear() { if open() { /* SAFETY: opened above */ unsafe { EmptyClipboard(); CloseClipboard(); } } }
     /// Ctrl+V: the window library does not report it when only files are on the clipboard.
-    pub fn v_down() -> bool { /* SAFETY: only reads the keyboard */ unsafe { GetAsyncKeyState(0x56) as u16 & 0x8000 != 0 } }
+    /// First: it is down now. Second: it was pressed since the last question, even if only for a moment.
+    pub fn v_key() -> (bool, bool) { /* SAFETY: only reads the keyboard */ let k = unsafe { GetAsyncKeyState(0x56) } as u16; (k & 0x8000 != 0, k & 1 != 0) }
 }
 /// A system font for scripts that the built-in font does not have (Chinese, Japanese, Korean, Thai ...).
 pub fn more_fonts() -> Vec<Vec<u8>> {

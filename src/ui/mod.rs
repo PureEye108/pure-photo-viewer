@@ -381,7 +381,7 @@ impl App {
     /// Ctrl+C, X and V arrive as events, not as keys.
     fn clip_keys(&mut self, ctx: &egui::Context) {
         let (mut copy, mut cut, mut paste, mut no, mut del) = (false, false, false, false, false); ctx.input(|i| for e in &i.events { match e { egui::Event::Copy => copy = true, egui::Event::Cut => match (i.modifiers.shift, i.modifiers.command) { (true, true) => no = true, (true, false) => del = true, _ => cut = true }, egui::Event::Paste(_) => paste = true, _ => {} } });
-        #[cfg(windows)] { let down = ctx.input(|i| i.focused && i.modifiers.command) && sys::clip::v_down(); paste = down && !self.v_was; self.v_was = down; }
+        #[cfg(windows)] { let ctrl = ctx.input(|i| i.focused && i.modifiers.command); let (down, since) = sys::clip::v_key(); paste = ctrl && !self.v_was && (down || since); self.v_was = down; if ctrl { ctx.request_repaint_after(std::time::Duration::from_millis(20)); } }
         #[cfg(not(windows))] { paste |= ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::V)); self.v_was = paste; }
         if no && matches!(self.mode, Mode::Browse | Mode::Full) { self.show_only(|f| f.stars = if f.stars == -1 { 0 } else { -1 }); }
         if del { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::Delete(v)); } }

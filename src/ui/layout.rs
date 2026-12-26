@@ -88,7 +88,7 @@ impl App {
         self.need_thumbs(o_.need);
         if let Some((i, n)) = o_.rate { if !self.at(i).is_some_and(|f| self.sel.contains(&f.path)) { self.select(i, Default::default()); } self.rate(Some(n), None); }
         if let Some((i, big)) = o_.act { if big { self.cur = i; self.set_mode(Mode::Full); } else { self.select(i, ctx.input(|i| i.modifiers)); } }
-        if let Some(d) = go { self.go(d); }
+        if let Some(d) = go { self.filter.text.clear(); self.go(d); }
     }
     /// The picture above or below in the wall, where rows have different numbers of pictures.
     pub fn wall_step(&self, down: bool) -> Option<usize> {
