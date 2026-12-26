@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes docs/index.html and docs/vi.html. Change VER after a release, then run it."""
 import os
-VER='1.4.2'; APPLE=False  # True when the release has the macos-apple file
+VER='1.4.2'; APPLE=True  # True when the release has the macos-apple file
 R='https://github.com/PureEye108/pure-photo-viewer'; P='https://pureeye108.github.io/pure-photo-viewer/'; D=f'{R}/releases/download/v{VER}/PurePhotoViewer-{VER}-'
 T=dict(
 en=dict(title='Pure Photo Viewer: see your photos, keep the best',desc='Free photo viewer for Windows, Mac and Linux. Stars, comparing, RAW with Nikon High Efficiency, focus check, names of birds and animals, import from the memory card. Works offline.',
