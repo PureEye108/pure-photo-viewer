@@ -1,6 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Pure Photo Viewer: looks at photos quickly, rates, compares, edits and converts them.
-mod batch; mod decode; mod edit; mod extra; mod focus; mod know; mod lang; mod meta; mod raw; mod save; mod store; mod subject; mod sys; mod ui;
+mod batch; mod decode; mod deep; mod edit; mod extra; mod focus; mod know; mod lang; mod meta; mod raw; mod save; mod store; mod subject; mod sys; mod ui;
 use std::path::{Path, PathBuf};
 
 /// Commands without a window, also used by the tests:

@@ -642,3 +642,30 @@ Other photos|Ảnh khác|Autres photos|Otras fotos|Andere Fotos
 file|tệp|fichier|archivo|Datei
 still reading the card|đang đọc thẻ|lecture de la carte|leyendo la tarjeta|Karte wird noch gelesen
 It starts by itself as soon as the card is read.|Sẽ tự bắt đầu ngay khi đọc xong thẻ.|Cela démarre seul dès que la carte est lue.|Empieza solo en cuanto se haya leído la tarjeta.|Es startet von selbst, sobald die Karte gelesen ist.
+Copy deep|Chép đủ bộ|Copie complète|Copia completa|Alles kopieren
+Copy deep: with RAW, JPEG, edits, stars|Chép đủ bộ: kèm RAW, JPEG, ảnh đã sửa, sao|Copie complète : avec RAW, JPEG, retouches, étoiles|Copia completa: con RAW, JPEG, ediciones, estrellas|Alles kopieren: mit RAW, JPEG, Bearbeitungen, Sternen
+With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)|Kèm RAW, JPEG, ảnh đã sửa, sao và từ khóa (Ctrl+Shift+K)|Avec RAW, JPEG, versions retouchées, étoiles et mots-clés (Ctrl+Maj+K)|Con RAW, JPEG, versiones editadas, estrellas y palabras clave (Ctrl+Mayús+K)|Mit RAW, JPEG, bearbeiteten Versionen, Sternen und Stichwörtern (Strg+Umschalt+K)
+Copies the photos with everything that belongs to them: RAW, JPEG, edited versions, stars, keywords and settings.|Chép ảnh cùng mọi thứ đi kèm: RAW, JPEG, bản đã sửa, sao, từ khóa và thông số chỉnh sửa.|Copie les photos avec tout ce qui leur appartient : RAW, JPEG, versions retouchées, étoiles, mots-clés et réglages.|Copia las fotos con todo lo que les pertenece: RAW, JPEG, versiones editadas, estrellas, palabras clave y ajustes.|Kopiert die Fotos mit allem, was dazugehört: RAW, JPEG, bearbeitete Versionen, Sterne, Stichwörter und Einstellungen.
+Edited and exported versions|Bản đã sửa và bản xuất|Versions retouchées et exportées|Versiones editadas y exportadas|Bearbeitete und exportierte Versionen
+Stars, keywords and edit settings|Sao, từ khóa và thông số chỉnh sửa|Étoiles, mots-clés et réglages|Estrellas, palabras clave y ajustes|Sterne, Stichwörter und Einstellungen
+Films and sound|Phim và âm thanh|Films et son|Vídeos y sonido|Filme und Ton
+Looking for the files that belong together ...|Đang tìm các tệp đi cùng nhau ...|Recherche des fichiers liés ...|Buscando los archivos relacionados ...|Zusammengehörige Dateien werden gesucht ...
+photo|ảnh|photo|foto|Foto
+photos|ảnh|photos|fotos|Fotos
+Show the files|Hiện các tệp|Montrer les fichiers|Mostrar los archivos|Dateien zeigen
+Same name but another photo, not copied:|Trùng tên nhưng là ảnh khác, không chép:|Même nom mais autre photo, non copié :|Mismo nombre pero otra foto, no copiado:|Gleicher Name, aber anderes Foto, nicht kopiert:
+Also look in the folders beside this one|Tìm cả trong các thư mục bên cạnh|Chercher aussi dans les dossiers voisins|Buscar también en las carpetas vecinas|Auch in den Ordnern daneben suchen
+There a file is only taken when it was photographed at the same moment|Ở đó chỉ lấy tệp được chụp cùng một thời điểm|Là, un fichier n'est pris que s'il date du même instant|Allí solo se toma un archivo fotografiado en el mismo momento|Dort wird eine Datei nur genommen, wenn sie im selben Moment aufgenommen wurde
+The photos are already in this folder.|Ảnh đã ở trong thư mục này rồi.|Les photos sont déjà dans ce dossier.|Las fotos ya están en esta carpeta.|Die Fotos sind schon in diesem Ordner.
+Copying was stopped|Đã dừng chép|Copie arrêtée|Copia detenida|Kopieren wurde angehalten
+Some files could not be copied|Một số tệp không chép được|Certains fichiers n'ont pas pu être copiés|Algunos archivos no se pudieron copiar|Einige Dateien konnten nicht kopiert werden
+Everything is copied|Đã chép xong tất cả|Tout est copié|Todo está copiado|Alles ist kopiert
+Copied:|Đã chép:|Copiés :|Copiados:|Kopiert:
+Already there:|Đã có sẵn:|Déjà là :|Ya estaban:|Schon da:
+Already there|Đã có sẵn|Déjà là|Ya estaba|Schon da
+Already there, not copied again|Đã có sẵn, không chép lại|Déjà là, pas recopié|Ya estaba, no se copió otra vez|Schon da, nicht noch einmal kopiert
+Not copied:|Không chép được:|Non copiés :|No copiados:|Nicht kopiert:
+Not copied|Không chép được|Non copié|No copiado|Nicht kopiert
+Open the folder|Mở thư mục|Ouvrir le dossier|Abrir la carpeta|Ordner öffnen
+Copy the list|Chép danh sách|Copier la liste|Copiar la lista|Liste kopieren
+The list is copied as text.|Đã chép danh sách dạng chữ.|La liste est copiée en texte.|La lista se copió como texto.|Die Liste ist als Text kopiert.

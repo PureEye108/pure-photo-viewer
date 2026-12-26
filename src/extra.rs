@@ -47,6 +47,15 @@ pub fn read_card(d: &Path, videos: bool, mut f: impl FnMut(usize, u64) -> bool) 
     }
     v.sort(); v
 }
+/// Copies a file completely or not at all, and keeps its date. Makes the folder.
+pub fn copy_file(f: &Path, t: &Path) -> Result<(), String> {
+    let e = |x: std::io::Error| x.to_string(); let m = std::fs::metadata(f).map_err(e)?; if let Some(d) = t.parent() { std::fs::create_dir_all(d).map_err(e)?; }
+    let part = t.with_file_name(format!("{}.part", t.file_name().unwrap_or_default().to_string_lossy()));
+    let done = std::fs::copy(f, &part).map_err(e).and_then(|k| if k == m.len() { Ok(()) } else { Err("the copy is not complete".to_string()) });
+    if let Err(x) = done { let _ = std::fs::remove_file(&part); return Err(x); }
+    if let Ok(q) = m.modified() { let _ = std::fs::File::options().write(true).open(&part).and_then(|f| f.set_modified(q)); }
+    std::fs::rename(&part, t).map_err(e)
+}
 /// Was this file copied before? A copy that got stars or keywords later has another size, but the same date of the picture.
 fn same_file(a: &Path, b: &Path, m: &std::fs::Metadata) -> bool { let Ok(x) = std::fs::metadata(b) else { return false }; x.len() == m.len() || (kind(a) == 1 && x.len().abs_diff(m.len()) < 200_000 && { let (i, j) = (meta::read(a), meta::read(b)); i.taken != 0 && i.taken == j.taken && i.model == j.model && (i.w, i.h) == (j.w, j.h) }) }
 /// What is known about a file; without a date inside, the date of the file is used.
@@ -63,12 +72,7 @@ pub fn import(files: &[PathBuf], o: &Import, birds: &HashMap<PathBuf, Label>, in
             let bird = birds.get(f); let d = folder(o, f, n + o.start, &i, bird, &mut seen); let name = o.name.replace("{trip}", &o.trip).replace("{bird}", bird.map(|b| b.name.as_str()).unwrap_or_default());
             let ext = f.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default(); let mut t = d.join(format!("{}{ext}", new_name(&name, f, n + o.start, &i)));
             if same_file(f, &t, &m) { return Ok(None); }
-            t = save::free_name(&t); std::fs::create_dir_all(&d).map_err(e)?;
-            let part = t.with_file_name(format!("{}.part", t.file_name().unwrap_or_default().to_string_lossy()));
-            let done = std::fs::copy(f, &part).map_err(e).and_then(|k| if k == m.len() { Ok(()) } else { Err("the copy is not complete".to_string()) });
-            if let Err(x) = done { let _ = std::fs::remove_file(&part); return Err(x); }
-            if let Ok(q) = m.modified() { let _ = std::fs::File::options().write(true).open(&part).and_then(|f| f.set_modified(q)); }
-            std::fs::rename(&part, &t).map_err(e)?;
+            t = save::free_name(&t); copy_file(f, &t)?;
             if decode::is_raw(f) { for (s, q) in meta::sidecars(f).into_iter().zip(meta::sidecars(&t)) { if s.exists() && !q.exists() { let _ = std::fs::copy(&s, &q); } } }
             if let Some(b) = bird.filter(|b| !b.words.is_empty() && kind(f) < 2) { let mut w = meta::read(&t).words; for x in &b.words { if !w.iter().any(|k| k.to_lowercase() == x.to_lowercase()) { w.push(x.clone()); } } if let Err(x) = meta::write_words(&t, &w, inside) { pr.errors.lock().unwrap().push(format!("{}: {x}", t.display())); } }
             Ok(Some(t))

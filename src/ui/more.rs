@@ -7,7 +7,7 @@ use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 pub enum More {
     Welcome, About, Import(Box<super::import::Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
     /// keywords of these files, and what is being typed
-    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), ForgetPeople, AllNames(Vec<(u32, Vec<PathBuf>)>),
+    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), Deep(Box<super::deep::Deep>), DeepDone(Box<super::deep::Result_>), ForgetPeople, AllNames(Vec<(u32, Vec<PathBuf>)>),
 }
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
@@ -30,7 +30,7 @@ fn link(ui: &mut egui::Ui, i: &str, text: &str, url: &str) { if ui.add(egui::But
 pub const SITE: &str = "https://pureeye.art"; const CODE: &str = "https://github.com/PureEye108/pure-photo-viewer";
 
 impl App {
-    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 800.0, More::Drop(..) => 560.0, More::Bird(_) => 700.0, _ => 500.0 } }
+    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::About => 620.0, More::Import(_) => 800.0, More::Drop(..) => 560.0, More::Bird(_) | More::Deep(_) => 700.0, More::DeepDone(_) => 860.0, _ => 500.0 } }
     pub fn more(&mut self, ui: &mut egui::Ui, d: &mut More, high: f32) -> bool {
         let mut keep = true;
         match d {
@@ -125,6 +125,7 @@ impl App {
                 ui.add_space(8.0); ui.horizontal(|ui| { if one { if style::icon(ui, ic::ARROW_LEFT, t("Previous picture"), false).clicked() { step = -1; } if style::icon(ui, ic::ARROW_RIGHT, t("Next picture"), false).clicked() { step = 1; } ui.label(RichText::new(t("Enter without a word: next picture")).small().weak()); } if style::primary(ui, t("Done")).clicked() { keep = false; } });
                 if step != 0 { let a = self.cfg.around; self.cfg.around = false; self.step(step); self.cfg.around = a; if let Some(p) = self.current() { *v = vec![p]; } }
             }
+            More::Deep(d) => self.deep_window(ui, d, high, &mut keep), More::DeepDone(d) => self.deep_done(ui, d, high, &mut keep),
             More::Bird(d) => self.bird_window(ui, d, &mut keep),
             More::AllNames(l) => { title(ui, t("Write all names as keywords")); let n: usize = l.iter().map(|x| x.1.len()).sum(); ui.label(style::bold(format!("{n} {}", t("pictures")))); ui.add(egui::Label::new(t("The names go into the files (JPEG) or into a small .xmp file beside them (RAW). Some names can be wrong. Pictures under Not sure get no name.")).wrap()); if buttons(ui, t("Write"), true, &mut keep) { self.write_names(std::mem::take(l)); } }
             More::ForgetPeople => { title(ui, t("Forget all faces and names?")); ui.add(egui::Label::new(RichText::new(t("No photo is changed. Keywords that were written stay.")).weak()).wrap()); if buttons(ui, t("Forget"), true, &mut keep) { self.work.store.forget_people(); self.groups = Default::default(); self.say(t("Done")); } }

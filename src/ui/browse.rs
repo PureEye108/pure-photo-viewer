@@ -92,6 +92,7 @@ impl App {
             if item(ui, ic::CLIPBOARD_TEXT, t("Copy"), "Ctrl+C") { let c = ui.ctx().clone(); self.copy_files(&c, false); }
             if self.mode == Mode::Browse && item(ui, ic::SCISSORS, t("Cut files"), "Ctrl+X") { let c = ui.ctx().clone(); self.copy_files(&c, true); }
             if item(ui, ic::COPY, t("Copy to a folder"), "Ctrl+K") { self.dlg = Some(Dialog::Send(self.targets(), false)); }
+            if item(ui, ic::COPY_SIMPLE, t("Copy deep: with RAW, JPEG, edits, stars"), "Ctrl+Shift+K") { self.copy_deep(); }
             if item(ui, ic::FOLDER_SIMPLE_PLUS, t("Move to a folder"), "Ctrl+M") { self.dlg = Some(Dialog::Send(self.targets(), true)); }
             if item(ui, ic::PENCIL_SIMPLE, t("Rename"), "F2") { self.start_rename(); }
             if item(ui, ic::TRASH, t("Delete"), "Del") { self.dlg = Some(Dialog::Delete(self.targets())); }
@@ -175,11 +176,13 @@ impl App {
                 if tool(ui, ic::ARROW_CLOCKWISE, t("Right"), "R", false) { self.turn(6); }
                 ui.separator();
                 if tool(ui, ic::COPY, t("Copy"), "Ctrl+K", false) { self.dlg = Some(Dialog::Send(self.targets(), false)); }
+                if tool(ui, ic::COPY_SIMPLE, t("Copy deep"), t("With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)"), false) { self.copy_deep(); }
                 if tool(ui, ic::FOLDER_SIMPLE_PLUS, t("Move"), "Ctrl+M", false) { self.dlg = Some(Dialog::Send(self.targets(), true)); }
                 if tool(ui, ic::TRASH, t("Delete"), "Del", false) { let v = self.targets(); if self.cfg.ask_delete { self.dlg = Some(Dialog::Delete(v)); } else { self.delete(v); } }
-                if ui.ctx().screen_rect().width() < 1180.0 { return; } ui.separator();
+                let wide = ui.ctx().screen_rect().width(); if wide < 1270.0 { return; } ui.separator();
                 if tool(ui, ic::STACK, t("Convert"), t("Convert many pictures"), false) { self.dlg = Some(Dialog::convert(self.targets())); }
                 if tool(ui, ic::TEXTBOX, t("Rename"), "F2", false) { self.start_rename(); }
+                if wide < 1450.0 { return; }
                 if tool(ui, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), false) { self.dlg = Some(Dialog::Sheet(self.targets())); }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

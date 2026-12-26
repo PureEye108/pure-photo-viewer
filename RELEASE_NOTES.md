@@ -1,5 +1,6 @@
-New in 1.3:
+New in 1.4:
 
+- **Copy deep** (Ctrl+Shift+K): copies a photo with its RAW, JPEG, edited versions, stars, keywords and edit settings, and lists every file and where it went.
 - **Import from camera**, in the main menu: choose the card, RAW, JPEG or videos, a trip name and the order of the folders (year / month / bird name - trip). Check the names of the birds before copying, or just import.
 - **Names of other animals**: about 58,000 kinds of mammals, reptiles, frogs, fish and insects, also in the groups. Needs the file `animal-names.ppv`.
 - **Name of the bird** (N): shows the most likely names in English, Vietnamese and Latin, for your country and the month of the photo. One click writes the name as a keyword. Needs the file `bird-names.ppv` beside the program.
