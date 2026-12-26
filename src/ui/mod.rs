@@ -64,7 +64,7 @@ pub fn run(start: Option<PathBuf>) -> Result<(), String> {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../assets/icon.png")).map_err(|e| e.to_string())?;
     let d3d = std::env::var_os("PPV_D3D").is_some();
     let o = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title("Pure Photo Viewer").with_app_id("pure-photo-viewer").with_inner_size([1360.0, 860.0]).with_min_inner_size([760.0, 480.0]).with_icon(icon).with_drag_and_drop(true),
+        viewport: egui::ViewportBuilder::default().with_title("Pure Photo Viewer").with_app_id("pure-photo-viewer").with_inner_size([1360.0, 860.0]).with_min_inner_size([920.0, 520.0]).with_icon(icon).with_drag_and_drop(true),
         #[cfg(windows)] renderer: if d3d { eframe::Renderer::Wgpu } else { eframe::Renderer::Glow },
         persist_window: true, persistence_path: None, ..Default::default()
     };
