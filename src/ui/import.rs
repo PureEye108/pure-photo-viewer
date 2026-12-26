@@ -1,18 +1,23 @@
 //! Photos from a card or camera: which card, what, where to; and, if wanted, a look at the names of the birds before copying.
-use super::{dialogs::{folder_pick, title, Dialog}, groups::{look_at, month, names, SURE}, more::{buttons, More}, style::{self, ic}, App};
+use super::{dialogs::{title, Dialog}, groups::{look_at, month, names, SURE}, more::{buttons, More}, style::{self, ic}, App};
 use crate::{batch::{new_name, Progress}, decode, extra::{self, kind, Label}, know::{self, Name, Seen}, lang::t, store::Store, sys};
 use eframe::egui::{self, pos2, vec2, Color32, Rect, RichText, Sense, Stroke, StrokeKind, TextureHandle};
-use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst, time::Instant};
+use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, sync::{atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::SeqCst}, Arc}, time::Instant};
 
 /// Pictures on the card that show the same kind of bird.
 #[derive(Default)]
 pub struct Found { files: Vec<PathBuf>, id: Option<u32>, /// accepted by the user or certain
     sure: bool, picks: Vec<(u32, f32)>, pic: Vec<u8>, on: bool, shots: usize, tx: Option<TextureHandle>, q: String }
+/// What was found on the card so far.
 #[derive(Default)]
-pub struct Card { from: Option<PathBuf>, cards: Vec<(PathBuf, String)>, asked: Option<Instant>, all: Vec<PathBuf>, count: [usize; 3], bytes: [u64; 3], counted: Option<PathBuf>, counting: bool, first: crate::meta::Info, found: Option<Vec<Found>> }
+pub struct Live { n: [AtomicUsize; 3], b: [AtomicU64; 3], stop: AtomicBool }
+impl Drop for Card { fn drop(&mut self) { self.live.stop.store(true, SeqCst); } }
+#[derive(Default)]
+pub struct Card { from: Option<PathBuf>, cards: Vec<(PathBuf, String, bool)>, asked: Option<Instant>, all: Vec<PathBuf>, counted: Option<PathBuf>, reading: Option<PathBuf>, counting: bool, first: crate::meta::Info, live: Arc<Live>, /// the button was pressed while the card was still being read
+    go: bool, found: Option<Vec<Found>> }
 
 const ORDERS: [&str; 9] = ["{year}/{month}/{bird} - {trip}", "{year}/{month}/{date} - {trip}", "{year}/{month} - {trip}/{bird}", "{year}/{trip}/{bird}", "{trip}/{bird}", "{bird}/{date} - {trip}", "{bird}", "{date}", ""];
-fn order_text(s: &str) -> String { if s.is_empty() { return t("No new folders").into(); } let mut s = s.replace('/', "  ▸  "); for (k, n) in [("{year}", "Year"), ("{month}", "Month"), ("{bird}", "Bird name"), ("{trip}", "Trip name"), ("{date}", "Date"), ("{day}", "Day"), ("{camera}", "Camera")] { s = s.replace(k, t(n)); } s }
+fn order_text(s: &str) -> String { if s.is_empty() { return t("No new folders").into(); } let mut s = s.replace('/', &format!("  {}  ", ic::CARET_RIGHT)); for (k, n) in [("{year}", "Year"), ("{month}", "Month"), ("{bird}", "Bird name"), ("{trip}", "Trip name"), ("{date}", "Date"), ("{day}", "Day"), ("{camera}", "Camera")] { s = s.replace(k, t(n)); } s }
 
 /// Looks at the birds on the card. Of a burst only a few pictures are looked at, and of RAW + JPEG only one.
 fn look(files: &[PathBuf], s: &Store, country: &str, pr: &Progress) -> Vec<Found> {
@@ -63,24 +68,28 @@ impl App {
         // looks for cards again and again until there is one
         if c.asked.is_none_or(|a| a.elapsed().as_secs() >= 3 && c.cards.is_empty()) {
             if c.asked.is_none() { if let Some(d) = self.dir.as_ref().and_then(|d| d.ancestors().find(|q| q.file_name().is_some_and(|n| n.eq_ignore_ascii_case("DCIM")))) { c.from = d.parent().map(|p| p.to_path_buf()); } } c.asked = Some(Instant::now());
-            self.work.later(|| sys::cards().into_iter().map(|p| { let n = sys::drive_name(&p).unwrap_or_default(); (p, n) }).collect::<Vec<_>>(), |a, v| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { if c.from.is_none() { c.from = v.first().map(|x| x.0.clone()); } c.cards = v; });
+            for quick in [true, false] { self.work.later(move || sys::cards(quick).into_iter().map(|p| { let n = sys::drive_name(&p).unwrap_or_default(); (p, n) }).collect::<Vec<_>>(), move |a, v| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { if c.from.is_none() { c.from = v.first().map(|x| x.0.clone()); } c.cards.retain(|x| x.2 != quick); let v: Vec<_> = v.into_iter().map(|x| (x.0, x.1, quick)).collect(); if quick { c.cards.splice(0..0, v); } else { c.cards.extend(v); } }); }
         }
         if c.cards.is_empty() { ui.ctx().request_repaint_after(std::time::Duration::from_secs(1)); }
-        if c.from.is_some() && c.counted != c.from && !c.counting { c.counting = true; let f = c.from.clone().unwrap(); let k = c.from.clone(); self.work.later(move || { let l = extra::on_card(&f, true); let (mut n, mut b) = ([0; 3], [0u64; 3]); for p in &l { let k = kind(p); n[k] += 1; b[k] += std::fs::metadata(p).map(|m| m.len()).unwrap_or(0); } let i = l.iter().find(|p| kind(p) < 2).map(|p| extra::dated(p)).unwrap_or_default(); (l, n, b, i) }, move |a, (l, n, b, i)| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { c.first = i; c.all = l; c.count = n; c.bytes = b; c.counted = k; c.counting = false; }); }
+        if c.from.is_some() && c.counted != c.from && c.reading != c.from {
+            c.live.stop.store(true, SeqCst); c.live = Default::default(); c.reading = c.from.clone(); c.counting = true; let (f, k, w) = (c.from.clone().unwrap(), c.from.clone(), c.live.clone());
+            self.work.later(move || { let mut one = None; let l = extra::read_card(&f, true, |k, b| { w.n[k].fetch_add(1, SeqCst); w.b[k].fetch_add(b, SeqCst); !w.stop.load(SeqCst) }); if !w.stop.load(SeqCst) { one = l.iter().find(|p| kind(p) < 2).map(|p| extra::dated(p)); } (l, one.unwrap_or_default()) }, move |a, (l, i)| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { if c.from != k { return; } c.first = i; c.all = l; c.counted = k; c.counting = false; c.reading = None; });
+        }
+        if c.counting { ui.ctx().request_repaint_after(std::time::Duration::from_millis(150)); }
         let step = |ui: &mut egui::Ui, n: usize, s: &str| { ui.add_space(8.0); ui.horizontal(|ui| { let (r, _) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::hover()); ui.painter().circle_filled(r.center(), 12.0, style::accent(ui)); ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, n.to_string(), egui::FontId::proportional(14.0), Color32::WHITE); ui.label(style::bold(s).size(16.0)); }); ui.add_space(2.0); };
         egui::ScrollArea::vertical().max_height((high - 100.0).max(200.0)).auto_shrink([false, true]).show(ui, |ui| {
             step(ui, 1, t("Which card?"));
             ui.horizontal_wrapped(|ui| {
-                let mut l = c.cards.clone(); if let Some(f) = &c.from { if !l.iter().any(|x| x.0 == *f) { l.push((f.clone(), String::new())); } }
-                for (p, n) in l { let on = c.from.as_ref() == Some(&p); let card = n.is_empty(); let s = format!("{}  {}", if card { ic::FOLDER } else { ic::SIM_CARD }, if n.is_empty() || n == p.display().to_string() { p.display().to_string() } else { format!("{n}  ({})", p.display()) }); let b = egui::Button::new(if on { style::bold(s).size(15.0).color(Color32::WHITE) } else { RichText::new(s).size(15.0) }).min_size(vec2(150.0, 44.0)); if ui.add(if on { b.fill(style::accent(ui)) } else { b }).clicked() { c.from = Some(p); } }
+                let mut l = c.cards.clone(); if let Some(f) = &c.from { if !l.iter().any(|x| x.0 == *f) { l.push((f.clone(), String::new(), false)); } }
+                for (p, n, _) in l { let on = c.from.as_ref() == Some(&p); let card = n.is_empty(); let s = format!("{}  {}", if card { ic::FOLDER } else { ic::SIM_CARD }, if n.is_empty() || n == p.display().to_string() { p.display().to_string() } else { if n.contains(p.to_string_lossy().trim_end_matches('\\')) { n.clone() } else { format!("{n}  ({})", p.display()) } }); let b = egui::Button::new(if on { style::bold(s).size(15.0).color(Color32::WHITE) } else { RichText::new(s).size(15.0) }).min_size(vec2(150.0, 44.0)); if ui.add(if on { b.fill(style::accent(ui)) } else { b }).clicked() { c.from = Some(p); } }
                 if ui.add(egui::Button::new(format!("{}  {}", ic::FOLDER_OPEN, t("Another folder"))).min_size(vec2(0.0, 44.0))).clicked() { if let Some(d) = rfd::FileDialog::new().pick_folder() { c.from = Some(d); } }
-                if ui.add(egui::Button::new(ic::ARROWS_CLOCKWISE).min_size(vec2(44.0, 44.0))).on_hover_text(t("Look again")).clicked() { c.asked = None; c.counted = None; }
+                if ui.add(egui::Button::new(ic::ARROWS_CLOCKWISE).min_size(vec2(44.0, 44.0))).on_hover_text(t("Look again")).clicked() { c.asked = None; c.counted = None; c.reading = None; c.cards.clear(); }
             });
             if c.from.is_none() { ui.label(RichText::new(t("No memory card was found. Put it in, or choose the folder with the photos.")).color(ui.visuals().warn_fg_color)); }
             step(ui, 2, t("What is copied?"));
-            let o = &mut self.cfg.import; ui.horizontal(|ui| { if c.counting { ui.spinner(); ui.label(t("Reading the folder ...")); } else { for (i, (b, n)) in [(&mut o.raw, "RAW"), (&mut o.jpeg, "JPEG"), (&mut o.videos, t("Videos"))].into_iter().enumerate() { let s = if c.from.is_some() { format!("{n}   {}  ·  {}", c.count[i], style::bytes(c.bytes[i])) } else { n.to_string() }; ui.add(egui::Checkbox::new(b, RichText::new(s).size(15.0))); ui.add_space(14.0); } } });
+            let o = &mut self.cfg.import; ui.horizontal(|ui| { for (i, (b, n)) in [(&mut o.raw, "RAW"), (&mut o.jpeg, "JPEG"), (&mut o.videos, t("Videos"))].into_iter().enumerate() { let s = if c.from.is_some() { format!("{n}   {}  ·  {}", c.live.n[i].load(SeqCst), style::bytes(c.live.b[i].load(SeqCst))) } else { n.to_string() }; ui.add(egui::Checkbox::new(b, RichText::new(s).size(15.0))); ui.add_space(14.0); } if c.counting { ui.spinner(); ui.label(RichText::new(t("still reading the card")).weak()); } });
             step(ui, 3, t("Where to?"));
-            folder_pick(ui, &mut o.to); if o.to.is_none() { ui.label(RichText::new(t("Choose where the photos are kept.")).color(ui.visuals().warn_fg_color)); }
+            ui.horizontal(|ui| { if ui.button(format!("{}  {}", ic::FOLDER_OPEN, t("Choose folder"))).clicked() { if let Some(d) = rfd::FileDialog::new().pick_folder() { o.to = Some(d); } } if let Some(d) = &o.to { ui.add(egui::Label::new(style::bold(d.display().to_string())).truncate()); } }); if o.to.is_none() { ui.label(RichText::new(t("Choose where the photos are kept.")).color(ui.visuals().warn_fg_color)); }
             egui::Grid::new("imp").num_columns(2).spacing([14.0, 8.0]).show(ui, |ui| {
                 ui.label(t("Trip name")); ui.add(egui::TextEdit::singleline(&mut o.trip).hint_text(t("Place or trip, may stay empty")).desired_width(330.0).margin(egui::Margin::symmetric(8, 6))); ui.end_row();
                 ui.label(t("Folders")); egui::ComboBox::from_id_salt("order").width(330.0).height(380.0).selected_text(order_text(&o.order)).show_ui(ui, |ui| for s in ORDERS { ui.selectable_value(&mut o.order, s.to_string(), order_text(s)); }); ui.end_row();
@@ -104,8 +113,11 @@ impl App {
             if let Some(f) = c.all.iter().find(|p| o.wants(p)) { let l = check.then(|| Label { name: format!("[{}]", t("Bird name")), ..Default::default() }); let d = extra::folder(o, f, o.start, &c.first, l.as_ref(), &mut HashMap::new()); let ex = d.join(format!("{}.{}", new_name(&o.name.replace("{bird}", l.as_ref().map(|l| l.name.as_str()).unwrap_or("")).replace("{trip}", &o.trip), f, o.start, &c.first), f.extension().unwrap_or_default().to_string_lossy())); if o.to.is_some() { ui.add(egui::Label::new(RichText::new(format!("{}: {}", t("For example"), ex.display())).small()).wrap()); } }
             ui.label(RichText::new(t("Photos that were copied before are skipped. Nothing on the card is changed or deleted.")).small().weak());
         });
-        let o = &self.cfg.import; let check = o.check && know::have_birds(); let v: Vec<PathBuf> = c.all.iter().filter(|p| o.wants(p)).cloned().collect(); let ready = !c.counting && !v.is_empty() && o.to.is_some() && self.busy.is_none();
-        if buttons(ui, &if check { format!("{}  {}", t("Check the names"), ic::ARROW_RIGHT) } else { format!("{}  ({})", t("Import"), v.len()) }, ready, keep) {
+        let o = &self.cfg.import; let check = o.check && know::have_birds(); let v: Vec<PathBuf> = c.all.iter().filter(|p| o.wants(p)).cloned().collect(); let able = o.to.is_some() && self.busy.is_none() && c.from.is_some() && (o.raw || o.jpeg || o.videos); let ready = able && (c.counting || !v.is_empty());
+        if c.go && !c.counting && !ready { c.go = false; }
+        if c.go { ui.horizontal(|ui| { ui.spinner(); ui.label(t("It starts by itself as soon as the card is read.")); }); }
+        if buttons(ui, &if check { format!("{}  {}", t("Check the names"), ic::ARROW_RIGHT) } else { format!("{}  ({})", t("Import"), v.len()) }, ready && !c.go, keep) || (c.go && !c.counting && ready) {
+            if c.counting { c.go = true; *keep = true; return; } c.go = false; *keep = false;
             if !check { return self.run_import(v, HashMap::new(), vec![]); }
             let (s, country) = (self.work.store.clone(), self.country()); let mut card = std::mem::take(c);
             self.long(t("Looking at the birds on the card"), move |p| look(&v, &s, &country, p), move |a, l| { let stopped = l.is_empty(); card.found = (!stopped).then_some(l); card.asked = Some(Instant::now()); a.dlg = Some(Dialog::More(More::Import(Box::new(card)))); });

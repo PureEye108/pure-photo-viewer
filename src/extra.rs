@@ -30,14 +30,18 @@ pub fn folder(o: &Import, f: &Path, n: usize, i: &meta::Info, b: Option<&Label>,
 }
 
 /// All photos (and films) below a folder. Small preview files of the camera are left out.
-pub fn on_card(d: &Path, videos: bool) -> Vec<PathBuf> {
+#[cfg(test)] pub fn on_card(d: &Path, videos: bool) -> Vec<PathBuf> { read_card(d, videos, |_, _| true) }
+/// The same, and tells the kind and size of every file as soon as it is found. Stops when `f` says no.
+pub fn read_card(d: &Path, videos: bool, mut f: impl FnMut(usize, u64) -> bool) -> Vec<PathBuf> {
     let mut v = vec![]; let mut todo = vec![d.to_path_buf()];
+    // a card, or a hard disk with photos of a camera: only the folders that cameras make, not everything else on the disk
+    if d.join("DCIM").is_dir() { todo = ["DCIM", "PRIVATE", "CLIP", "XDROOT", "NCFL", "MISC", "VIDEO", "AVCHD"].iter().map(|n| d.join(n)).filter(|p| p.is_dir()).collect(); }
     while let Some(d) = todo.pop() {
         let Ok(r) = std::fs::read_dir(&d) else { continue };
         for e in r.flatten() {
             let n = e.file_name().to_string_lossy().to_lowercase(); if n.starts_with('.') || n.starts_with('$') || n == "system volume information" { continue; }
             let Ok(k) = e.file_type() else { continue }; let p = e.path();
-            if k.is_dir() { todo.push(p); } else if k.is_file() && (decode::is_picture(&p) || videos && VIDEO.contains(&decode::ext(&p).as_str())) { v.push(p); }
+            if k.is_dir() { todo.push(p); } else if k.is_file() && (decode::is_picture(&p) || videos && VIDEO.contains(&decode::ext(&p).as_str())) { /* the size comes with the list of the folder, so the file is not opened */ if !f(kind(&p), e.metadata().map(|m| m.len()).unwrap_or(0)) { return v; } v.push(p); }
         }
         if v.len() > 200_000 { break; }
     }
@@ -156,6 +160,7 @@ mod tests {
     #[test]
     fn card_is_copied_once() {
         let d = dir("card"); let c = d.join("card/DCIM/100"); std::fs::create_dir_all(&c).unwrap(); pic(&c.join("a.jpg"), 10); pic(&c.join("b.jpg"), 200); std::fs::write(c.join("film.mp4"), "x").unwrap(); std::fs::write(c.join("note.txt"), "x").unwrap();
+        std::fs::create_dir_all(d.join("card/Holiday")).unwrap(); pic(&d.join("card/Holiday/x.jpg"), 5);
         let v = on_card(&d.join("card"), true); assert_eq!(v.len(), 3); assert_eq!(on_card(&d.join("card"), false).len(), 2);
         let o = Import { to: Some(d.join("new")), order: "{year}/{date}".into(), ..Default::default() }; let no = HashMap::new(); let go = |v: &[PathBuf], o: &Import, b: &HashMap<PathBuf, Label>| { let (n, s) = import(v, o, b, true, &Default::default()).unwrap(); (n.into_iter().map(|x| x.1).collect::<Vec<_>>(), s) };
         let (n, s) = go(&v, &o, &no); assert_eq!((n.len(), s), (3, 0)); assert!(n[0].exists()); assert_eq!(n[0].strip_prefix(d.join("new")).unwrap().components().count(), 3);

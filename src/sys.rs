@@ -179,7 +179,13 @@ pub fn scan() -> Result<(), String> {
     if cfg!(windows) { run(&mut Command::new("wiaacmgr.exe")).or_else(|_| open("ms-windows-store://pdp/?productid=9WZDNCRFJ3PV".as_ref())) } else if cfg!(target_os = "macos") { run(Command::new("open").args(["-a", "Image Capture"])) } else { run(&mut Command::new("simple-scan")) }
 }
 /// Memory cards and cameras that show up as a drive: they have a folder DCIM.
-pub fn cards() -> Vec<PathBuf> { drives().into_iter().filter(|d| d.join("DCIM").is_dir()).collect() }
+/// `quick`: drives that can be taken out, they answer at once. Otherwise all others, each asked by its own thread, because one may be asleep.
+pub fn cards(quick: bool) -> Vec<PathBuf> { let l: Vec<PathBuf> = drives().into_iter().filter(|d| loose(d) == quick).collect(); l.into_iter().map(|d| std::thread::spawn(move || d.join("DCIM").is_dir().then_some(d))).collect::<Vec<_>>().into_iter().filter_map(|t| t.join().ok()?).collect() }
+/// Can this drive be taken out? Such drives come first in the list of cards; some fast card readers look like a hard disk, so those are shown too.
+#[cfg(windows)]
+fn loose(p: &Path) -> bool { #[link(name = "kernel32")] extern "system" { fn GetDriveTypeW(p: *const u16) -> u32; } let w = reg::wide(&p.to_string_lossy()); /* SAFETY: null-terminated */ unsafe { GetDriveTypeW(w.as_ptr()) == 2 } }
+#[cfg(not(windows))]
+fn loose(_: &Path) -> bool { true }
 
 /// Files (and one picture) on the clipboard, so that they can be pasted in the file manager, a chat or an e-mail.
 #[cfg(windows)]

@@ -640,3 +640,5 @@ No bird or animal|Không có chim hay thú|Ni oiseau ni animal|Ni ave ni animal|
 Birds without a chosen name go to the folder Not sure, pictures without birds to Other photos.|Chim chưa chọn tên sẽ vào thư mục "Chưa chắc", ảnh không có chim vào "Ảnh khác".|Les oiseaux sans nom choisi vont dans « Pas sûr », les images sans oiseau dans « Autres photos ».|Las aves sin nombre elegido van a «No es seguro», las fotos sin aves a «Otras fotos».|Vögel ohne Namen kommen in „Nicht sicher“, Bilder ohne Vögel in „Andere Fotos“.
 Other photos|Ảnh khác|Autres photos|Otras fotos|Andere Fotos
 file|tệp|fichier|archivo|Datei
+still reading the card|đang đọc thẻ|lecture de la carte|leyendo la tarjeta|Karte wird noch gelesen
+It starts by itself as soon as the card is read.|Sẽ tự bắt đầu ngay khi đọc xong thẻ.|Cela démarre seul dès que la carte est lue.|Empieza solo en cuanto se haya leído la tarjeta.|Es startet von selbst, sobald die Karte gelesen ist.
