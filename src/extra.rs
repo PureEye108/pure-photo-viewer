@@ -35,7 +35,7 @@ pub fn folder(o: &Import, f: &Path, n: usize, i: &meta::Info, b: Option<&Label>,
 pub fn read_card(d: &Path, videos: bool, mut f: impl FnMut(usize, u64) -> bool) -> Vec<PathBuf> {
     let mut v = vec![]; let mut todo = vec![d.to_path_buf()];
     // a card, or a hard disk with photos of a camera: only the folders that cameras make, not everything else on the disk
-    if d.join("DCIM").is_dir() { todo = ["DCIM", "PRIVATE", "CLIP", "XDROOT", "NCFL", "MISC", "VIDEO", "AVCHD"].iter().map(|n| d.join(n)).filter(|p| p.is_dir()).collect(); }
+    if crate::sys::CARD[..5].iter().any(|n| d.join(n).is_dir()) { todo = crate::sys::CARD.iter().map(|n| d.join(n)).filter(|p| p.is_dir()).collect(); }
     while let Some(d) = todo.pop() {
         let Ok(r) = std::fs::read_dir(&d) else { continue };
         for e in r.flatten() {

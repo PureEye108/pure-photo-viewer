@@ -130,6 +130,8 @@ The menu *Create* has contact sheet, picture strip, PDF, moving GIF, TIFF with p
 
 **Larger letters and icons**: click **Aa** at the top right, or press **Ctrl +** and **Ctrl −** in the folder view. Six sizes, up to 180 %. Tools that no longer fit are in the menu *More*. The first start asks for the language and the size.
 
+**A card is put in**: while the app is running it notices a new card within a few seconds and asks *Do you want to import the photos?* If the import window is already open, it goes to the new card by itself. You can switch the question off in the settings.
+
 **Group copy** (button in the bar, or **Ctrl+Shift+K**) copies a photo with everything that belongs to it: the RAW file, the JPEG, edited and exported versions such as `_BIR4375-Edit.psd` or `500px_BIR4375.jpg`, and the files with stars, keywords and edit settings (`.xmp`, `.acr`, `.pp3`, `.dop`, Capture One, NX Studio). You can begin with any one of these files. The app looks in the same folder, the folders inside it and, if you like, the folders beside it. There the moment of the photo must be the same, because cameras use a number again after 9999. When it is done, a list shows every file, where it came from and where it is now. Nothing is replaced: if another photo with this name is already there, all files of the set get the same number.
 
 **Import from camera** (in the menu at the top, or **Ctrl+Shift+I**). One window, four steps:

@@ -1,6 +1,6 @@
 [package]
 name = "pure-photo-viewer"
-version = "1.4.0"
+version = "1.4.1"
 edition = "2021"
 description = "A fast, clean photo viewer with ratings, compare, editing and batch tools"
 license = "MIT"

@@ -59,7 +59,34 @@ fn look(files: &[PathBuf], s: &Store, country: &str, pr: &Progress) -> Vec<Found
 }
 
 impl App {
-    pub fn start_import(&mut self) { self.dlg = Some(Dialog::More(More::Import(Default::default()))); }
+    pub fn start_import(&mut self) { let mut c = Card::default(); c.from = self.newest.clone(); self.card = None; self.dlg = Some(Dialog::More(More::Import(Box::new(c)))); }
+    /// The names that the file manager shows for the drives.
+    pub fn name_places(&mut self) { for p in self.places.iter().map(|p| p.1.clone()).filter(|p| p.parent().is_none()).collect::<Vec<_>>() { let q = p.clone(); self.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); } }
+    /// A card or a drive was put in or taken out while the app is running.
+    pub fn plugged(&mut self, e: sys::Plug) {
+        match e {
+            sys::Plug::Drives => { let old = std::mem::replace(&mut self.places, sys::places()); for p in &mut self.places { if let Some(o) = old.iter().find(|o| o.1 == p.1) { p.0 = o.0.clone(); } } self.name_places(); }
+            sys::Plug::Card(p, n) => {
+                self.newest = Some(p.clone()); self.tree.retain(|k, _| !k.starts_with(&p));
+                // the import window goes to the new card by itself
+                if let Some(Dialog::More(More::Import(c))) = &mut self.dlg { if c.found.is_none() && !c.go { c.from = Some(p); c.counted = None; c.reading = None; c.asked = None; self.say(format!("{}: {n}", t("Memory card"))); return; } }
+                if self.cfg.card_ask { self.card = Some((p, n)); self.work.ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational)); }
+            }
+            sys::Plug::Gone(p) => {
+                self.tree.retain(|k, _| !k.starts_with(&p)); if self.newest.as_ref() == Some(&p) { self.newest = None; } if self.card.as_ref().is_some_and(|c| c.0 == p) { self.card = None; }
+                if let Some(Dialog::More(More::Import(c))) = &mut self.dlg { if c.found.is_none() { c.cards.retain(|x| x.0 != p); if c.from.as_ref() == Some(&p) { c.live.stop.store(true, SeqCst); c.from = None; c.counted = None; c.reading = None; c.counting = false; c.go = false; c.all.clear(); c.asked = None; } } }
+            }
+        }
+    }
+    /// "A memory card was put in. Import?"
+    pub fn ask_card(&mut self, ctx: &egui::Context) {
+        let Some((p, n)) = self.card.clone().filter(|_| self.dlg.is_none()) else { return }; let mut go = 0;
+        egui::Area::new(egui::Id::new("card-ask")).anchor(egui::Align2::CENTER_TOP, [0.0, 110.0]).order(egui::Order::Foreground).show(ctx, |ui| egui::Frame::popup(ui.style()).inner_margin(20).stroke(Stroke::new(2.0_f32, ui.visuals().hyperlink_color)).show(ui, |ui| {
+            ui.horizontal(|ui| { ui.label(RichText::new(ic::SIM_CARD).size(46.0).color(ui.visuals().hyperlink_color)); ui.add_space(6.0); ui.vertical(|ui| { ui.label(style::bold(format!("{}: {n}", t("Memory card"))).size(18.0)); ui.label(RichText::new(t("Do you want to import the photos?")).size(15.0)); }); }); ui.add_space(8.0);
+            ui.horizontal(|ui| { if style::primary(ui, &format!("{}  {}", ic::DOWNLOAD_SIMPLE, t("Import"))).clicked() { go = 1; } if ui.add(egui::Button::new(format!("{}  {}", ic::FOLDER_OPEN, t("Only look at the card"))).min_size(vec2(0.0, 36.0))).clicked() { go = 2; } if ui.add(egui::Button::new(t("Not now")).min_size(vec2(90.0, 36.0))).clicked() { go = 3; } });
+        }));
+        if go > 0 { self.card = None; } match go { 1 => { if self.mode != super::Mode::Browse && self.edit.is_none() { self.set_mode(super::Mode::Browse); } self.newest = Some(p); self.start_import(); } 2 => { if self.mode != super::Mode::Browse && self.edit.is_none() { self.set_mode(super::Mode::Browse); } let d = p.join("DCIM"); let d = if d.is_dir() { d } else { p }; self.cfg.deep = false; self.go(d); } _ => {} }
+    }
     /// The name of the folder and the keywords for a bird.
     fn label(&self, n: &Name) -> Label { let app = names(n).0; let or = |s: &str| if s.is_empty() { app.clone() } else { let mut c = s.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }; let o = &self.cfg.import; Label { name: match o.tongue { 1 => or(&n.en), 2 => or(&n.vi), 3 => or(&n.sci), _ => app.clone() }, also: vec![n.en.clone(), n.vi.clone(), n.sci.clone()], words: match (o.words, know::names()) { (true, Some(b)) => self.bird_words(&b, n.id), _ => vec![] } } }
     pub fn import_window(&mut self, ui: &mut egui::Ui, c: &mut Card, high: f32, keep: &mut bool) {
@@ -67,7 +94,7 @@ impl App {
         title(ui, t("Import from camera"));
         // looks for cards again and again until there is one
         if c.asked.is_none_or(|a| a.elapsed().as_secs() >= 3 && c.cards.is_empty()) {
-            if c.asked.is_none() { if let Some(d) = self.dir.as_ref().and_then(|d| d.ancestors().find(|q| q.file_name().is_some_and(|n| n.eq_ignore_ascii_case("DCIM")))) { c.from = d.parent().map(|p| p.to_path_buf()); } } c.asked = Some(Instant::now());
+            if c.asked.is_none() && c.from.is_none() { if let Some(d) = self.dir.as_ref().and_then(|d| d.ancestors().find(|q| q.file_name().is_some_and(|n| n.eq_ignore_ascii_case("DCIM")))) { c.from = d.parent().map(|p| p.to_path_buf()); } } c.asked = Some(Instant::now());
             for quick in [true, false] { self.work.later(move || sys::cards(quick).into_iter().map(|p| { let n = sys::drive_name(&p).unwrap_or_default(); (p, n) }).collect::<Vec<_>>(), move |a, v| if let Some(Dialog::More(More::Import(c))) = &mut a.dlg { if c.from.is_none() { c.from = v.first().map(|x| x.0.clone()); } c.cards.retain(|x| x.2 != quick); let v: Vec<_> = v.into_iter().map(|x| (x.0, x.1, quick)).collect(); if quick { c.cards.splice(0..0, v); } else { c.cards.extend(v); } }); }
         }
         if c.cards.is_empty() { ui.ctx().request_repaint_after(std::time::Duration::from_secs(1)); }

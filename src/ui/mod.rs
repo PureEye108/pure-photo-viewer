@@ -15,7 +15,8 @@ pub enum Sort { Name, Taken, Changed, Size, Kind, Stars, Pixels, /// the user's 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub struct Cfg {
-    pub lang: usize, pub theme: Theme, pub scale: f32, pub thumb: f32, pub sort: Sort, pub desc: bool, pub deep: bool, pub names: bool,
+    pub lang: usize, /// ask when a memory card is put in
+    pub card_ask: bool, pub theme: Theme, pub scale: f32, pub thumb: f32, pub sort: Sort, pub desc: bool, pub deep: bool, pub names: bool,
     pub develop: bool, pub grow: bool, pub around: bool, pub wheel_zoom: bool, pub jpeg_inside: bool, pub ask_delete: bool, pub go_on: bool, pub facts: bool, pub windowed: bool,
     pub slide_secs: f32, pub slide_fx: usize, pub slide_mixed: bool, pub slide_names: bool, pub music: Vec<PathBuf>,
     pub programs: Vec<PathBuf>, pub favs: Vec<PathBuf>, pub last: Option<PathBuf>, pub targets: Vec<PathBuf>,
@@ -30,7 +31,7 @@ pub struct Cfg {
     pub group_tab: u8, pub shots_how: u8, pub once: bool, pub country: Option<String>, pub bird_words: u8,
     pub job: batch::Job, pub presets: std::collections::BTreeMap<String, batch::Job>, pub sheet: batch::Sheet, pub save: save::SaveOpt,
 }
-impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), words: vec![], group_tab: 1, shots_how: 1, once: false, country: None, bird_words: if lang::system() == 1 { 3 } else { 1 }, job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
+impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), card_ask: true, theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: true, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), words: vec![], group_tab: 1, shots_how: 1, once: false, country: None, bird_words: if lang::system() == 1 { 3 } else { 1 }, job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default() } } }
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8, /// 0 off, 1 the subject is in focus, 2 also a little soft, 3 not in focus, 4 no subject found
@@ -55,7 +56,8 @@ pub struct App {
     pub tags: HashSet<PathBuf>, pub thumbs: HashMap<PathBuf, (Option<TextureHandle>, u64)>, frame: u64, wanted: Vec<PathBuf>,
     pub tree: HashMap<PathBuf, Option<Vec<PathBuf>>>, pub open: HashSet<PathBuf>, places: Vec<(String, PathBuf)>, editors: Vec<PathBuf>, pub sharp_mode: u8, sharp: HashMap<PathBuf, Option<Arc<crate::focus::Report>>>, sharp_busy: Option<PathBuf>, shorts: HashMap<PathBuf, crate::focus::Short>, measuring: HashSet<PathBuf>, shorts_for: Option<(u64, usize)>, back: Vec<PathBuf>,
     pub mode: Mode, pub views: view::Views, pub cam: view::Cam, pub full: full::State, pub compare: Vec<PathBuf>, pub focus: usize, came_from: Mode, pub scroll_to: bool, pub tree_to: bool, cols: usize,
-    pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>,
+    pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>, /// a card that was just put in, and the one that came last
+    pub card: Option<(PathBuf, String)>, pub newest: Option<PathBuf>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
     #[cfg(windows)] hwnd: isize, last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
     /// comparing: one picture zoomed (times) and moved by itself
@@ -92,11 +94,12 @@ impl App {
             saved: serde_json::to_string(&cfg).unwrap_or_default(), cfg, work, rx, dir: None, list_id: 0, loading: false, dir_error: None, focus_on: None, files: vec![], index: HashMap::new(), shown: vec![], cur: 0, sel: BTreeSet::new(), anchor: 0, filter: Filter::default(), stale: false, last_sort: Instant::now(),
             tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
-            edit: None, dlg: None, toasts: vec![], busy: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
+            edit: None, dlg: None, toasts: vec![], busy: None, card: None, newest: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
             #[cfg(windows)] hwnd: 0, last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false, groups: Default::default(),
         };
+        { let w = a.work.clone(); sys::watch(move |e| w.send(work::Msg::Call(Box::new(move |a: &mut App| a.plugged(e))))); }
         if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); }
-        for (_, p) in a.places.iter().filter(|p| p.1.parent().is_none()) { let q = p.clone(); let p = p.clone(); a.work.later(move || sys::drive_name(&p), move |a, n| if let Some(n) = n { if let Some(x) = a.places.iter_mut().find(|x| x.1 == q) { x.0 = n; } }); }
+        a.name_places();
         a.work.later(sys::editors, |a, v| a.editors = v);
         match start {
             Some(p) if p.is_dir() => { let p = std::path::absolute(&p).unwrap_or(p); a.go(p); }
@@ -547,7 +550,7 @@ impl eframe::App for App {
         if want != self.asked_fullscreen { self.asked_fullscreen = want; ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(want)); }
         match self.mode { Mode::Browse => { self.browse(ctx); self.arrange(ctx); } Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx) }
         self.dialogs(ctx); /* settings are kept every few seconds, not only when the app is closed */ let id = egui::Id::new("kept"); let now = ctx.input(|i| i.time); if self.cfg.asked && now - ctx.data(|d| d.get_temp::<f64>(id)).unwrap_or(-9.0) > 2.0 { ctx.data_mut(|d| d.insert_temp(id, now)); self.save_cfg(); if self.saved.is_empty() { ctx.request_repaint(); } }
-        self.toasts(ctx);
+        self.ask_card(ctx); self.toasts(ctx);
         // prepare neighbours, so that the next picture is there at once
         let (keep, full) = self.keep_list();
         self.views.finish(&keep, &full, &self.work);

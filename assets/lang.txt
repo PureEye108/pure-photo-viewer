@@ -677,3 +677,8 @@ Very large|Rất lớn|Très grande|Muy grande|Sehr groß
 Largest|Lớn nhất|La plus grande|Máximo|Am größten
 More|Thêm|Plus|Más|Mehr
 More tools|Công cụ khác|Autres outils|Más herramientas|Weitere Werkzeuge
+Memory card|Thẻ nhớ|Carte mémoire|Tarjeta de memoria|Speicherkarte
+Do you want to import the photos?|Bạn có muốn nhập ảnh không?|Voulez-vous importer les photos ?|¿Quiere importar las fotos?|Möchten Sie die Fotos importieren?
+Only look at the card|Chỉ xem thẻ|Seulement regarder la carte|Solo mirar la tarjeta|Karte nur ansehen
+Not now|Để sau|Pas maintenant|Ahora no|Nicht jetzt
+Ask to import when a memory card is put in|Hỏi nhập ảnh khi cắm thẻ nhớ|Proposer l'import quand une carte est insérée|Preguntar si importar al insertar una tarjeta|Beim Einstecken einer Speicherkarte nach dem Import fragen

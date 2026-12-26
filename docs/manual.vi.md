@@ -130,6 +130,8 @@ Menu *Tạo* có bảng ảnh nhỏ, dải ảnh, PDF, GIF động, TIFF nhiều
 
 **Chữ và biểu tượng lớn hơn**: nhấp **Aa** ở góc trên bên phải, hoặc nhấn **Ctrl +** và **Ctrl −** trong màn hình thư mục. Có sáu cỡ, tối đa 180 %. Công cụ không còn đủ chỗ nằm trong menu *Thêm*. Lần chạy đầu tiên sẽ hỏi ngôn ngữ và cỡ chữ.
 
+**Khi cắm thẻ**: trong lúc đang chạy, ứng dụng nhận ra thẻ mới sau vài giây và hỏi *Bạn có muốn nhập ảnh không?* Nếu cửa sổ nhập ảnh đang mở, nó tự chuyển sang thẻ mới. Có thể tắt câu hỏi này trong phần cài đặt.
+
 **Chép cả nhóm** (nút trên thanh công cụ, hoặc **Ctrl+Shift+K**) chép một ảnh cùng mọi thứ đi kèm: tệp RAW, JPEG, bản đã sửa và bản xuất như `_BIR4375-Edit.psd` hay `500px_BIR4375.jpg`, và các tệp chứa sao, từ khóa, thông số chỉnh sửa (`.xmp`, `.acr`, `.pp3`, `.dop`, Capture One, NX Studio). Bạn có thể bắt đầu từ bất kỳ tệp nào trong số đó. Ứng dụng tìm trong cùng thư mục, các thư mục con và, nếu bạn muốn, các thư mục bên cạnh. Ở đó thời điểm chụp phải giống nhau, vì máy ảnh dùng lại số sau 9999. Khi xong, một danh sách cho biết từng tệp, lấy từ đâu và nay nằm ở đâu. Không có gì bị ghi đè: nếu nơi đến đã có ảnh khác trùng tên, cả bộ được thêm cùng một số.
 
 **Nhập ảnh từ máy ảnh** (trên thanh menu, hoặc **Ctrl+Shift+I**). Một cửa sổ, bốn bước:

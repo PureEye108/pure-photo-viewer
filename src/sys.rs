@@ -178,9 +178,40 @@ pub fn properties(p: &Path) -> Result<(), String> {
 pub fn scan() -> Result<(), String> {
     if cfg!(windows) { run(&mut Command::new("wiaacmgr.exe")).or_else(|_| open("ms-windows-store://pdp/?productid=9WZDNCRFJ3PV".as_ref())) } else if cfg!(target_os = "macos") { run(Command::new("open").args(["-a", "Image Capture"])) } else { run(&mut Command::new("simple-scan")) }
 }
+/// Folders that cameras make on a card.
+pub const CARD: [&str; 8] = ["DCIM", "PRIVATE", "CLIP", "XDROOT", "NCFL", "AVCHD", "MISC", "VIDEO"];
+fn is_card(d: &Path) -> bool { ["DCIM", "XDROOT", "NCFL"].iter().any(|n| d.join(n).is_dir()) || d.join("PRIVATE").join("M4ROOT").is_dir() }
+/// What happened to the drives while the app is running.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Plug { /// a memory card or camera was put in: place and name
+    Card(PathBuf, String), Drives, Gone(PathBuf) }
+/// Watches the drives for as long as the app runs. Asking which letters are in use costs nothing and wakes no disk;
+/// only drives that can be taken out, and new ones, are looked into.
+pub fn watch(tell: impl Fn(Plug) + Send + 'static) {
+    let _ = std::thread::Builder::new().name("cards".into()).spawn(move || {
+        // no question from Windows when a card reader is empty
+        #[cfg(windows)] { #[link(name = "kernel32")] extern "system" { fn SetThreadErrorMode(m: u32, old: *mut u32) -> i32; } /* SAFETY: no pointer is kept */ unsafe { SetThreadErrorMode(0x8001, std::ptr::null_mut()); } }
+        let mut w = Watcher::default(); w.step(&drives(), |d| loose(d), |d| is_card(d)); loop { std::thread::sleep(std::time::Duration::from_millis(1000)); for e in w.step(&drives(), |d| loose(d), |d| is_card(d)) { tell(match e { Plug::Card(p, _) => { let n = drive_name(&p).unwrap_or_else(|| p.display().to_string()); Plug::Card(p, n) } e => e }); } }
+    });
+}
+#[derive(Default)]
+struct Watcher { seen: Option<Vec<PathBuf>>, cards: Vec<PathBuf>, new: Vec<(PathBuf, u32)> }
+impl Watcher {
+    fn step(&mut self, now: &[PathBuf], loose: impl Fn(&Path) -> bool, card: impl Fn(&Path) -> bool) -> Vec<Plug> {
+        let mut out = vec![]; let first = self.seen.is_none(); let old = self.seen.replace(now.to_vec()).unwrap_or_default();
+        if !first { for d in now.iter().filter(|d| !old.contains(d)) { self.new.push((d.clone(), 0)); } if old != now { out.push(Plug::Drives); } }
+        self.new.retain(|x| now.contains(&x.0)); for d in old.iter().filter(|d| !now.contains(d)) { if let Some(i) = self.cards.iter().position(|c| c == d) { self.cards.remove(i); out.push(Plug::Gone(d.clone())); } }
+        for d in now { let fresh = self.new.iter().any(|x| x.0 == *d); if !fresh && !loose(d) { continue; } let is = card(d); let had = self.cards.contains(d);
+            if is && !had { self.cards.push(d.clone()); if !first { out.push(Plug::Card(d.clone(), String::new())); } self.new.retain(|x| x.0 != *d); }
+            // a reader keeps its letter when the card is taken out
+            else if !is && had && loose(d) { self.cards.retain(|c| c != d); out.push(Plug::Gone(d.clone())); } }
+        // a new drive needs some seconds until it can be read; after half a minute it is no card
+        for x in &mut self.new { x.1 += 1; } self.new.retain(|x| x.1 < 30); out
+    }
+}
 /// Memory cards and cameras that show up as a drive: they have a folder DCIM.
 /// `quick`: drives that can be taken out, they answer at once. Otherwise all others, each asked by its own thread, because one may be asleep.
-pub fn cards(quick: bool) -> Vec<PathBuf> { let l: Vec<PathBuf> = drives().into_iter().filter(|d| loose(d) == quick).collect(); l.into_iter().map(|d| std::thread::spawn(move || d.join("DCIM").is_dir().then_some(d))).collect::<Vec<_>>().into_iter().filter_map(|t| t.join().ok()?).collect() }
+pub fn cards(quick: bool) -> Vec<PathBuf> { let l: Vec<PathBuf> = drives().into_iter().filter(|d| loose(d) == quick).collect(); let mut l: Vec<PathBuf> = l; l.sort(); l.into_iter().map(|d| std::thread::spawn(move || is_card(&d).then_some(d))).collect::<Vec<_>>().into_iter().filter_map(|t| t.join().ok()?).collect() }
 /// Can this drive be taken out? Such drives come first in the list of cards; some fast card readers look like a hard disk, so those are shown too.
 #[cfg(windows)]
 fn loose(p: &Path) -> bool { #[link(name = "kernel32")] extern "system" { fn GetDriveTypeW(p: *const u16) -> u32; } let w = reg::wide(&p.to_string_lossy()); /* SAFETY: null-terminated */ unsafe { GetDriveTypeW(w.as_ptr()) == 2 } }
@@ -232,4 +263,22 @@ pub mod clip {
 pub fn more_fonts() -> Vec<Vec<u8>> {
     let l: &[&str] = if cfg!(windows) { &["C:\\Windows\\Fonts\\msyh.ttc", "C:\\Windows\\Fonts\\malgun.ttf", "C:\\Windows\\Fonts\\YuGothM.ttc", "C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\LeelawUI.ttf", "C:\\Windows\\Fonts\\Nirmala.ttc"] } else if cfg!(target_os = "macos") { &["/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"] } else { &["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"] };
     let mut n = 0; l.iter().filter_map(|p| std::fs::read(p).ok()).take_while(|b| { n += b.len(); n < 80_000_000 }).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn cards_are_noticed() {
+        let p = |s: &str| PathBuf::from(s); let mut w = Watcher::default(); let l = |d: &Path| d == Path::new("H"); let base = [p("C"), p("F"), p("H")];
+        // what is there at the start is not asked about, also not a hard disk with photos
+        assert!(w.step(&base, l, |d| d != Path::new("C")).is_empty()); assert!(w.step(&base, l, |d| d != Path::new("C")).is_empty());
+        // a fast reader shows up as a new hard disk, and can be read only a moment later
+        let more = [p("C"), p("E"), p("F"), p("H")]; assert_eq!(w.step(&more, l, |d| d == Path::new("H")), [Plug::Drives]); assert_eq!(w.step(&more, l, |d| d != Path::new("C")), [Plug::Card(p("E"), String::new())]); assert!(w.step(&more, l, |_| true).is_empty());
+        assert_eq!(w.step(&base, l, |_| true), [Plug::Drives, Plug::Gone(p("E"))]);
+        // the reader H stays, its card is changed
+        assert_eq!(w.step(&base, l, |_| false), [Plug::Gone(p("H"))]); assert_eq!(w.step(&base, l, |_| true), [Plug::Card(p("H"), String::new())]);
+        // and the first card once more
+        w.step(&more, l, |_| true); w.step(&base, l, |_| true); assert_eq!(w.step(&more, l, |_| true), [Plug::Drives, Plug::Card(p("E"), String::new())]);
+    }
 }
