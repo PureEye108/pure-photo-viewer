@@ -344,7 +344,7 @@ impl App {
             }
             Mode::Compare => {
                 if k(Key::F) { self.solo = !self.solo; } if k(Key::F11) { self.cfg.windowed = !self.cfg.windowed; }
-                if k(Key::Escape) && self.solo { self.solo = false; }
+                if self.solo && k(Key::Escape) { self.solo = false; }
                 if self.solo { let n = self.compare.len().max(1); if k(Key::ArrowRight) || k(Key::Space) { self.focus = (self.focus + 1) % n; } if k(Key::ArrowLeft) { self.focus = (self.focus + n - 1) % n; } }
                 if let Some(p) = self.compare.get(self.focus).cloned() { for (x, z) in [(Key::Plus, 1.25), (Key::Equals, 1.25), (Key::Minus, 0.8)] { if c(x) { self.alone.entry(p.clone()).or_insert((1.0, egui::Vec2::ZERO)).0 *= z; } } }
                 if k(Key::Escape) || k(Key::Enter) { let p = self.compare.get(self.focus).cloned(); self.set_mode(Mode::Browse); if let Some(i) = p.and_then(|p| self.shown.iter().position(|i| self.files[*i].path == p)) { self.select(i, Modifiers::NONE); } }
