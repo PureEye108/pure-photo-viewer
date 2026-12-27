@@ -1,0 +1,55 @@
+1
+00:00:00,200 --> 00:00:06,087
+Pure Photo Viewer. Which bird is it? See how to find its name.
+
+2
+00:00:06,288 --> 00:00:12,670
+Click the folder with your photos on the left. Then click a photo of a bird.
+
+3
+00:00:12,887 --> 00:00:20,582
+Press N, or click Animal name. The most likely name is on top. The number shows how sure the program is.
+
+4
+00:00:20,782 --> 00:00:24,630
+Click the right name. It is saved with the photo.
+
+5
+00:00:24,830 --> 00:00:30,834
+Is the right bird not in the list? Write a part of its name, and choose it.
+
+6
+00:00:31,033 --> 00:00:35,922
+Later, write the name in the search box, and you find the photo again.
+
+7
+00:00:36,123 --> 00:00:43,071
+Press U to see the whole folder sorted by bird.
+
+8
+00:00:43,283 --> 00:00:51,477
+For other animals, click Download once. The program gets the names by itself.
+
+9
+00:00:51,682 --> 00:00:57,175
+Then it also knows deer, monkeys, lizards and butterflies.
+
+10
+00:00:57,375 --> 00:01:07,063
+Put in a memory card. The photos go into folders by year, month and bird.
+
+11
+00:01:07,263 --> 00:01:13,972
+Is the bird sharp? Press Enter for full screen, then O.
+
+12
+00:01:14,183 --> 00:01:20,131
+Give stars with the keys one to five. Click the stars at the top to see only the best photos.
+
+13
+00:01:20,343 --> 00:01:28,168
+The two letters at the top right make the text larger. F1 shows all keys.
+
+14
+00:01:28,384 --> 00:01:34,724
+That is all you need to start. The long video shows everything. Enjoy your photos.

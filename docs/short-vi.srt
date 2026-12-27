@@ -1,0 +1,55 @@
+1
+00:00:00,200 --> 00:00:04,532
+Pure Photo Viewer. Đây là chim gì? Cách tìm tên chim bằng phần mềm này.
+
+2
+00:00:04,732 --> 00:00:11,143
+Bấm vào thư mục ảnh ở bên trái. Rồi bấm vào một tấm ảnh chim.
+
+3
+00:00:11,343 --> 00:00:18,682
+Nhấn phím N, hoặc bấm nút Tên chim, thú. Tên gần đúng nhất nằm trên cùng. Con số cho biết phần mềm chắc đến đâu.
+
+4
+00:00:18,902 --> 00:00:22,533
+Bấm vào tên đúng. Tên được lưu cùng ảnh.
+
+5
+00:00:22,742 --> 00:00:27,648
+Không thấy tên đúng? Viết một phần tên vào ô bên dưới, rồi chọn.
+
+6
+00:00:27,862 --> 00:00:32,728
+Sau này, viết tên chim vào ô tìm kiếm là thấy lại ảnh.
+
+7
+00:00:32,943 --> 00:00:39,777
+Nhấn phím U để xem cả thư mục xếp theo từng loài chim.
+
+8
+00:00:39,983 --> 00:00:48,118
+Với thú và loài khác, bấm Tải về một lần. Phần mềm tự tải tên về.
+
+9
+00:00:48,318 --> 00:00:51,883
+Sau đó phần mềm nhận được cả nai, khỉ, thằn lằn và bướm.
+
+10
+00:00:52,083 --> 00:01:01,750
+Cắm thẻ nhớ vào. Ảnh được chép vào thư mục theo năm, tháng và tên chim.
+
+11
+00:01:01,963 --> 00:01:08,633
+Chim có nét không? Nhấn Enter để xem toàn màn hình, rồi nhấn phím O.
+
+12
+00:01:08,843 --> 00:01:14,803
+Chấm sao bằng phím từ một đến năm. Bấm vào ngôi sao ở trên để chỉ xem ảnh đẹp nhất.
+
+13
+00:01:15,004 --> 00:01:22,859
+Nút hai chữ A ở góc trên làm chữ to hơn. Phím F1 cho xem mọi phím tắt.
+
+14
+00:01:23,060 --> 00:01:28,065
+Vậy là đủ để bắt đầu. Video dài hướng dẫn mọi chức năng. Chúc bạn xem ảnh vui.
